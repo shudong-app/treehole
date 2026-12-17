@@ -235,7 +235,7 @@ body.searching #searchBar{display:block}
 #notice{top:calc(66px + env(safe-area-inset-top))}
 #notice .nx{margin-left:10px;opacity:.65;font-size:13px}
 .panel-full{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:40;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility 0s .32s;box-shadow:-12px 0 32px rgba(0,0,0,.08)}
-.panel-full.open{transform:none;visibility:visible;pointer-events:auto;transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.panel-full.open{transform:translateY(var(--vvtop,0px));visibility:visible;pointer-events:auto;transition:transform .32s cubic-bezier(.22,1,.36,1)}
 .panel-full.dragging{transition:none}
 .pf-head{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
 .pf-head h3{margin:0;font-size:17px;flex:1;text-align:center}
@@ -915,9 +915,10 @@ function unreadReplies(){const out=[];if(!user||!replySeen)return out;
 function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
-function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px'});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
+function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport)visualViewport.addEventListener('resize',fitPanels);
-$('dmInput').addEventListener('focus',()=>setTimeout(fitPanels,60));
+$('dmInput').addEventListener('focus',()=>{setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
+$('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
 $('navBell').onclick=()=>{hideNotice();const list=unreadReplies();$('bellList').innerHTML=list.length?list.map((n,i)=>`<div class="notif-item" data-notif="${i}"><span class="dot" style="margin-top:7px"></span><div class="ni-main"><div class="ni-top"><b>${esc(n.nick)}</b> 回复了你的${n.kind==='post'?'留言':'照片'}</div><div class="ni-text">${esc(n.text)}</div></div><time>${when(n.at)}</time></div>`).join(''):'<div class="pf-empty">暂无新消息</div>';
   $('bellPanel').classList.add('open');
