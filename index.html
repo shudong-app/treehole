@@ -251,7 +251,10 @@ body.searching #searchBar{display:block}
 .notif-item .ni-top{font-size:14px}.notif-item .ni-top b{font-weight:600}
 .notif-item .ni-text{font-size:14px;color:var(--muted);margin-top:2px;word-break:break-word}
 .notif-item time{font-size:12px;color:var(--muted);white-space:nowrap}
-.dm-item{display:flex;gap:12px;padding:14px 8px;cursor:pointer;align-items:center;border-bottom:1px solid var(--line)}
+.dm-row{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.dm-del{position:absolute;right:0;top:0;bottom:0;width:76px;border:0;background:#e5484d;color:#fff;font-size:15px;cursor:pointer}
+.dm-item{display:flex;gap:12px;padding:14px 8px;cursor:pointer;align-items:center;background:var(--bg);position:relative;transition:transform .25s}
+.dm-item.swiped{transform:translateX(-76px)}
 .dm-item:active{background:var(--line)}
 .dm-ava{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .dm-item .di-main{flex:1;min-width:0}
@@ -946,9 +949,15 @@ async function openDmList(){hideNotice();dmConv=null;dmOther=null;dmShowList();$
   try{const{data}=await sb.from('dm_conversations').select('*').or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false});
     const list=(data||[]).filter(c=>c.last_text);
     $('dmBody').innerHTML=list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
-      return `<div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div>`}).join('')
+      return `<div class="dm-row"><button class="dm-del" data-delconv="${c.id}">删除</button><div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div></div>`}).join('')
       :'<div class="pf-empty">还没有私信<br><span style="font-size:13px">点留言或照片上的昵称，就能私信对方</span></div>';
-    $('dmBody').querySelectorAll('[data-conv]').forEach(el=>el.onclick=()=>openDmThread(el.dataset.other,el.dataset.nick));
+    $('dmBody').querySelectorAll('[data-conv]').forEach(el=>{let sx=null;
+      el.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+      el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;
+        if(dx<-50)el.classList.add('swiped');else if(dx>50)el.classList.remove('swiped')},{passive:true});
+      el.onclick=()=>{if(el.classList.contains('swiped')){el.classList.remove('swiped');return}openDmThread(el.dataset.other,el.dataset.nick)}});
+    $('dmBody').querySelectorAll('[data-delconv]').forEach(el=>el.onclick=async()=>{if(!confirm('删除这个对话？双方的聊天记录都会删掉'))return;
+      try{await sb.from('dm_conversations').delete().eq('id',el.dataset.delconv);openDmList();dmRefreshBadge()}catch(e){toast('删除失败')}});
   }catch(e){$('dmBody').innerHTML='<div class="pf-empty">私信暂时不可用</div>'}}
 async function openDmThread(otherId,nick){if(otherId===user.id)return;hideNotice();dmOther={id:otherId,nick};
   $('dmPanel').classList.add('open');syncBodyLock();$('dmTitle').textContent=nick;$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');
