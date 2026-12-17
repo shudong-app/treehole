@@ -60,7 +60,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .grid figure{margin:0 0 6px;border-radius:12px;overflow:hidden;background:#eef0ec;cursor:pointer;position:relative;break-inside:avoid}
 .grid img{width:100%;display:block}
 .grid .tag{position:absolute;left:6px;bottom:6px;background:rgba(38,43,38,.72);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
-.review{display:flex;gap:8px;margin:0 0 6px;break-inside:avoid}
+.cell{break-inside:avoid;margin-bottom:10px}.cell figure{margin-bottom:6px}.review{display:flex;gap:6px;margin:0 0 6px}.review button{padding:7px 0;font-size:12px}
 .review button{flex:1;border:0;border-radius:10px;padding:8px 0;font-size:13px;cursor:pointer}
 .review .ok{background:var(--ink);color:#fff}.review .no{background:#f1f2ef;color:var(--muted)}
 .viewer{position:fixed;inset:0;background:rgba(20,24,21,.94);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px}
@@ -288,10 +288,10 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" src="${signed[x.path]||''}" alt="">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
-    ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}`).join('');
+    ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}</div>`).join('');
 }
 $('tabs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;
