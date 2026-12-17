@@ -50,7 +50,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .send{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:600;cursor:pointer}
 .send:disabled{opacity:.45}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;display:none;z-index:40;white-space:nowrap}
-.admin-btn{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;border:0;background:none;color:#b9c1ba;cursor:pointer;z-index:10;padding:8px;display:flex}
+.admin-btn.on{color:var(--accent)}.admin-btn{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;border:0;background:none;color:#8a958d;cursor:pointer;z-index:10;padding:8px;display:flex}
 
 .tabs{display:flex;justify-content:center;gap:34px;margin-bottom:18px}
 .tabs button{border:0;background:none;font-size:15px;color:var(--muted);cursor:pointer;padding:6px 2px;position:relative}
@@ -108,7 +108,7 @@ async function init(){
   const{data:{session}}=await sb.auth.getSession();
   if(session)user=session.user;
   else{const{data,error}=await sb.auth.signInAnonymously();if(error){toast('连接失败');return}user=data.user}
-  isAdmin=!!(user?.app_metadata?.role==='admin');
+  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
   await load();
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load)
     .on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
@@ -237,6 +237,7 @@ async function renderPhotos(){
     signed={};(data||[]).forEach((d,i)=>{if(d.signedUrl)signed[visible[i].path]=d.signedUrl});
   }
   $('photoEmpty').style.display=visible.length?'none':'block';
+  if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}"><img loading="lazy" src="${signed[x.path]||''}" alt="">
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review" style="grid-column:span 1"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}`).join('');
