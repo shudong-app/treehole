@@ -229,11 +229,15 @@ async function loadPhotos(){
   if(error){photos=[]}else photos=data||[];
   renderPhotos();
 }
-function photoUrl(path){return sb.storage.from('photos').getPublicUrl(path).data.publicUrl}
-function renderPhotos(){
+let signed={};
+async function renderPhotos(){
   const visible=photos.filter(x=>x.status==='approved'||isAdmin||x.user_id===user.id);
+  if(visible.length){
+    const{data}=await sb.storage.from('photos').createSignedUrls(visible.map(x=>x.path),3600);
+    signed={};(data||[]).forEach((d,i)=>{if(d.signedUrl)signed[visible[i].path]=d.signedUrl});
+  }
   $('photoEmpty').style.display=visible.length?'none':'block';
-  $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}"><img loading="lazy" src="${photoUrl(x.path)}" alt="">
+  $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}"><img loading="lazy" src="${signed[x.path]||''}" alt="">
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review" style="grid-column:span 1"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}`).join('');
 }
@@ -250,7 +254,7 @@ $('photoGrid').onclick=async e=>{
     await sb.from('photos').update({status:ap?'approved':'rejected'}).eq('id',id);toast(ap?'已通过':'已拒绝');loadPhotos();return}
   const fig=e.target.closest('figure[data-photo]');if(!fig)return;
   const x=photos.find(p=>p.id===fig.dataset.photo);if(!x)return;
-  $('viewerImg').src=photoUrl(x.path);$('viewerMeta').textContent=x.nickname+' · '+when(x.created_at);
+  $('viewerImg').src=signed[x.path]||'';$('viewerMeta').textContent=x.nickname+' · '+when(x.created_at);
   $('viewer').classList.add('open');
 };
 $('viewer').onclick=()=>$('viewer').classList.remove('open');
