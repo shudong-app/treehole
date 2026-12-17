@@ -388,7 +388,9 @@ async function openPanel(){
   await loadPhotos();
   const n=photos.filter(x=>x.status==='pending').length;
   $('pendingInfo').textContent=n?`有 ${n} 张照片待审核`:'没有待审核照片';
-  $('adminSub').textContent=`留言 ${messages.length} 条 · 照片 ${photos.length} 张`;
+  const{data:used}=await sb.rpc('storage_usage');
+  const mb=used>=0?(used/1048576).toFixed(1):'?';
+  $('adminSub').textContent=`留言 ${messages.length} 条 · 照片 ${photos.length} 张 · 存储 ${mb}MB / 1024MB`;
 }
 $('codeList').onclick=async e=>{
   const b=e.target.closest('[data-delcode]');if(!b)return;
