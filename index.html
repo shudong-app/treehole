@@ -238,6 +238,8 @@ body.searching #searchBar{display:block}
 .panel-full.open{transform:translateY(var(--vvtop,0px));visibility:visible;pointer-events:auto;transition:transform .32s cubic-bezier(.22,1,.36,1)}
 .panel-full.dragging{transition:none}
 .panel-full{overflow:hidden}
+#panelBackdrop{position:fixed;inset:0;z-index:39;background:var(--bg);display:none}
+#panelBackdrop.open{display:block}
 .pf-head{flex:none;display:flex;align-items:center;gap:8px;background:var(--bg);z-index:2;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
 .pf-head h3{margin:0;font-size:17px;flex:1;text-align:center}
 .pf-head button{border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;padding:4px 8px;line-height:1;min-width:36px}
@@ -296,6 +298,7 @@ body.searching #searchBar{display:block}
 <button id="navBell" aria-label="通知"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
 <button id="navDm" aria-label="私信"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
 </nav>
+<div id="panelBackdrop"></div>
 <section class="panel-full" id="bellPanel">
 <div class="pf-head"><span style="min-width:36px"></span><h3>通知</h3><button id="bellClose" aria-label="关闭">×</button></div>
 <div class="pf-body" id="bellList"></div>
@@ -967,7 +970,7 @@ $('dmClose').onclick=()=>{$('dmPanel').classList.remove('open');$('dmPanel').sty
 $('dmBack').onclick=openDmList;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dm]');if(t)openDmThread(t.dataset.dm,t.dataset.nick)});
 let lockedScrollY=null;
-function syncBodyLock(){const anyOpen=document.querySelector('.panel-full.open');
+function syncBodyLock(){const anyOpen=document.querySelector('.panel-full.open');$('panelBackdrop').classList.toggle('open',!!anyOpen);
   if(anyOpen&&lockedScrollY===null){lockedScrollY=scrollY;document.body.style.position='fixed';document.body.style.top=(-lockedScrollY)+'px';document.body.style.left='0';document.body.style.right='0'}
   else if(!anyOpen&&lockedScrollY!==null){document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';scrollTo(0,lockedScrollY);lockedScrollY=null}}
 new MutationObserver(syncBodyLock).observe($('dmPanel'),{attributes:true,attributeFilter:['class']});
