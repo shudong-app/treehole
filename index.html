@@ -1003,5 +1003,60 @@ document.addEventListener('DOMContentLoaded',()=>{
   addEventListener('online',syncNet);addEventListener('offline',syncNet);syncNet();
 });
 </script>
+
+<style id="treehole-mobile-minimal">
+  /* 极简手机版 */
+  html{background:#f7f8f7}
+  body{background:#f7f8f7!important;color:#2f3a34!important;padding-bottom:110px!important}
+  body>.fixed.inset-0.-z-10{display:none!important}
+  main{max-width:640px!important;padding:22px 16px 40px!important}
+  header{margin-bottom:18px!important;text-align:left!important}
+  .brand-title{font-size:30px!important;letter-spacing:.14em!important;font-weight:650!important;color:#2f3a34!important}
+  header p{margin:0!important;color:#93a29a!important;font-size:13px!important}
+  .glass-panel,.glass-card{background:#fff!important;backdrop-filter:none!important;border:1px solid #ecefec!important;box-shadow:none!important;border-radius:20px!important}
+  .glass-card:hover{transform:none!important;box-shadow:none!important}
+  .feed-scroll{max-height:none!important;overflow:visible!important}
+  .search-row{margin:0 0 12px!important}
+  .search-box{background:#fff!important;border:1px solid #ecefec!important;border-radius:14px!important}
+  .random-read-btn{background:#2f3a34!important;border-radius:14px!important}
+  /* 发帖面板改底部抽屉，默认隐藏 */
+  .composer-panel{position:fixed!important;left:0;right:0;bottom:0;z-index:90;margin:0!important;border-radius:26px 26px 0 0!important;padding:22px 20px calc(20px + env(safe-area-inset-bottom))!important;transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,.24,1);box-shadow:0 -18px 44px rgba(47,58,52,.14)!important;max-height:88dvh;overflow-y:auto}
+  .composer-panel.open{transform:translateY(0)}
+  .composer-backdrop{position:fixed;inset:0;background:rgba(38,46,42,.36);z-index:89;opacity:0;pointer-events:none;transition:opacity .3s}
+  .composer-backdrop.open{opacity:1;pointer-events:auto}
+  .fab{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:#2f3a34;color:#fff;font-size:30px;font-weight:300;line-height:1;box-shadow:0 14px 30px rgba(47,58,52,.28);z-index:91;cursor:pointer;transition:transform .25s}
+  .fab:active{transform:scale(.93)}
+  .fab.open{transform:rotate(45deg)}
+  .sheet-handle{width:40px;height:4px;border-radius:99px;background:#dde3df;margin:0 auto 16px}
+  @media(min-width:641px){.composer-panel{left:50%;right:auto;width:min(640px,94vw);transform:translate(-50%,105%)}.composer-panel.open{transform:translate(-50%,0)}}
+  @media(max-width:640px){
+    .filter-tab,.sort-btn{padding:7px 12px!important}
+    #message-list article{padding:18px!important}
+    input,textarea{font-size:16px!important} /* 防 iOS 聚焦放大 */
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const panel=document.querySelector('.composer-panel');if(!panel)return;
+  const handle=document.createElement('div');handle.className='sheet-handle';panel.prepend(handle);
+  const backdrop=document.createElement('div');backdrop.className='composer-backdrop';document.body.appendChild(backdrop);
+  const fab=document.createElement('button');fab.className='fab';fab.type='button';fab.textContent='+';fab.setAttribute('aria-label','写留言');document.body.appendChild(fab);
+  const setOpen=open=>{
+    panel.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
+    fab.setAttribute('aria-label',open?'关闭输入':'写留言');
+    document.body.style.overflow=open?'hidden':'';
+    if(open)setTimeout(()=>document.getElementById('content-input')?.focus(),340);
+  };
+  fab.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+  backdrop.addEventListener('click',()=>setOpen(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+  // 发帖成功后自动收起：监听内容框被清空
+  const input=document.getElementById('content-input');
+  document.getElementById('message-form')?.addEventListener('submit',()=>{
+    const check=setInterval(()=>{if(input&&!input.value){setOpen(false);clearInterval(check)}},400);
+    setTimeout(()=>clearInterval(check),6000);
+  });
+});
+</script>
 </body>
 </html>
