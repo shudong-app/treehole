@@ -240,7 +240,8 @@ async function renderPhotos(){
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}"><img loading="lazy" src="${signed[x.path]||''}" alt="">
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
-    ${isAdmin&&x.status==='pending'?`<div class="review" style="grid-column:span 1"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}`).join('');
+    ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
+    ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}`).join('');
 }
 $('tabs').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;
@@ -250,6 +251,12 @@ $('tabs').onclick=e=>{
   if(tab==='photos')loadPhotos();
 };
 $('photoGrid').onclick=async e=>{
+  const dp=e.target.closest('[data-delphoto]');
+  if(dp){if(!confirm('删除这张照片？'))return;
+    const x=photos.find(p=>p.id===dp.dataset.delphoto);
+    if(x)await sb.storage.from('photos').remove([x.path]);
+    await sb.from('photos').delete().eq('id',dp.dataset.delphoto);
+    toast('已删除');loadPhotos();return}
   const ap=e.target.closest('[data-approve]'),rj=e.target.closest('[data-reject]');
   if(ap||rj){const id=(ap||rj).dataset.approve||(ap||rj).dataset.reject;
     await sb.from('photos').update({status:ap?'approved':'rejected'}).eq('id',id);toast(ap?'已通过':'已拒绝');loadPhotos();return}
