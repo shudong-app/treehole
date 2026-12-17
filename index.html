@@ -129,7 +129,15 @@ textarea,input{background:#1d211d;color:var(--ink)}
 .no{background:#2a2f2b}
 }
 </style>
-</head><body>
+<style>
+.adm-sec{background:#f7f8f6;border:1px solid #eef0ec;border-radius:18px;padding:16px;margin-bottom:14px}
+.adm-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.adm-sub{font-size:13px;font-weight:600;margin:16px 0 10px}
+.adm-hint{font-size:12px;color:var(--muted);margin-top:10px}
+.adm-btn{width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;padding:12px 0;font-size:14px;cursor:pointer}
+.adm-sec .code-row{background:#fff}
+@media(prefers-color-scheme:dark){.adm-sec{background:#232823;border-color:#2a2f2b}.adm-sec .code-row{background:#1d211d}}
+</style></head><body>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
 <div class="count" id="count" style="display:none"></div>
@@ -165,12 +173,17 @@ textarea,input{background:#1d211d;color:var(--ink)}
 </form></div></div>
 <div class="panel" id="adminPanel"><div class="panel-card">
 <h3>管理</h3><div class="sub" id="adminSub"></div>
-<h4>访问口令</h4><div id="codeList"></div>
+<div class="adm-sec"><div class="adm-title">访问口令</div><div id="codeList"></div>
 <div class="add-code"><input id="newCode" placeholder="新口令" autocomplete="off"><input id="newCodeLabel" placeholder="备注（可选）" autocomplete="off"><button id="addCode">添加</button></div>
-<h4>待处理举报</h4><div id="reportList"></div>
-<h4>照片审核</h4><div class="sub" id="pendingInfo" style="margin:0"></div>
-<div class="panel-actions"><button id="goReview">去审核照片</button>
-<button id="cleanOrphans">清理孤儿文件</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
+<div class="adm-hint">删掉口令，用它进来的人下次打不开</div></div>
+<div class="adm-sec"><div class="adm-title">内容审核</div>
+<div class="sub" id="pendingInfo" style="margin:0 0 10px"></div>
+<button id="goReview" class="adm-btn">去审核照片</button>
+<div class="adm-sub">待处理举报</div><div id="reportList"></div></div>
+<div class="adm-sec"><div class="adm-title">维护</div>
+<button id="cleanOrphans" class="adm-btn">清理孤儿文件</button>
+<div class="adm-hint">删除没有记录的残留文件，不影响正常照片</div></div>
+<div class="panel-actions"><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -417,7 +430,7 @@ $('gateForm').onsubmit=async e=>{
 // 管理面板
 async function openPanel(){
   $('adminPanel').classList.add('open');
-  const[{data:codes},]=await Promise.all([sb.from('passcodes').select('*').order('created_at,is_admin')]);
+  const[{data:codes},]=await Promise.all([sb.from('passcodes').select('*').order('created_at')]);
   $('codeList').innerHTML=(codes||[]).length?codes.map(c=>`<div class="code-row"><b>${esc(c.code)}</b><span>${esc(c.label||'')}</span><button data-delcode="${c.id}">删除</button></div>`).join(''):'<div class="sub">还没有口令</div>';
   const{data:reports}=await sb.from('content_reports').select('*').order('created_at',{ascending:false}).limit(50);
   $('reportList').innerHTML=(reports||[]).length?reports.map(r=>`<div class="code-row"><b>${r.target_type==='message'?'留言':'回复'}</b><span>${esc(r.reason||'')} · ${when(r.created_at)}</span><button data-delreport="${r.id}" style="color:var(--accent)">已处理</button><button data-deltarget="${r.target_type}:${r.target_id}:${r.id}">删内容</button></div>`).join(''):'<div class="sub">没有待处理举报</div>';
