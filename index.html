@@ -243,7 +243,7 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post"><div class="meta"><span class="name">${m.is_admin?'<span class="seal">${esc(badgeText)}</span>':''}${esc(m.nickname)}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post"><div class="meta"><span class="name">${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}${esc(m.nickname)}</span><time>${when(m.created_at)}</time></div>
     <p class="content ${m.content.length>180?'fold':''}">${esc(m.content)}</p>${m.content.length>180?'<button class="fold-btn" data-fold>展开</button>':''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}">♥ ${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}</button><span class="sp"></span>
@@ -355,7 +355,7 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${x.is_admin?'<span class="seal">${esc(badgeText)}</span>':''}${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
     <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}</button></div>
