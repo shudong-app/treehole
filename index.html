@@ -154,7 +154,7 @@ textarea,input{background:#1d211d;color:var(--ink)}
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
-<div class="gate" id="gate"><img class="gate-icon" src="/treehole/apple-touch-icon.png" alt=""><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="口令" autocomplete="off"><button>进入</button></form></div>
+<div class="gate" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="口令" autocomplete="off"><button>进入</button></form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
 <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
@@ -207,9 +207,9 @@ async function init(){
 }
 async function load(){
   const[m,c,l]=await Promise.all([
-    sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200),
-    sb.from('comments').select('*').order('created_at',{ascending:true}).limit(1000),
-    sb.from('message_likes').select('*').limit(5000)]);
+    sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.from('comments').select('id,message_id,user_id,nickname,content,created_at').order('created_at',{ascending:true}).limit(500),
+    sb.from('message_likes').select('message_id,user_id').limit(1000)]);
   if(m.error){toast('连接失败');return}
   messages=m.data||[];comments={};likes={};
   (c.data||[]).forEach(x=>(comments[x.message_id]??=[]).push(x));
@@ -315,8 +315,8 @@ $('adminBtn').onclick=async()=>{
 let tab='posts',photos=[],pendingFile=null,photoComments={},openPhoto=null;
 async function loadPhotos(){
   const[{data,error},{data:pcs}]=await Promise.all([
-    sb.from('photos').select('*').order('created_at',{ascending:false}).limit(200),
-    sb.from('photo_comments').select('*').order('created_at',{ascending:true}).limit(2000)]);
+    sb.from('photos').select('id,user_id,nickname,path,status,created_at').order('created_at',{ascending:false}).limit(60),
+    sb.from('photo_comments').select('id,photo_id,user_id,nickname,content,created_at').order('created_at',{ascending:true}).limit(2000)]);
   if(error){photos=[]}else photos=data||[];
   photoComments={};(pcs||[]).forEach(x=>(photoComments[x.photo_id]??=[]).push(x));
   renderPhotos();
