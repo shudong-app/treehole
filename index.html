@@ -255,7 +255,7 @@ const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
   document.body.style.overflow=open?'hidden':'';
-  if(open){$('content').focus()}else{$('content').blur()}
+  window.__sheetAt=open?Date.now():0;if(open){setTimeout(()=>$('content').focus(),60)}else{$('content').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').textContent='发布'};
@@ -267,7 +267,7 @@ if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
     sheet.style.bottom=kb+'px';fab.style.bottom=(kb+24)+'px';
     if(kb>120)kbUp=true;
-    else if(kbUp&&kb<50&&sheet.classList.contains('open')){kbUp=false;setTimeout(()=>{if(sheet.classList.contains('open'))setOpen(false)},60)}};
+    else if(kbUp&&kb<50&&sheet.classList.contains('open')&&Date.now()-(window.__sheetAt||0)>1500){kbUp=false;setTimeout(()=>{if(sheet.classList.contains('open'))setOpen(false)},250)}};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;localStorage.setItem('treehole_draft',$('content').value)};
