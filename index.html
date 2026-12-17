@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>树洞</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -142,6 +142,13 @@ textarea,input{background:#1d211d;color:var(--ink)}
 </style><style>
 .cell .caption{margin:12px 2px 0;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 #caption{font-weight:400;padding:10px 0 2px}
+html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:pan-y;position:relative;width:100%}
+main{width:100%;overflow-x:clip}
+input,textarea,select{font-size:16px!important}
+img,video{max-width:100%}
+.viewer{touch-action:none}
+.sheet,.panel-card{touch-action:pan-y}
 </style></head><body>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
