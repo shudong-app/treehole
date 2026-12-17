@@ -145,7 +145,7 @@ textarea,input{background:#1d211d;color:var(--ink)}
 <div id="postsView">
 <div class="bar">
 <label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索" autocomplete="off"></label>
-<div class="sort" id="sorts"><button data-s="newest" class="on">最新</button><button data-s="hottest">最热</button></div>
+<div class="sort" id="sorts"><button data-s="all" class="on">全部</button><button data-s="mine">我的</button></div>
 </div>
 <section id="list"><div class="empty">…</div></section>
 </div>
@@ -197,7 +197,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(
   if(savedCode)h.set('x-treehole-code',savedCode);
   return fetch(url,{...opts,headers:h});
 }}});
-let user=null,sort='newest',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
+let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
 const names=['晒太阳的橘猫','路过的旅行者','晚风里的萤火虫','云朵上的布丁','半糖去冰','收集星光的人'];
@@ -232,8 +232,7 @@ async function load(){
 }
 function render(){
   const q=$('search').value.trim().toLowerCase();
-  let list=messages.filter(m=>(isAdmin||!m.is_hidden)&&(!q||m.content.toLowerCase().includes(q)||m.nickname.toLowerCase().includes(q)));
-  if(sort==='hottest')list.sort((a,b)=>(likes[b.id]||[]).length-(likes[a.id]||[]).length);
+  let list=messages.filter(m=>(isAdmin||!m.is_hidden)&&(sort!=='mine'||m.user_id===user.id)&&(!q||m.content.toLowerCase().includes(q)||m.nickname.toLowerCase().includes(q)));
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
@@ -249,7 +248,7 @@ function render(){
     </div></article>`}).join(''):'<div class="empty">暂无留言</div>')+(messages.length>=msgLimit?'<button id="moreMsg" style="display:block;margin:6px auto;border:0;background:none;color:var(--muted);font-size:13px;padding:12px;cursor:pointer">加载更多</button>':'');
   const mm=$('moreMsg');if(mm)mm.onclick=()=>{msgLimit+=100;load()};
 }
-$('sorts').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;document.querySelectorAll('#sorts button').forEach(x=>x.classList.toggle('on',x===b));render()};
+$('sorts').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;document.querySelectorAll('#sorts button').forEach(x=>x.classList.toggle('on',x===b));render();if(typeof renderPhotos==='function')renderPhotos()};
 let st;$('search').oninput=()=>{clearTimeout(st);st=setTimeout(render,200)};
 const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
@@ -341,7 +340,7 @@ async function loadPhotos(){
 }
 let signed={};
 async function renderPhotos(){
-  const visible=photos.filter(x=>x.status==='approved'||isAdmin||x.user_id===user.id);
+  const visible=photos.filter(x=>(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id));
   if(visible.length){
     const{data}=await sb.storage.from('photos').createSignedUrls(visible.map(x=>x.path),3600);
     signed={};(data||[]).forEach((d,i)=>{if(d.signedUrl)signed[visible[i].path]=d.signedUrl});
