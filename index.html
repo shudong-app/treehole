@@ -157,6 +157,13 @@ img,video{max-width:100%}
 .pager-track{display:flex;align-items:flex-start;will-change:transform}
 .pager-track>*{flex:0 0 100%;min-width:0}
 #photosView{animation:none}
+.topbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;position:relative;margin-bottom:18px;min-height:40px}
+.topbar .tabs{margin:0;transition:opacity .25s}
+.topbar:has(.search.open) .tabs{opacity:0;pointer-events:none}
+.topbar .search{justify-self:start;background:transparent}
+.topbar .search.open{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:#f1f2ef;z-index:5}
+.admin-btn{top:calc(17px + env(safe-area-inset-top))}
+@media(prefers-color-scheme:dark){.topbar .search.open{background:#232823}}
 #adminPanel .panel-card{display:flex;flex-direction:column;height:min(86dvh,760px);overflow:hidden;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .adm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .adm-close{border:0;background:#f1f2ef;color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;line-height:1}
@@ -202,12 +209,12 @@ img,video{max-width:100%}
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
 <div class="count" id="count" style="display:none"></div>
-<nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button></nav>
-<div id="postsView">
-<div class="bar">
+<div class="topbar">
 <label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索" autocomplete="off"></label>
-<div class="sort" id="sorts"><button data-s="all" class="on">全部</button><button data-s="mine">我的</button></div>
+<nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button></nav>
+<span></span>
 </div>
+<div id="postsView">
 <section id="list"><div class="empty">…</div></section>
 </div>
 <section id="photosView" style="display:none"><div id="photoGrid" class="grid"></div><div class="empty" id="photoEmpty" style="display:none">暂无照片</div></section>
@@ -351,7 +358,6 @@ function render(){
   const mm=$('moreMsg');if(mm)mm.onclick=()=>{msgLimit+=100;load()};
   restoreState(st,'#list .reply-form','reply');
 }
-$('sorts').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;document.querySelectorAll('#sorts button').forEach(x=>x.classList.toggle('on',x===b));load();if(typeof loadPhotos==='function')loadPhotos()};
 let st;$('search').oninput=()=>{clearTimeout(st);st=setTimeout(load,300)};
 const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
@@ -754,7 +760,8 @@ $('cleanOrphans').onclick=async()=>{
 $('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.querySelector('[data-tab="photos"]').click()};
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
-$('searchBtn').onclick=()=>{const b=$('searchBox');b.classList.toggle('open');if(b.classList.contains('open'))$('search').focus();else{$('search').value='';load()}};
+$('searchBtn').onclick=()=>{const b=$('searchBox');const opening=!b.classList.contains('open');if(opening&&tab!=='posts')switchTab('posts');b.classList.toggle('open',opening);if(opening)setTimeout(()=>$('search').focus(),60);else{$('search').value='';load()}};
+$('search').addEventListener('keydown',e=>{if(e.key==='Escape'){$('search').value='';$('searchBox').classList.remove('open');load()}});
 $('search').addEventListener('blur',()=>{if(!$('search').value)$('searchBox').classList.remove('open')});
 
 $('closeLogin').onclick=()=>$('loginPanel').classList.remove('open');
