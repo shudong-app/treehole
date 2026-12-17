@@ -1,6 +1,15 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>树洞</title><meta name="theme-color" content="#ffffff">
+<title>树洞</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="树洞">
+<meta name="theme-color" content="#faf9f6">
+<link rel="manifest" href="/treehole/manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="/treehole/apple-touch-icon.png">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="/treehole/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/treehole/icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#262b26;--muted:#9aa39c;--line:#eceee9;--bg:#faf9f6;--accent:#6f8f78}
@@ -58,7 +67,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .tabs button.on::after{content:'';position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:16px;height:2px;border-radius:2px;background:var(--accent)}
 .grid{display:flex;flex-direction:column;gap:14px}
 .grid figure{margin:0 0 6px;border-radius:12px;overflow:hidden;background:#eef0ec;cursor:pointer;position:relative;break-inside:avoid}
-.grid figure{aspect-ratio:4/5}.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid video{width:100%;height:100%;object-fit:cover;display:block}
+.grid figure{aspect-ratio:4/5;width:min(66%,340px)}.grid img{width:100%;height:100%;object-fit:cover;display:block}.grid video{width:100%;height:100%;object-fit:cover;display:block}
 .grid .tag{position:absolute;left:6px;bottom:6px;background:rgba(38,43,38,.72);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
 .cell{background:#fff;border:1px solid #eef0ec;border-radius:20px;padding:16px;box-shadow:0 3px 14px rgba(38,43,38,.045)}.cell figure{margin:12px 0 0;border-radius:14px}.cell .meta{display:flex;justify-content:space-between;align-items:baseline}.cell .meta b{font-size:14px}.cell .meta span{color:var(--muted);font-size:12px}.review{display:flex;gap:8px;margin:12px 0 0}.review button{padding:9px 0;font-size:13px;border-radius:12px}
 .review button{flex:1;border:0;border-radius:10px;padding:8px 0;font-size:13px;cursor:pointer}
