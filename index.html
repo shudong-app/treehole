@@ -500,14 +500,13 @@ $('loginForm').onsubmit=async e=>{
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/treehole/sw.js').catch(()=>{});
-let touchX=null;
-$('viewer').addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
+let touchX=null,touchY=null;
+$('viewer').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
 $('viewer').addEventListener('touchend',e=>{
-  if(touchX===null||viewerIdx<0)return;
-  const dx=e.changedTouches[0].clientX-touchX;touchX=null;
-  if(Math.abs(dx)<50)return;window.__swiped=true;
-  const n=viewerIdx+(dx<0?1:-1);
-  if(n>=0&&n<viewerList.length)showViewer(viewerList[n]);
+  if(touchX===null)return;
+  const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;touchX=null;touchY=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;window.__swiped=true;
+  $('viewerVideo').pause();$('viewer').classList.remove('open');
 },{passive:true});
 async function checkBadge(){
   if(!isAdmin)return;
