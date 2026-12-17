@@ -67,6 +67,26 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .viewer.open{display:flex}.viewer img{max-width:100%;max-height:82dvh;border-radius:14px}
 .viewer div{color:#cfd6d0;font-size:13px}
 #photoPreview{display:none;width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+
+.gate{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px}
+.gate.open{display:flex}
+.gate h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:30px;letter-spacing:.5em;text-indent:.5em;margin:0;font-weight:600}
+.gate form{display:flex;flex-direction:column;gap:14px;width:min(300px,86vw)}
+.gate input{border:0;border-bottom:1px solid #dfe3dd;background:none;text-align:center;font-size:17px;letter-spacing:.3em;padding:12px 0;outline:none;color:var(--ink)}
+.gate button{border:0;border-radius:999px;background:var(--ink);color:#fff;padding:13px 0;font-size:15px;cursor:pointer}
+.panel{position:fixed;inset:0;background:rgba(38,43,38,.35);z-index:55;display:none;align-items:flex-end;justify-content:center}
+.panel.open{display:flex}
+.panel-card{background:#fff;width:min(560px,100%);max-height:86dvh;overflow:auto;border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom))}
+.panel-card h3{margin:0 0 4px;font-size:17px}
+.panel-card .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.panel-card h4{margin:22px 0 10px;font-size:14px}
+.code-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f7f8f6;border-radius:14px;margin-bottom:8px}
+.code-row b{font-size:15px;letter-spacing:.08em}.code-row span{color:var(--muted);font-size:12px;flex:1}
+.code-row button{border:0;background:none;color:#c0564f;font-size:13px;cursor:pointer}
+.add-code{display:flex;gap:8px}.add-code input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;outline:none;min-width:0}
+.add-code button{border:0;border-radius:12px;background:var(--ink);color:#fff;padding:0 18px;cursor:pointer}
+.panel-actions{display:flex;gap:8px;margin-top:24px}
+.panel-actions button{flex:1;border:0;border-radius:12px;padding:12px 0;background:#f1f2ef;color:var(--ink);cursor:pointer;font-size:14px}
 </style></head><body>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
@@ -91,13 +111,22 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 </form>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
-<div class="toast" id="toast"></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><div id="viewerMeta"></div></div>
+<div class="toast" id="toast"></div>
+<div class="gate" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" type="password" placeholder="口令" autocomplete="off"><button>进入</button></form></div>
+<div class="panel" id="adminPanel"><div class="panel-card">
+<h3>管理</h3><div class="sub" id="adminSub"></div>
+<h4>访问口令</h4><div id="codeList"></div>
+<div class="add-code"><input id="newCode" placeholder="新口令" autocomplete="off"><input id="newCodeLabel" placeholder="备注（可选）" autocomplete="off"><button id="addCode">添加</button></div>
+<h4>照片审核</h4><div class="sub" id="pendingInfo" style="margin:0"></div>
+<div class="panel-actions"><button id="goReview">去审核照片</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
+</div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><div id="viewerMeta"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://wmdwocuwckctewhuejoq.supabase.co',SUPABASE_KEY='sb_publishable_qEvG4VN4dA96GGKaYO2gRg_7yYx98GH';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const savedCode=localStorage.getItem('treehole_code')||'';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:savedCode?{'x-treehole-code':savedCode}:{}}});
 let user=null,sort='newest',messages=[],comments={},likes={},isAdmin=false;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
@@ -106,6 +135,12 @@ $('nickname').value=localStorage.getItem('treehole_nickname')||names[Math.floor(
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
+  const isAdm=session?.user?.app_metadata?.role==='admin';
+  if(!isAdm){
+    let ok=false;
+    if(savedCode){const{data}=await sb.rpc('check_passcode',{p_code:savedCode});ok=data===true}
+    if(!ok){localStorage.removeItem('treehole_code');$('gate').classList.add('open');setTimeout(()=>$('gateCode').focus(),80);return}
+  }
   if(session)user=session.user;
   else{const{data,error}=await sb.auth.signInAnonymously();if(error){toast('连接失败');return}user=data.user}
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
@@ -216,7 +251,7 @@ $('list').onsubmit=async e=>{
   if(error)toast('回复失败');else load();
 };
 $('adminBtn').onclick=async()=>{
-  if(isAdmin){if(confirm('退出管理？')){await sb.auth.signOut();location.reload()}return}
+  if(isAdmin){openPanel();return}
   const email=prompt('管理员邮箱');if(!email)return;
   const password=prompt('管理员密码');if(!password)return;
   const{data,error}=await sb.auth.signInWithPassword({email,password});
@@ -285,6 +320,38 @@ async function compress(file){
   cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
   return new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
 }
+
+$('gateForm').onsubmit=async e=>{
+  e.preventDefault();const code=$('gateCode').value.trim();if(!code)return;
+  const{data,error}=await sb.rpc('check_passcode',{p_code:code});
+  if(error||data!==true){toast('口令不对');return}
+  localStorage.setItem('treehole_code',code);location.reload();
+};
+// 管理面板
+async function openPanel(){
+  $('adminPanel').classList.add('open');
+  const[{data:codes},]=await Promise.all([sb.from('passcodes').select('*').order('created_at')]);
+  $('codeList').innerHTML=(codes||[]).length?codes.map(c=>`<div class="code-row"><b>${esc(c.code)}</b><span>${esc(c.label||'')}</span><button data-delcode="${c.id}">删除</button></div>`).join(''):'<div class="sub">还没有口令</div>';
+  await loadPhotos();
+  const n=photos.filter(x=>x.status==='pending').length;
+  $('pendingInfo').textContent=n?`有 ${n} 张照片待审核`:'没有待审核照片';
+  $('adminSub').textContent=`留言 ${messages.length} 条 · 照片 ${photos.length} 张`;
+}
+$('codeList').onclick=async e=>{
+  const b=e.target.closest('[data-delcode]');if(!b)return;
+  if(!confirm('删除这个口令？用它进来的人下次打不开。'))return;
+  await sb.from('passcodes').delete().eq('id',b.dataset.delcode);toast('已删除');openPanel();
+};
+$('addCode').onclick=async()=>{
+  const code=$('newCode').value.trim();if(!code)return;
+  const{error}=await sb.from('passcodes').insert({code,label:$('newCodeLabel').value.trim()||null});
+  if(error){toast('添加失败，可能重复');return}
+  $('newCode').value='';$('newCodeLabel').value='';toast('已添加');openPanel();
+};
+$('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
+$('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
+$('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.querySelector('[data-tab="photos"]').click()};
+$('adminLogout').onclick=async()=>{await sb.auth.signOut();localStorage.removeItem('treehole_code');location.reload()};
 
 init();
 </script></body></html>
