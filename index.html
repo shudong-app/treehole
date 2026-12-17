@@ -216,15 +216,61 @@ body.searching .admin-btn{opacity:0;pointer-events:none}
 .report-item .ops button{border:0;background:none;font-size:13px;cursor:pointer;padding:2px 0}
 @media(prefers-color-scheme:dark){.adm-tabs,.code-item,.review-item,.stat,.report-item{background:#232823}.adm-tabs button.on{background:#2e352e}.adm-close,#genCode{background:#2a2f2b}.add-grid input{background:#1d211d}.adm-search{background:#232823}}
 .sheet,.panel-card{touch-action:pan-y}
+
+/* X式底栏 + 固定顶栏 */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:0;min-height:0}
+.admin-btn{top:calc(13px + env(safe-area-inset-top));z-index:21}
+main{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.fab{bottom:calc(86px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bottomnav button{position:relative;border:0;background:none;color:var(--ink);cursor:pointer;padding:8px 14px;display:flex}
+.bottomnav button:active{transform:scale(.92)}
+.nav-badge{position:absolute;top:2px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e5484d;color:#fff;font-size:10px;line-height:17px;text-align:center;font-weight:600}
+#searchBar{position:fixed;top:calc(60px + env(safe-area-inset-top));left:12px;right:12px;max-width:576px;margin:0 auto;z-index:25;display:none}
+body.searching #searchBar{display:block}
+#searchBar .search{background:#f1f2ef;height:44px;padding:0 4px 0 2px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+#searchBar .search input{width:100%;opacity:1}
+#searchBar .search .cancel{display:block}
+@media(prefers-color-scheme:dark){#searchBar .search{background:#232823}}
+#notice{top:calc(66px + env(safe-area-inset-top))}
+#notice .nx{margin-left:10px;opacity:.65;font-size:13px}
+.panel-full{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+.panel-full.open{display:flex}
+.pf-head{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+.pf-head h3{margin:0;font-size:17px;flex:1;text-align:center}
+.pf-head button{border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;padding:4px 8px;line-height:1;min-width:36px}
+.pf-body{flex:1;overflow-y:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.notif-item{display:flex;gap:10px;padding:14px 12px;border-radius:14px;cursor:pointer;align-items:flex-start}
+.notif-item:active{background:var(--line)}
+.notif-item .ni-main{flex:1;min-width:0}
+.notif-item .ni-top{font-size:14px}.notif-item .ni-top b{font-weight:600}
+.notif-item .ni-text{font-size:14px;color:var(--muted);margin-top:2px;word-break:break-word}
+.notif-item time{font-size:12px;color:var(--muted);white-space:nowrap}
+.dm-item{display:flex;gap:12px;padding:14px 8px;cursor:pointer;align-items:center;border-bottom:1px solid var(--line)}
+.dm-item:active{background:var(--line)}
+.dm-ava{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.dm-item .di-main{flex:1;min-width:0}
+.dm-item .di-name{font-size:15px;font-weight:600}
+.dm-item .di-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dm-thread{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.dm-msg{max-width:76%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.5;word-break:break-word;align-self:flex-start;background:#f1f2ef;border-bottom-left-radius:6px}
+.dm-msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+@media(prefers-color-scheme:dark){.dm-msg{background:#232823}.dm-msg.me{background:var(--accent)}}
+.dm-foot{display:none;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
+.dm-foot.open{display:flex}
+.dm-foot input{flex:1;border:0;background:#f1f2ef;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;color:var(--ink)}
+@media(prefers-color-scheme:dark){.dm-foot input{background:#232823}}
+.dm-foot button{border:0;background:none;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;padding:8px 4px}
+.name[data-dm],.cell .meta b[data-dm]{cursor:pointer}
+.pf-empty{text-align:center;color:var(--muted);padding:64px 0;font-size:14px}
 </style></head><body>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
 <div class="count" id="count" style="display:none"></div>
 <div class="topbar">
-<label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索留言" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="searchClear" aria-label="清空">✕</button><button type="button" class="cancel" id="searchCancel">取消</button></label>
 <nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button></nav>
-<span></span>
 </div>
+<div id="searchBar"><label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索留言" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="searchClear" aria-label="清空">✕</button><button type="button" class="cancel" id="searchCancel">取消</button></label></div>
 <div id="postsView">
 <section id="list"><div class="empty">…</div></section>
 </div>
@@ -240,6 +286,21 @@ body.searching .admin-btn{opacity:0;pointer-events:none}
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
 </form>
+</section>
+<nav class="bottomnav">
+<button id="navHome" aria-label="首页"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></button>
+<button id="navSearch" aria-label="搜索"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+<button id="navBell" aria-label="通知"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
+<button id="navDm" aria-label="私信"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
+</nav>
+<section class="panel-full" id="bellPanel">
+<div class="pf-head"><span style="min-width:36px"></span><h3>通知</h3><button id="bellClose" aria-label="关闭">×</button></div>
+<div class="pf-body" id="bellList"></div>
+</section>
+<section class="panel-full" id="dmPanel">
+<div class="pf-head"><button id="dmBack" aria-label="返回" style="display:none">‹</button><span id="dmHeadSpace" style="min-width:36px"></span><h3 id="dmTitle">私信</h3><button id="dmClose" aria-label="关闭">×</button></div>
+<div class="pf-body" id="dmBody"></div>
+<form class="dm-foot" id="dmForm"><input id="dmInput" maxlength="500" placeholder="发私信…" autocomplete="off"><button type="submit">发送</button></form>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
@@ -331,17 +392,17 @@ async function init(){
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge()).subscribe();
-  checkBadge();
+  checkBadge();dmInit();
 }
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null);
 function hasUnreadReply(ownerId,list,id){if(!user||ownerId!==user.id||!replySeen)return false;const seen=replySeen[id]||'';return list.some(c=>c.user_id!==user.id&&c.created_at>seen)}
 function markReplySeen(id,list){if(!replySeen)replySeen={};replySeen[id]=list.reduce((a,c)=>c.created_at>a?c.created_at:a,'')||new Date().toISOString();store.set('th_reply_seen',replySeen)}
 function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
-function updateTabBadges(){if(!seenAt||!user)return;const counts={posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()})}
+function updateTabBadges(){if(!seenAt||!user)return;const counts={posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge()}
 let noticeTimer,noticeAction=null;
-function showNotice(text,action){const n=$('notice');n.textContent=text;n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),4500)}
-$('notice').onclick=()=>{$('notice').classList.remove('show');if(noticeAction)noticeAction()};
+function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action}
+$('notice').onclick=e=>{$('notice').classList.remove('show');if(!e.target.classList.contains('nx')&&noticeAction)noticeAction()};
 async function load(){
   const q=$('search').value.trim();
   let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin').order('created_at',{ascending:false});
@@ -366,7 +427,7 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name">${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
     <p class="content ${m.content.length>180?'fold':''}">${esc(m.content)}</p>${m.content.length>180?`<button class="fold-btn" data-fold="${m.id}">展开</button>`:''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
@@ -493,7 +554,7 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
@@ -783,12 +844,13 @@ $('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.que
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
 function closeSearch(){$('search').value='';$('searchBox').classList.remove('open','has-text');document.body.classList.remove('searching');$('search').blur();load()}
-$('searchBtn').onclick=()=>{const b=$('searchBox');if(b.classList.contains('open')){$('search').focus();return}if(tab!=='posts')switchTab('posts');b.classList.add('open');document.body.classList.add('searching');$('search').focus()};
+$('searchBtn').onclick=()=>$('search').focus();
+$('navSearch').onclick=()=>{if(tab!=='posts')switchTab('posts');document.body.classList.add('searching');$('search').focus()};
 $('searchCancel').onclick=e=>{e.preventDefault();closeSearch()};
 $('searchClear').onclick=e=>{e.preventDefault();$('search').value='';$('searchBox').classList.remove('has-text');load();$('search').focus()};
 $('search').addEventListener('input',()=>$('searchBox').classList.toggle('has-text',!!$('search').value));
 $('search').addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='Enter')$('search').blur()});
-$('search').addEventListener('blur',()=>{if(!$('search').value){$('searchBox').classList.remove('open');document.body.classList.remove('searching')}});
+
 
 $('closeLogin').onclick=()=>$('loginPanel').classList.remove('open');
 $('loginPanel').onclick=e=>{if(e.target.id==='loginPanel')$('loginPanel').classList.remove('open')};
@@ -840,6 +902,60 @@ addEventListener('touchend',e=>{
   const dy=e.changedTouches[0].clientY-pullY;pullY=null;
   if(dy>90&&scrollY===0&&!sheet.classList.contains('open')&&!$('viewer').classList.contains('open')&&!$('adminPanel').classList.contains('open')&&!$('gate').classList.contains('open')){load();loadPhotos(true)}
 },{passive:true});
+
+
+/* 底栏 / 通知 / 私信 */
+function unreadReplies(){const out=[];if(!user||!replySeen)return out;
+  messages.forEach(m=>{if(m.user_id!==user.id)return;const seen=replySeen[m.id]||'';(comments[m.id]||[]).forEach(c=>{if(c.user_id!==user.id&&c.created_at>seen)out.push({kind:'post',id:m.id,nick:c.nickname,text:c.content,at:c.created_at})})});
+  photos.forEach(x=>{if(x.user_id!==user.id)return;const seen=replySeen[x.id]||'';(photoComments[x.id]||[]).forEach(c=>{if(c.user_id!==user.id&&c.created_at>seen)out.push({kind:'photo',id:x.id,nick:c.nickname,text:c.content,at:c.created_at})})});
+  return out.sort((a,b)=>b.at.localeCompare(a.at))}
+function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
+function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
+$('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
+$('navBell').onclick=()=>{const list=unreadReplies();$('bellList').innerHTML=list.length?list.map((n,i)=>`<div class="notif-item" data-notif="${i}"><span class="dot" style="margin-top:7px"></span><div class="ni-main"><div class="ni-top"><b>${esc(n.nick)}</b> 回复了你的${n.kind==='post'?'留言':'照片'}</div><div class="ni-text">${esc(n.text)}</div></div><time>${when(n.at)}</time></div>`).join(''):'<div class="pf-empty">暂无新消息</div>';
+  $('bellPanel').classList.add('open');
+  $('bellList').querySelectorAll('[data-notif]').forEach(el=>el.onclick=()=>{const n=list[+el.dataset.notif];$('bellPanel').classList.remove('open');
+    if(n.kind==='post'){switchTab('posts');setTimeout(()=>{const p=$('post-'+n.id);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+n.id)?.classList.add('open');markReplySeen(n.id,comments[n.id]||[]);p.querySelector('.dot')?.remove();updateBellBadge()}},tab==='posts'?60:450)}
+    else{switchTab('photos');openPhoto=n.id;markReplySeen(n.id,photoComments[n.id]||[]);loadPhotos(true);updateBellBadge()}})};
+$('bellClose').onclick=()=>$('bellPanel').classList.remove('open');
+
+let dmConv=null,dmOther=null,dmUnread=0;
+const myNick=()=>localStorage.getItem('treehole_nickname')||$('nickname').value.trim()||'路过的朋友';
+async function dmInit(){try{await dmRefreshBadge();
+  sb.channel('treehole-dm').on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===user.id)return;
+    if(dmConv&&m.conversation_id===dmConv.id&&$('dmPanel').classList.contains('open')){await dmLoadThread();dmMarkRead()}else{dmRefreshBadge();showNotice('收到一条私信',()=>openDmList())}}).subscribe();
+}catch(e){}}
+async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread)}catch(e){}}
+async function dmMarkRead(){if(!dmConv)return;try{await sb.from('dm_messages').update({is_read:true}).eq('conversation_id',dmConv.id).neq('sender_id',user.id).eq('is_read',false);dmRefreshBadge()}catch(e){}}
+function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.display='none';$('dmHeadSpace').style.display='';$('dmForm').classList.remove('open')}
+async function openDmList(){dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');$('dmBody').innerHTML='<div class="pf-empty">…</div>';
+  try{const{data}=await sb.from('dm_conversations').select('*').or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false});
+    const list=(data||[]).filter(c=>c.last_text);
+    $('dmBody').innerHTML=list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
+      return `<div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div>`}).join('')
+      :'<div class="pf-empty">还没有私信<br><span style="font-size:13px">点留言或照片上的昵称，就能私信对方</span></div>';
+    $('dmBody').querySelectorAll('[data-conv]').forEach(el=>el.onclick=()=>openDmThread(el.dataset.other,el.dataset.nick));
+  }catch(e){$('dmBody').innerHTML='<div class="pf-empty">私信暂时不可用</div>'}}
+async function openDmThread(otherId,nick){if(otherId===user.id)return;dmOther={id:otherId,nick};
+  $('dmPanel').classList.add('open');$('dmTitle').textContent=nick;$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');
+  $('dmBody').innerHTML='<div class="pf-empty">…</div>';
+  const[a,b]=[user.id,otherId].sort();
+  try{let{data}=await sb.from('dm_conversations').select('*').eq('user_a',a).eq('user_b',b).maybeSingle();
+    if(!data){const ins={user_a:a,user_b:b};ins[a===user.id?'nick_a':'nick_b']=myNick();ins[a===user.id?'nick_b':'nick_a']=nick;
+      const r=await sb.from('dm_conversations').insert(ins).select().single();data=r.data}
+    dmConv=data;await dmLoadThread();dmMarkRead();setTimeout(()=>$('dmInput').focus(),80);
+  }catch(e){$('dmBody').innerHTML='<div class="pf-empty">私信暂时不可用</div>'}}
+async function dmLoadThread(){if(!dmConv)return;try{const{data}=await sb.from('dm_messages').select('*').eq('conversation_id',dmConv.id).order('created_at');
+  $('dmBody').innerHTML='<div class="dm-thread">'+((data||[]).map(m=>`<div class="dm-msg${m.sender_id===user.id?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
+  $('dmBody').scrollTop=$('dmBody').scrollHeight}catch(e){}}
+$('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.trim();if(!v||!dmConv)return;$('dmInput').value='';
+  try{await sb.from('dm_messages').insert({conversation_id:dmConv.id,sender_id:user.id,nickname:myNick(),content:v});
+    const upd={last_text:v,last_at:new Date().toISOString()};upd[dmConv.user_a===user.id?'nick_a':'nick_b']=myNick();
+    await sb.from('dm_conversations').update(upd).eq('id',dmConv.id);await dmLoadThread()}catch(err){toast('发送失败')}};
+$('navDm').onclick=openDmList;
+$('dmClose').onclick=()=>{$('dmPanel').classList.remove('open');dmConv=null;dmRefreshBadge()};
+$('dmBack').onclick=openDmList;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dm]');if(t)openDmThread(t.dataset.dm,t.dataset.nick)});
 
 init();
 </script></body></html>
