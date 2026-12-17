@@ -113,7 +113,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <form id="form">
-<img id="photoPreview" alt=""><input type="file" id="photoFile" accept="image/*" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off">
+<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off">
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
 </form>
@@ -127,7 +127,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 <div class="add-code"><input id="newCode" placeholder="新口令" autocomplete="off"><input id="newCodeLabel" placeholder="备注（可选）" autocomplete="off"><button id="addCode">添加</button></div>
 <h4>照片审核</h4><div class="sub" id="pendingInfo" style="margin:0"></div>
 <div class="panel-actions"><button id="goReview">去审核照片</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
-</div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><div id="viewerMeta"></div></div>
+</div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://wmdwocuwckctewhuejoq.supabase.co',SUPABASE_KEY='sb_publishable_qEvG4VN4dA96GGKaYO2gRg_7yYx98GH';
@@ -199,7 +199,7 @@ function setOpen(open){
   if(open){$('content').focus()}else{$('content').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
-const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').textContent='发布'};
+const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').textContent='发布'};
 backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{setOpen(false);clearPending()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 键盘弹出时把面板顶到键盘上方
@@ -217,15 +217,17 @@ $('form').onsubmit=async e=>{
   if(pendingFile){
     $('send').disabled=true;$('send').textContent='上传中…';
     try{
-      const blob=await compress(pendingFile);
-      const path=user.id+'/'+Date.now()+'.jpg';
-      const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
+      const isVideo=pendingFile.type.startsWith('video/');
+      const blob=isVideo?pendingFile:await compress(pendingFile);
+      const ext=isVideo?(pendingFile.type==='video/webm'?'webm':pendingFile.type==='video/quicktime'?'mov':'mp4'):'jpg';
+      const path=user.id+'/'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('photos').upload(path,blob,{contentType:isVideo?pendingFile.type:'image/jpeg'});
       if(up.error)throw up.error;
       const nickname=$('nickname').value.trim()||'路过的朋友';
       const ins=await sb.from('photos').insert({user_id:user.id,nickname,path,status:'pending'});
       if(ins.error)throw ins.error;
       localStorage.setItem('treehole_nickname',nickname);
-      pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';
+      pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');
       $('content').style.display='';document.querySelector('.chars').style.visibility='';
       $('send').textContent='发布';setOpen(false);toast('已提交，等待审核');loadPhotos();
     }catch(err){toast('上传失败')}
@@ -285,7 +287,8 @@ async function renderPhotos(){
   }
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
-  $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}"><img loading="lazy" src="${signed[x.path]||''}" alt="">
+  const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
+  $('photoGrid').innerHTML=visible.map(x=>`<figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
     ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}`).join('');
@@ -309,10 +312,14 @@ $('photoGrid').onclick=async e=>{
     await sb.from('photos').update({status:ap?'approved':'rejected'}).eq('id',id);toast(ap?'已通过':'已拒绝');loadPhotos();return}
   const fig=e.target.closest('figure[data-photo]');if(!fig)return;
   const x=photos.find(p=>p.id===fig.dataset.photo);if(!x)return;
-  $('viewerImg').src=signed[x.path]||'';$('viewerMeta').textContent=x.nickname+' · '+when(x.created_at);
+  const vid=/\.(mp4|webm|mov)$/i.test(x.path);
+  $('viewerImg').style.display=vid?'none':'';
+  $('viewerVideo').style.display=vid?'block':'none';
+  if(vid){$('viewerVideo').src=signed[x.path]||'';$('viewerVideo').play().catch(()=>{})}
+  else $('viewerImg').src=signed[x.path]||'';$('viewerMeta').textContent=x.nickname+' · '+when(x.created_at);
   $('viewer').classList.add('open');
 };
-$('viewer').onclick=()=>$('viewer').classList.remove('open');
+$('viewer').onclick=e=>{if(e.target.id==='viewerVideo')return;$('viewerVideo').pause();$('viewer').classList.remove('open')};
 // 照片页点 + 先选图，选好打开面板确认
 const origFab=fab.onclick;
 fab.onclick=()=>{
@@ -320,8 +327,11 @@ fab.onclick=()=>{
   origFab();
 };
 $('photoFile').onchange=()=>{
-  const f=$('photoFile').files[0];if(!f)return;pendingFile=f;
-  $('photoPreview').src=URL.createObjectURL(f);$('photoPreview').style.display='block';
+  const f=$('photoFile').files[0];if(!f)return;
+  if(f.size>50*1024*1024){toast('文件太大，上限 50MB');$('photoFile').value='';return}
+  pendingFile=f;
+  if(f.type.startsWith('video/')){$('photoPreview').style.display='none';$('videoPreview').src=URL.createObjectURL(f);$('videoPreview').style.display='block'}
+  else{$('videoPreview').style.display='none';$('photoPreview').src=URL.createObjectURL(f);$('photoPreview').style.display='block'}
   $('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';
   $('send').textContent='提交审核';setOpen(true);
 };
