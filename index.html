@@ -134,7 +134,11 @@ const SUPABASE_URL='https://wmdwocuwckctewhuejoq.supabase.co',SUPABASE_KEY='sb_p
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 localStorage.removeItem('treehole_code');const savedCode=sessionStorage.getItem('treehole_code')||'';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:savedCode?{'x-treehole-code':savedCode}:{}}});
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(url,opts={})=>{
+  const h=new Headers(opts.headers||{});
+  if(savedCode)h.set('x-treehole-code',savedCode);
+  return fetch(url,{...opts,headers:h});
+}}});
 let user=null,sort='newest',messages=[],comments={},likes={},isAdmin=false;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
