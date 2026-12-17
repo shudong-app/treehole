@@ -164,6 +164,13 @@ img,video{max-width:100%}
 .topbar .search.open{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:#f1f2ef;z-index:5}
 .admin-btn{top:calc(17px + env(safe-area-inset-top))}
 @media(prefers-color-scheme:dark){.topbar .search.open{background:#232823}}
+.topbar .search.open{height:40px;padding:0 4px 0 2px}
+.search .cancel{display:none;border:0;background:none;color:var(--accent);font-size:15px;cursor:pointer;padding:8px 10px;white-space:nowrap}
+.search.open .cancel{display:block}
+.search .clear{display:none;border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;font-size:15px;line-height:1}
+.search.open.has-text .clear{display:block}
+.admin-btn{transition:opacity .25s}
+body.searching .admin-btn{opacity:0;pointer-events:none}
 #adminPanel .panel-card{display:flex;flex-direction:column;height:min(86dvh,760px);overflow:hidden;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .adm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .adm-close{border:0;background:#f1f2ef;color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;line-height:1}
@@ -210,7 +217,7 @@ img,video{max-width:100%}
 <main>
 <div class="count" id="count" style="display:none"></div>
 <div class="topbar">
-<label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索" autocomplete="off"></label>
+<label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索留言" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="searchClear" aria-label="清空">✕</button><button type="button" class="cancel" id="searchCancel">取消</button></label>
 <nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button></nav>
 <span></span>
 </div>
@@ -760,9 +767,13 @@ $('cleanOrphans').onclick=async()=>{
 $('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.querySelector('[data-tab="photos"]').click()};
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
-$('searchBtn').onclick=()=>{const b=$('searchBox');const opening=!b.classList.contains('open');if(opening&&tab!=='posts')switchTab('posts');b.classList.toggle('open',opening);if(opening)setTimeout(()=>$('search').focus(),60);else{$('search').value='';load()}};
-$('search').addEventListener('keydown',e=>{if(e.key==='Escape'){$('search').value='';$('searchBox').classList.remove('open');load()}});
-$('search').addEventListener('blur',()=>{if(!$('search').value)$('searchBox').classList.remove('open')});
+function closeSearch(){$('search').value='';$('searchBox').classList.remove('open','has-text');document.body.classList.remove('searching');$('search').blur();load()}
+$('searchBtn').onclick=()=>{const b=$('searchBox');if(b.classList.contains('open')){$('search').focus();return}if(tab!=='posts')switchTab('posts');b.classList.add('open');document.body.classList.add('searching');$('search').focus()};
+$('searchCancel').onclick=e=>{e.preventDefault();closeSearch()};
+$('searchClear').onclick=e=>{e.preventDefault();$('search').value='';$('searchBox').classList.remove('has-text');load();$('search').focus()};
+$('search').addEventListener('input',()=>$('searchBox').classList.toggle('has-text',!!$('search').value));
+$('search').addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='Enter')$('search').blur()});
+$('search').addEventListener('blur',()=>{if(!$('search').value){$('searchBox').classList.remove('open');document.body.classList.remove('searching')}});
 
 $('closeLogin').onclick=()=>$('loginPanel').classList.remove('open');
 $('loginPanel').onclick=e=>{if(e.target.id==='loginPanel')$('loginPanel').classList.remove('open')};
