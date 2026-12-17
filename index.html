@@ -138,7 +138,7 @@ textarea,input{background:#1d211d;color:var(--ink)}
 .adm-sec .code-row{background:#fff}
 @media(prefers-color-scheme:dark){.adm-sec{background:#232823;border-color:#2a2f2b}.adm-sec .code-row{background:#1d211d}}
 </style><style>
-.seal{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#3a5442;color:#fff;font-family:"Songti SC","STSong",serif;font-size:12px;margin-right:7px;vertical-align:-4px}
+.seal{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#3a5442;color:#fff;font-family:"Songti SC","STSong",serif;font-size:12px;margin-right:7px;vertical-align:-4px}
 </style></head><body>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
@@ -183,6 +183,10 @@ textarea,input{background:#1d211d;color:var(--ink)}
 <button id="goReview" class="adm-btn">去审核照片</button>
 <div class="adm-sub">待处理举报</div><div id="reportList"></div></div>
 <div class="adm-sec"><div class="adm-title">维护</div>
+<div class="adm-sub" style="margin-top:0">管理员铭牌</div>
+<div class="add-code"><input id="badgeInput" maxlength="4" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
+<div class="adm-hint">显示在你名字前的印章里，1 到 4 个字</div>
+<div class="adm-sub">清理</div>
 <button id="cleanOrphans" class="adm-btn">清理孤儿文件</button>
 <div class="adm-hint">删除没有记录的残留文件，不影响正常照片</div></div>
 <div class="panel-actions"><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
@@ -199,7 +203,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(
   if(savedCode)h.set('x-treehole-code',savedCode);
   return fetch(url,{...opts,headers:h});
 }}});
-let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
+let badgeText='主';let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
 const names=['晒太阳的橘猫','路过的旅行者','晚风里的萤火虫','云朵上的布丁','半糖去冰','收集星光的人'];
@@ -216,6 +220,7 @@ async function init(){
     if(!ok){sessionStorage.removeItem('treehole_code');$('gate').classList.add('open');setTimeout(()=>$('gateCode').focus(),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
+  try{const{data:st}=await sb.from('settings').select('value').eq('key','badge_text').single();if(st?.value)badgeText=st.value}catch(e){}
   await load();
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load).on('postgres_changes',{event:'*',schema:'public',table:'photos'},loadPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},loadPhotos).on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
     .on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
@@ -238,7 +243,7 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post"><div class="meta"><span class="name">${m.is_admin?'<span class="seal">主</span>':''}${esc(m.nickname)}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post"><div class="meta"><span class="name">${m.is_admin?'<span class="seal">${esc(badgeText)}</span>':''}${esc(m.nickname)}</span><time>${when(m.created_at)}</time></div>
     <p class="content ${m.content.length>180?'fold':''}">${esc(m.content)}</p>${m.content.length>180?'<button class="fold-btn" data-fold>展开</button>':''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}">♥ ${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}</button><span class="sp"></span>
@@ -350,7 +355,7 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${x.is_admin?'<span class="seal">主</span>':''}${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${x.is_admin?'<span class="seal">${esc(badgeText)}</span>':''}${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
     <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}</button></div>
@@ -431,6 +436,7 @@ $('gateForm').onsubmit=async e=>{
 };
 // 管理面板
 async function openPanel(){
+  $('badgeInput').value=badgeText;
   $('adminPanel').classList.add('open');
   const[{data:codes},]=await Promise.all([sb.from('passcodes').select('*').order('created_at')]);
   $('codeList').innerHTML=(codes||[]).length?codes.map(c=>`<div class="code-row"><b>${esc(c.code)}</b><span>${esc(c.label||'')}</span><button data-delcode="${c.id}">删除</button></div>`).join(''):'<div class="sub">还没有口令</div>';
@@ -464,6 +470,12 @@ $('reportList').onclick=async e=>{
 };
 $('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
+$('saveBadge').onclick=async()=>{
+  const v=$('badgeInput').value.trim();if(!v)return;
+  const{error}=await sb.from('settings').upsert({key:'badge_text',value:v});
+  if(error){toast('保存失败');return}
+  badgeText=v;toast('铭牌已更新');load();loadPhotos();
+};
 $('cleanOrphans').onclick=async()=>{
   const{data,error}=await sb.rpc('orphan_files');
   if(error){toast('查询失败');return}
