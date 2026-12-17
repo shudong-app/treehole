@@ -1,1062 +1,184 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>树洞 · 把心事轻轻放下</title>
-  <meta name="description" content="一个安静的匿名树洞。写下此刻的心事，看看陌生人的留言，给彼此一句温柔的回复。">
-  <meta name="theme-color" content="#365247">
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <!-- 引入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 Google Fonts: Noto Sans SC 和 Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- 引入 FontAwesome 图标库 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans SC"', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFBF7',
-              100: '#FAF5EC',
-              200: '#F3E9D8',
-              300: '#E6D5B8',
-            },
-            warm: {
-              text: '#4A4238',
-              muted: '#8C8175',
-              accent: '#E07A5F',
-              accentHover: '#D0694E',
-            }
-          },
-          animation: {
-            'blob': 'blob 10s infinite alternate',
-            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            'heart-pop': 'heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-          },
-          keyframes: {
-            blob: {
-              '0%': { transform: 'translate(0px, 0px) scale(1)' },
-              '33%': { transform: 'translate(30px, -40px) scale(1.08)' },
-              '66%': { transform: 'translate(-20px, 20px) scale(0.95)' },
-              '100%': { transform: 'translate(10px, -10px) scale(1.02)' },
-            },
-            slideUp: {
-              '0%': { opacity: '0', transform: 'translateY(16px) scale(0.98)' },
-              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
-            },
-            heartPop: {
-              '0%': { transform: 'scale(1)' },
-              '50%': { transform: 'scale(1.4)' },
-              '100%': { transform: 'scale(1)' },
-            }
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* 自定义滚动条与毛玻璃辅助样式 */
-    body {
-      background-color: #FAF6F0;
-      color: #4A4238;
-      overflow-x: hidden;
-    }
-
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 10px 30px -5px rgba(138, 118, 95, 0.08), 
-                  0 4px 12px -2px rgba(138, 118, 95, 0.04);
-    }
-
-    .glass-card {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 20px -2px rgba(138, 118, 95, 0.06);
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    .glass-card:hover {
-      transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 12px 28px -4px rgba(138, 118, 95, 0.12);
-    }
-
-    /* 隐藏默认滚动条但保留滚动功能 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
-
-<style id="treehole-refresh">
-  :root {
-    --leaf-ink:#365247; --leaf-muted:#8a9d92; --leaf-green:#789d86;
-    --leaf-pale:#eaf2eb; --leaf-line:#e4eee6; --leaf-deep:#5f866e;
-  }
-  html { background:#f4f8f4; scroll-behavior:smooth; }
-  body {
-    background:linear-gradient(180deg,#edf5ef 0%,#f7faf7 42%,#f3f8f4 100%) !important;
-    color:var(--leaf-ink) !important; padding-bottom:2.5rem !important;
-    font-family:"Noto Sans SC",Inter,sans-serif;
-  }
-  body > .fixed.inset-0.-z-10 { opacity:.24; filter:saturate(.48); }
-  main { max-width:720px !important; padding-top:34px !important; }
-  header { margin-bottom:24px !important; }
-  header > .inline-flex {
-    background:#e5f0e7 !important; border:1px solid #dceade !important;
-    color:#718d7c !important; box-shadow:none !important;
-    padding:6px 12px !important; margin-bottom:12px !important;
-  }
-  header h1 {
-    color:#365748 !important; font-size:clamp(2rem,6vw,2.7rem) !important;
-    letter-spacing:.18em !important; font-weight:650 !important; margin:0 !important;
-  }
-  header h1::before { content:"✿"; display:block; font-size:21px; color:#91b49a; letter-spacing:0; margin-bottom:5px; }
-  header p { display:none !important; }
-  .header-actions { position:absolute; top:0; right:0; display:flex; align-items:center; gap:8px; z-index:5; }
-  .header-icon-btn {
-    width:35px; height:35px; display:inline-flex; align-items:center; justify-content:center;
-    border:1px solid #e0ebe2; border-radius:50%; background:rgba(255,255,255,.82);
-    color:#789487; font-size:13px; box-shadow:0 3px 12px rgba(66,100,78,.045);
-    cursor:pointer; transition:all .2s ease;
-  }
-  .header-icon-btn:hover { background:#e8f2ea; color:#527a62; transform:translateY(-1px); }
-  .header-icon-btn:active { transform:scale(.96); }
-  .header-icon-btn:focus-visible { outline:3px solid rgba(137,177,148,.25); outline-offset:2px; }
-  #cloud-settings-btn,#admin-entry-btn { font-size:13px !important; opacity:1; }
-  /* 云端采用自动连接，隐藏访客侧设置入口；保留管理员入口 */
-  #cloud-settings-btn { display:none !important; }
-  .glass-panel,.glass-card {
-    background:rgba(255,255,255,.9) !important; border:1px solid rgba(220,234,222,.95) !important;
-    box-shadow:0 8px 28px rgba(66,100,78,.055) !important; backdrop-filter:blur(15px);
-  }
-  .glass-card { transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
-  .glass-card:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(66,100,78,.085) !important; border-color:#d5e6d8 !important; }
-  #message-list { gap:13px !important; }
-  #message-list article,#message-list > div { border-radius:21px !important; }
-  #message-list article { position:relative; }
-  #message-list article::after { content:""; position:absolute; right:17px; top:17px; width:7px; height:7px; border-radius:50%; background:#bfd5c3; opacity:.9; }
-  .filter-tab,.sort-btn,.gender-btn,.emoji-btn,.like-btn,.report-btn,.delete-btn,.comment-delete,
-  #random-name-btn,.reply-form button,#message-form button[type="submit"],#cancel-delete-btn,#confirm-delete-btn,
-  .admin-hide,.admin-unhide,.admin-delete,.admin-resolve,#admin-close,#admin-tab-reports,#admin-tab-content,#admin-logout {
-    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease !important;
-  }
-  .filter-tab,.sort-btn,.gender-btn { border-radius:999px !important; }
-  .filter-tab { color:#82958a !important; }
-  .filter-tab.active { background:#789d86 !important; color:#fff !important; box-shadow:0 3px 9px rgba(120,157,134,.16) !important; }
-  .filter-tab:not(.active):hover,.sort-btn:not(.active):hover { background:#edf4ee !important; color:#557764 !important; }
-  .sort-btn.active { background:#e5f0e7 !important; color:#557764 !important; box-shadow:none !important; }
-  .gender-btn { color:#82958a !important; }
-  .gender-btn.active { background:#e5f0e7 !important; color:#557764 !important; box-shadow:none !important; }
-  .gender-btn i { opacity:.75; }
-  #nickname-input,#content-input {
-    background:#f7faf7 !important; border:1px solid #e5eee7 !important;
-    color:#385348 !important; box-shadow:none !important;
-  }
-  #nickname-input { border-radius:999px !important; padding-left:16px !important; }
-  #content-input { min-height:112px; border-radius:17px !important; padding:15px !important; }
-  #nickname-input:focus,#content-input:focus { border-color:#a9c7b0 !important; box-shadow:0 0 0 3px rgba(137,177,148,.12) !important; }
-  #preview-avatar { border-radius:50% !important; box-shadow:none !important; border:3px solid #f5faf5 !important; }
-  .composer-panel { border-radius:23px !important; padding:19px !important; }
-  .composer-heading { display:flex; align-items:center; gap:9px; color:#527563; font-size:14px; font-weight:650; margin:0 0 16px 2px; }
-  .composer-mark { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; background:#e8f2ea; color:#789d86; font-size:13px; }
-  #message-form .text-warm-muted { color:#8ba096 !important; }
-  #message-form button[type="submit"] {
-    background:#789d86 !important; color:#fff !important; box-shadow:0 5px 13px rgba(120,157,134,.17) !important;
-    border-radius:999px !important; padding:10px 21px !important;
-  }
-  #message-form button[type="submit"]:hover { background:#648b73 !important; box-shadow:0 6px 16px rgba(100,139,115,.22) !important; }
-  #message-form button[type="submit"]:active,.header-icon-btn:active { transform:scale(.97); }
-  #random-name-btn { color:#829b8a !important; }
-  #random-name-btn:hover,.emoji-btn:hover { background:#eaf3eb !important; color:#5f866e !important; }
-  #emoji-bar button { border-radius:50% !important; }
-  .reply-form input { background:#f7faf7 !important; border:1px solid #e5eee7 !important; color:#385348 !important; }
-  .reply-form input:focus { outline:2px solid rgba(137,177,148,.18) !important; border-color:#a9c7b0 !important; }
-  .reply-form button { background:#e5f0e7 !important; color:#557764 !important; border-radius:999px !important; padding-inline:15px !important; }
-  .reply-form button:hover { background:#d9eadd !important; }
-  .like-btn { background:#f0f5f0 !important; color:#789487 !important; border-radius:999px !important; }
-  .like-btn:hover { background:#e5f0e7 !important; color:#5f866e !important; }
-  .report-btn,.delete-btn,.comment-delete { color:#91a198 !important; }
-  .report-btn:hover,.delete-btn:hover,.comment-delete:hover { color:#bf8585 !important; }
-  #empty-state { border-radius:22px !important; background:rgba(255,255,255,.82) !important; border:1px dashed #dce9de !important; box-shadow:none !important; }
-  #empty-state .bg-amber-100\/70 { background:#e5f0e7 !important; color:#789d86 !important; }
-  #delete-modal-content { border-radius:24px !important; }
-  #cancel-delete-btn { background:#edf3ee !important; color:#668071 !important; }
-  #cancel-delete-btn:hover { background:#e1ece3 !important; }
-  #confirm-delete-btn { background:#c98c8c !important; box-shadow:none !important; }
-  #confirm-delete-btn:hover { background:#b97878 !important; }
-  /* 固定视口：顶部工具栏 + 独立留言滚动区 + 固定发布面板 */
-  html,body { width:100%; height:100%; min-height:100%; overflow:hidden !important; }
-  body { padding:0 !important; overscroll-behavior:none; }
-  main { position:relative !important; width:min(760px,100%) !important; height:100dvh !important; min-height:0 !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; padding:18px 18px 0 !important; gap:0 !important; }
-  main > header { flex:0 0 auto; margin-bottom:10px !important; }
-  main > section:not(#message-list):not(.composer-panel) { flex:0 0 auto; margin-bottom:10px !important; }
-  .feed-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 4px 18px; scrollbar-width:thin; scrollbar-color:#d4e4d7 transparent; }
-  .feed-scroll::-webkit-scrollbar { width:5px; }
-  .feed-scroll::-webkit-scrollbar-thumb { background:#d4e4d7; border-radius:9px; }
-  #message-list { padding-bottom:10px; }
-  #empty-state { margin:10px 0 18px; }
-  .composer-panel { position:relative !important; flex:0 0 auto; z-index:30; width:100%; max-height:42dvh; overflow-y:auto; margin:0 !important; border-radius:21px 21px 0 0 !important; padding:12px 16px calc(12px + env(safe-area-inset-bottom)) !important; background:rgba(250,253,250,.98) !important; border:1px solid #dfece1 !important; border-bottom:0 !important; box-shadow:0 -8px 26px rgba(66,100,78,.09) !important; backdrop-filter:blur(16px); }
-  .composer-heading { margin-bottom:8px !important; }
-  #content-input { min-height:62px !important; max-height:90px; }
-  #message-form > div:first-child { margin-bottom:8px !important; }
-  #delete-modal { z-index:150 !important; display:none; }
-  #delete-modal.is-open { display:flex !important; }
-  #delete-modal-content { opacity:1 !important; transform:translateY(0) scale(1) !important; }
-  #delete-modal button:disabled { opacity:.55; cursor:wait; }
-  #delete-modal { pointer-events:auto; }
-  #admin-modal { z-index:140 !important; }
-  @media (max-width:640px) {
-    main { padding:13px 12px 0 !important; }
-    main > header { margin-bottom:8px !important; }
-    main > header h1 { padding-top:14px; }
-    main > section:not(#message-list):not(.composer-panel) { flex-direction:row !important; align-items:center !important; justify-content:space-between !important; margin-bottom:8px !important; }
-    .composer-panel { max-height:48dvh; padding:10px 12px calc(10px + env(safe-area-inset-bottom)) !important; }
-    .composer-heading { font-size:13px !important; margin-bottom:7px !important; }
-    #message-form > div:first-child { flex-direction:row !important; align-items:center !important; gap:8px !important; }
-    #preview-avatar { width:35px !important; height:35px !important; }
-    #message-form > div:first-child > div:first-child { min-width:0; }
-    #message-form [role="radiogroup"] { flex:0 0 auto; }
-    #message-form button[type="submit"] { width:auto !important; padding:9px 15px !important; }
-    #message-form .publish-row { display:flex; align-items:center; gap:8px; }
-    #message-form .publish-row button[type="submit"] { flex:0 0 auto; }
-    #message-form .publish-row > div { min-width:0; flex:1; }
-  }
-  button,input,textarea { -webkit-tap-highlight-color:transparent; }
-  @media (max-width:640px) {
-    main { padding:25px 15px 0 !important; }
-    header { margin-bottom:19px !important; }
-    header h1 { padding-top:22px; }
-    .header-actions { top:-1px; right:0; gap:6px; }
-    .header-icon-btn { width:33px; height:33px; font-size:12px; }
-    .composer-panel { padding:15px !important; margin-top:24px !important; }
-    #message-form > div:first-child { gap:11px !important; }
-    #message-form button[type="submit"] { width:100%; justify-content:center; }
-    #message-list article { padding:16px !important; }
-  }
-  /* 明确盒模型，避免窄屏因内边距产生横向溢出 */
-  *,*::before,*::after { box-sizing:border-box; }
-  html,body { margin:0 !important; }
-  main { box-sizing:border-box !important; width:min(760px,100vw) !important; }
-  .composer-panel { box-sizing:border-box !important; width:100% !important; }
-  /* 细化页眉：工具图标不再带方形底色，品牌标题更有识别度 */
-  header > .header-actions {
-    background:transparent !important; border:0 !important; box-shadow:none !important;
-    padding:0 !important; margin:0 !important; border-radius:0 !important;
-  }
-  .header-icon-btn {
-    width:34px; height:34px; border:0 !important; border-radius:50% !important;
-    background:transparent !important; box-shadow:none !important; color:#789487 !important;
-  }
-  .header-icon-btn:hover { background:rgba(220,236,223,.62) !important; color:#4f765f !important; }
-  .brand-title {
-    position:relative; display:inline-flex; align-items:center; justify-content:center;
-    padding:2px 17px 10px; letter-spacing:.22em !important;
-  }
-  .brand-title::before {
-    content:"✿"; display:block; position:absolute; left:50%; top:-20px;
-    transform:translateX(-50%); font-size:17px; line-height:1; color:#91b49a;
-    text-shadow:0 2px 8px rgba(112,157,123,.18); margin:0;
-  }
-  .brand-title::after {
-    content:""; position:absolute; bottom:1px; left:50%; transform:translateX(-50%);
-    width:44px; height:2px; border-radius:4px;
-    background:linear-gradient(90deg,transparent,#a8c8ad,transparent);
-  }
-  .brand-title-text {
-    background:linear-gradient(180deg,#557a64 0%,#365748 85%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 3px 12px rgba(87,126,99,.10); font-weight:750;
-  }
-  /* 发布面板：桌面端舒展排列，输入区与操作区层次清楚 */
-  .composer-panel {
-    padding:16px 20px calc(15px + env(safe-area-inset-bottom)) !important;
-    border-radius:22px 22px 0 0 !important;
-  }
-  .composer-heading { margin:0 0 12px 1px !important; font-size:14px !important; }
-  .composer-mark { border-radius:50% !important; width:27px !important; height:27px !important; }
-  #message-form > div:first-child { gap:14px !important; margin-bottom:10px !important; }
-  #message-form > div:first-child > div:first-child { min-width:180px; }
-  #message-form [role="radiogroup"] { flex-shrink:0; background:#f0f6f1 !important; border:1px solid #e3eee5 !important; }
-  #content-input { min-height:76px !important; max-height:112px !important; padding:13px 15px 27px !important; }
-  #message-form > div.relative.mb-3 { margin-bottom:8px !important; }
-  #message-form > div.flex.flex-wrap.items-center.justify-between { gap:8px !important; }
-  #emoji-bar { gap:3px !important; }
-  #emoji-bar .emoji-btn { width:31px !important; height:31px !important; background:transparent !important; }
-  #message-form button[type="submit"] { min-height:40px; padding:9px 20px !important; white-space:nowrap; }
-  @media (min-width:641px) {
-    .composer-panel { max-height:39dvh; }
-    #message-form > div:first-child { display:flex !important; flex-direction:row !important; align-items:center !important; }
-    #message-form > div:first-child > div:first-child { flex:1 1 auto; }
-  }
-  @media (max-width:640px) {
-    main { padding:23px 12px 0 !important; }
-    main > header { margin-bottom:8px !important; }
-    .brand-title { padding:4px 12px 9px; font-size:2rem !important; }
-    .brand-title::before { top:-17px; font-size:15px; }
-    .header-actions { top:0 !important; right:0 !important; gap:4px !important; }
-    .header-icon-btn { width:32px; height:32px; font-size:12px !important; }
-    .composer-panel {
-      max-height:50dvh !important; padding:11px 12px calc(10px + env(safe-area-inset-bottom)) !important;
-      border-radius:18px 18px 0 0 !important;
-    }
-    .composer-heading { font-size:13px !important; margin-bottom:8px !important; }
-    #message-form > div:first-child {
-      display:flex !important; flex-direction:column !important; align-items:stretch !important;
-      gap:8px !important; margin-bottom:8px !important;
-    }
-    #message-form > div:first-child > div:first-child { width:100%; min-width:0 !important; }
-    #preview-avatar { width:34px !important; height:34px !important; border-radius:12px !important; }
-    #nickname-input { height:38px; }
-    #message-form [role="radiogroup"] { align-self:flex-end; padding:2px !important; }
-    .gender-btn { padding:6px 11px !important; font-size:11px !important; }
-    #content-input { min-height:66px !important; max-height:82px !important; font-size:13px !important; }
-    #message-form > div.flex.flex-wrap.items-center.justify-between {
-      display:grid !important; grid-template-columns:minmax(0,1fr); gap:6px !important;
-    }
-    #emoji-bar { width:100%; justify-content:flex-start; }
-    #emoji-bar .emoji-btn { flex:0 0 29px; width:29px !important; height:29px !important; }
-    #message-form button[type="submit"] {
-      width:100% !important; justify-content:center !important; min-height:39px;
-      padding:8px 14px !important; margin:0 !important;
-    }
-  }
-  @media (max-width:360px) {
-    .header-icon-btn { width:29px; height:29px; }
-    .composer-panel { padding-left:10px !important; padding-right:10px !important; }
-    #emoji-bar .emoji-btn { flex-basis:27px; width:27px !important; height:27px !important; }
-  }
-
-/* v2 compact composer + quiet editorial wordmark */
-.brand-title {
-  padding: 0 12px 8px !important;
-  letter-spacing: .28em !important;
-  font-size: clamp(1.9rem, 4.5vw, 2.35rem) !important;
-  font-weight: 600 !important;
-  line-height: 1.18 !important;
-}
-.brand-title::before { content: none !important; display:none !important; }
-.brand-title::after {
-  width: 34px !important; height: 1px !important; bottom: 1px !important;
-  background: #b8cfbd !important; opacity: .9;
-}
-.brand-title-text {
-  background: none !important; color: #456b55 !important;
-  -webkit-text-fill-color: #456b55 !important;
-  text-shadow: none !important; font-weight: 600 !important;
-}
-main > header { margin-bottom: 8px !important; }
-.composer-panel {
-  max-height: 30dvh !important;
-  padding: 9px 16px calc(8px + env(safe-area-inset-bottom)) !important;
-  overflow-y: auto !important;
-  border-radius: 18px 18px 0 0 !important;
-}
-.composer-heading {
-  font-size: 12px !important; gap: 7px !important;
-  margin: 0 0 6px 1px !important;
-}
-.composer-mark { width: 22px !important; height: 22px !important; font-size: 11px !important; }
-#message-form > div:first-child {
-  display:flex !important; flex-direction:row !important; align-items:center !important;
-  gap:10px !important; margin-bottom:6px !important;
-}
-#message-form > div:first-child > div:first-child { flex:1 1 auto !important; min-width:0 !important; }
-#preview-avatar { width:32px !important; height:32px !important; border-radius:10px !important; }
-#nickname-input { height:35px !important; padding-top:6px !important; padding-bottom:6px !important; font-size:12px !important; }
-#message-form [role="radiogroup"] { flex:0 0 auto !important; padding:2px !important; }
-.gender-btn { gap:4px !important; padding:5px 8px !important; font-size:10px !important; }
-.gender-btn i { font-size:10px !important; }
-#content-input {
-  min-height:54px !important; height:54px !important; max-height:68px !important;
-  padding:9px 12px 21px !important; font-size:13px !important; line-height:1.45 !important;
-  border-radius:13px !important;
-}
-#message-form > div.relative.mb-3 { margin-bottom:5px !important; }
-#message-form > div.flex.flex-wrap.items-center.justify-between {
-  display:flex !important; flex-direction:row !important; align-items:center !important;
-  justify-content:space-between !important; flex-wrap:nowrap !important; gap:8px !important;
-}
-#emoji-bar { flex:1 1 auto !important; min-width:0 !important; width:auto !important; gap:1px !important; }
-#emoji-bar .emoji-btn { flex:0 0 27px !important; width:27px !important; height:27px !important; }
-#message-form button[type="submit"] {
-  flex:0 0 auto !important; width:auto !important; min-height:34px !important;
-  padding:7px 15px !important; font-size:12px !important;
-}
-@media (min-width:641px) {
-  .composer-panel { max-height:28dvh !important; padding:10px 18px calc(9px + env(safe-area-inset-bottom)) !important; }
-  #content-input { min-height:58px !important; height:58px !important; }
-}
-@media (max-width:640px) {
-  main { padding:14px 12px 0 !important; }
-  main > header { margin-bottom:6px !important; }
-  main > header h1 { padding-top:0 !important; }
-  .brand-title { font-size:1.85rem !important; padding:0 10px 7px !important; }
-  .brand-title::before { display:none !important; }
-  .header-actions { top:0 !important; right:0 !important; }
-  .header-icon-btn { width:30px !important; height:30px !important; }
-  main > section:not(#message-list):not(.composer-panel) { margin-bottom:6px !important; }
-  .composer-panel {
-    max-height:31dvh !important;
-    padding:8px 10px calc(7px + env(safe-area-inset-bottom)) !important;
-    border-radius:16px 16px 0 0 !important;
-  }
-  .composer-heading { margin-bottom:5px !important; font-size:11px !important; }
-  .composer-mark { width:20px !important; height:20px !important; }
-  #message-form > div:first-child { gap:6px !important; margin-bottom:5px !important; }
-  #preview-avatar { width:29px !important; height:29px !important; }
-  #nickname-input { height:32px !important; padding-left:10px !important; font-size:11px !important; }
-  #random-name-btn { width:25px !important; height:25px !important; right:3px !important; }
-  #message-form [role="radiogroup"] { gap:0 !important; }
-  .gender-btn { padding:4px 6px !important; font-size:9px !important; gap:3px !important; }
-  .gender-btn i { font-size:9px !important; }
-  #content-input { min-height:48px !important; height:48px !important; max-height:58px !important; padding:8px 10px 19px !important; font-size:12px !important; }
-  #message-form > div.relative.mb-3 { margin-bottom:4px !important; }
-  #emoji-bar .emoji-btn { flex-basis:25px !important; width:25px !important; height:25px !important; font-size:14px !important; }
-  #message-form button[type="submit"] { min-height:31px !important; padding:6px 12px !important; font-size:11px !important; }
-}
-@media (max-width:360px) {
-  .composer-panel { padding-left:8px !important; padding-right:8px !important; }
-  .gender-btn { padding:4px 5px !important; }
-  #emoji-bar .emoji-btn { flex-basis:23px !important; width:23px !important; }
-  #message-form button[type="submit"] { padding-inline:9px !important; }
-}
-@media (max-height:700px) and (max-width:640px) {
-  .composer-panel { max-height:34dvh !important; }
-  .composer-heading { display:none !important; }
-}
-
-</style>
-
-</head>
-<body class="min-h-screen relative selection:bg-orange-200 selection:text-warm-text pb-16">
-
-  <!-- 背景治愈系柔和光斑 -->
-  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div class="absolute -top-24 -left-24 w-96 h-96 bg-amber-200/40 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-    <div class="absolute top-1/4 -right-24 w-96 h-96 bg-rose-200/40 rounded-full mix-blend-multiply filter blur-3xl animate-blob" style="animation-delay: 2s;"></div>
-    <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-sky-200/35 rounded-full mix-blend-multiply filter blur-3xl animate-blob" style="animation-delay: 4s;"></div>
-  </div>
-
-  <!-- 全局轻提示 Toast 容器 -->
-  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- 自定义确认删除弹窗 (替代原生 confirm) -->
-  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/25 backdrop-blur-sm px-4 transition-opacity">
-    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all scale-95 opacity-0" id="delete-modal-content">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center text-xl mb-4 mx-auto">
-        <i class="fa-regular fa-trash-can"></i>
-      </div>
-      <h3 class="text-lg font-bold text-center text-warm-text mb-2">撤回这条留言？</h3>
-      <p class="text-sm text-warm-muted text-center mb-6">撤回后将无法恢复，确定要擦除这段记忆吗？</p>
-      <div class="flex gap-3">
-        <button id="cancel-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-warm-text font-medium text-sm transition-colors">
-          再想想
-        </button>
-        <button id="confirm-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm shadow-md shadow-rose-500/20 transition-all">
-          确定撤回
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 主容器 -->
-  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-    
-    <!-- 顶部 Header -->
-    <header class="text-center mb-8 sm:mb-10 relative">
-      <div class="header-actions" aria-label="页面工具">
-        <button id="cloud-settings-btn" type="button" class="header-icon-btn" title="云端设置" aria-label="云端设置">
-          <i class="fa-solid fa-gear" aria-hidden="true"></i>
-        </button>
-        <button id="admin-entry-btn" type="button" class="header-icon-btn" title="管理员后台" aria-label="管理员后台">
-          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 border border-white/90 shadow-sm text-xs font-medium text-warm-muted mb-3">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span><strong id="total-count" class="text-warm-text">0</strong> 条心事</span>
-      </div>
-      <h1 class="brand-title text-3xl sm:text-4xl font-bold tracking-tight text-warm-text mb-2.5">
-        <span class="brand-title-text">树洞</span>
-      </h1>
-      <p class="text-sm sm:text-base text-warm-muted max-w-md mx-auto">把心事轻轻放下，这里有人听。</p>
-    </header>
-
-
-    <!-- 筛选与排序控制栏 -->
-    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 px-1">
-      <!-- 性别筛选标签 -->
-      <div class="flex items-center gap-1.5 bg-white/50 backdrop-blur-md p-1 rounded-2xl border border-white/70 self-start">
-        <button type="button" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-warm-text text-white shadow-sm">
-          全部
-        </button>
-        <button type="button" data-filter="male" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all text-warm-muted hover:text-warm-text">
-          男生
-        </button>
-        <button type="button" data-filter="female" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all text-warm-muted hover:text-warm-text">
-          女生
-        </button>
-      </div>
-
-      <!-- 排序切换 -->
-      <div class="flex items-center gap-2 self-end sm:self-auto">
-        <span class="text-xs text-warm-muted"></span>
-        <div class="flex items-center bg-white/50 backdrop-blur-md p-1 rounded-xl border border-white/70">
-          <button type="button" data-sort="newest" class="sort-btn active px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white text-warm-text shadow-sm">
-            最新
-          </button>
-          <button type="button" data-sort="hottest" class="sort-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-warm-muted hover:text-warm-text">
-            最热 🔥
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <div class="search-row">
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="搜一句心事、一个昵称…" autocomplete="off"></label>
-      <button type="button" id="random-read-btn" class="random-read-btn">随机读一条</button>
-    </div>
-
-    <!-- 上方独立滚动内容区 -->
-    <div class="feed-scroll" id="feed-scroll">
-    <!-- 留言列表展示区 -->
-    <section id="message-list" class="space-y-4" aria-live="polite">
-      <div class="glass-card rounded-3xl p-6 skeleton-card" aria-hidden="true"><div class="sk-line w-1/3"></div><div class="sk-line w-full"></div><div class="sk-line w-2/3"></div></div>
-      <div class="glass-card rounded-3xl p-6 skeleton-card" aria-hidden="true"><div class="sk-line w-1/4"></div><div class="sk-line w-full"></div><div class="sk-line w-1/2"></div></div>
-      <p class="text-center text-xs text-warm-muted py-2">正在推开树洞的门…</p>
-    </section>
-
-    <!-- 空状态提示 (当筛选无结果时显示) -->
-    <div id="empty-state" class="hidden glass-panel rounded-3xl p-12 text-center">
-      <div class="w-16 h-16 rounded-full bg-amber-100/70 text-amber-500 flex items-center justify-center text-2xl mx-auto mb-4">
-        <i class="fa-regular fa-paper-plane"></i>
-      </div>
-      <h3 class="text-base font-bold text-warm-text mb-1">树洞还很安静</h3>
-      <p class="text-xs text-warm-muted">暂时还没有留言</p>
-    </div>
-
-    </div>
-
-    <!-- 固定底部发布区 -->
-    <section class="composer-panel glass-panel rounded-3xl p-5 sm:p-7 mt-8 mb-8 transition-all">
-      <div class="composer-heading"><span class="composer-mark"><i class="fa-regular fa-pen-to-square"></i></span><span>写下此刻</span></div>
-      <form id="message-form" novalidate>
-        <!-- 第一行：头像预览 + 昵称输入 + 性别选择 -->
-        <div class="flex flex-col sm:flex-row gap-4 sm:items-center justify-between mb-4">
-          
-          <!-- 左侧：动态头像 + 昵称输入框 + 随机起名 -->
-          <div class="flex items-center gap-3 flex-1">
-            <!-- 动态头像展示区 -->
-            <div id="preview-avatar" class="w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-inner transition-all duration-300 bg-amber-100 text-amber-600 border border-white">
-              <!-- SVG 头像由 JS 动态注入 -->
-            </div>
-
-            <!-- 昵称输入框组 -->
-            <div class="relative flex-1">
-              <input 
-                type="text" 
-                id="nickname-input" 
-                maxlength="16"
-                placeholder="你的昵称" aria-label="昵称" autocomplete="nickname" 
-                class="w-full pl-3.5 pr-10 py-2.5 rounded-2xl bg-white/80 border border-stone-200/70 focus:border-amber-400 focus:ring-4 focus:ring-amber-400/15 outline-none text-sm font-medium text-warm-text placeholder:text-stone-400 transition-all"
-              >
-              <button 
-                type="button" 
-                id="random-name-btn" 
-                title="随机生成治愈昵称"
-                class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl text-warm-muted hover:text-amber-600 hover:bg-amber-50 flex items-center justify-center transition-all active:scale-90"
-              >
-                <i class="fa-solid fa-dice text-sm"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- 右侧：性别胶囊选择器 -->
-          <div class="flex items-center bg-stone-100/80 p-1 rounded-2xl border border-stone-200/50 self-start sm:self-auto" role="radiogroup" aria-label="选择性别">
-            <button type="button" data-gender="male" class="gender-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all text-warm-muted hover:text-sky-600">
-              <i class="fa-solid fa-mars text-sky-500"></i>
-              <span>男生</span>
-            </button>
-            <button type="button" data-gender="female" class="gender-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all text-warm-muted hover:text-rose-500">
-              <i class="fa-solid fa-venus text-rose-500"></i>
-              <span>女生</span>
-            </button>
-            <button type="button" data-gender="secret" class="gender-btn active flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all bg-white text-amber-600 shadow-sm">
-              <i class="fa-solid fa-sparkles text-amber-500"></i>
-              <span>保密</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 第二行：留言文本域 -->
-        <div class="relative mb-3">
-          <textarea 
-            id="content-input" 
-            rows="3" 
-            maxlength="300"
-            placeholder="有什么想说的？写下来，就会轻一点。" aria-label="留言内容" 
-            class="w-full p-4 rounded-2xl bg-white/80 border border-stone-200/70 focus:border-amber-400 focus:ring-4 focus:ring-amber-400/15 outline-none text-sm sm:text-base text-warm-text placeholder:text-stone-400 resize-none transition-all leading-relaxed"
-          ></textarea>
-          <!-- 字数统计角标 -->
-          <div class="absolute bottom-3 right-3.5 text-xs font-medium text-stone-400 pointer-events-none select-none">
-            <span id="char-count" class="text-warm-muted">0</span> / 300
-          </div>
-        </div>
-
-        <!-- 第三行：快捷表情栏 & 提交按钮 -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- 快捷表情选择 -->
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1" id="emoji-bar">
-            <span class="text-xs text-warm-muted mr-1 hidden sm:inline">心情:</span>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="✨">✨</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="☀️">☀️</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="🌸">🌸</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="🍵">🍵</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="🐱">🐱</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="🎉">🎉</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="💌">💌</button>
-            <button type="button" class="emoji-btn w-8 h-8 rounded-xl hover:bg-white/90 hover:scale-110 active:scale-95 flex items-center justify-center text-base transition-all" data-emoji="🌙">🌙</button>
-          </div>
-
-          <!-- 发送按钮 -->
-          <button 
-            type="submit" 
-            class="ml-auto flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-medium text-sm shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 active:scale-95 transition-all"
-          >
-            <span id="submit-label">投进树洞</span>
-            <i class="fa-solid fa-paper-plane text-xs"></i>
-          </button>
-        </div>
-      </form>
-    </section>
-
-  </main>
-
-  
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>树洞</title><meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#22271f;--muted:#9aa39c;--line:#eef0ee;--bg:#fbfbfa}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:600px;margin:0 auto;padding:44px 20px 120px}
+header{text-align:center;margin-bottom:30px}
+h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.42em;text-indent:.42em}
+.count{margin-top:10px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.bar{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.search{flex:1;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink);padding:8px 0}
+.search input::placeholder{color:#c3c9c4}
+.sort{display:flex;gap:14px}
+.sort button{border:0;background:none;padding:8px 0;font-size:13px;color:var(--muted);cursor:pointer}
+.sort button.on{color:var(--ink);font-weight:600}
+.post{padding:22px 2px;border-bottom:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.name{font-size:14px;font-weight:600}
+time{font-size:12px;color:var(--muted);white-space:nowrap}
+.content{margin:10px 0 0;font-size:15.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;gap:20px;margin-top:14px}
+.actions button{border:0;background:none;padding:0;font-size:13px;color:var(--muted);cursor:pointer}
+.actions button.liked{color:#d45d5d}
+.actions .sp{flex:1}
+.replies{margin-top:14px;padding-left:14px;border-left:2px solid var(--line);display:none}
+.replies.open{display:block}
+.reply{font-size:13.5px;line-height:1.65;margin:8px 0;color:#454d47}
+.reply b{color:var(--ink);font-weight:600}
+.reply button{border:0;background:none;color:#c3c9c4;font-size:12px;cursor:pointer;padding:0 0 0 6px}
+.reply-form{display:flex;gap:10px;margin-top:12px}
+.reply-form input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);outline:0;background:transparent;padding:8px 0;font-size:14px}
+.reply-form button{border:0;background:none;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:70px 0}
+.fab{position:fixed;right:22px;bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:28px;font-weight:300;line-height:1;box-shadow:0 12px 28px rgba(34,39,31,.22);cursor:pointer;z-index:30;transition:transform .25s}
+.fab.open{transform:rotate(45deg)}
+.backdrop{position:fixed;inset:0;background:rgba(34,39,31,.32);opacity:0;pointer-events:none;transition:opacity .28s;z-index:20}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-radius:24px 24px 0 0;padding:14px 22px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,.24,1);max-width:600px;margin:0 auto}
+.sheet.open{transform:translateY(0)}
+.handle{width:36px;height:4px;border-radius:99px;background:#e3e7e3;margin:0 auto 18px}
+.sheet input[type=text]{width:100%;border:0;outline:0;font-size:15px;font-weight:600;padding:4px 0 12px;color:var(--ink)}
+.sheet input::placeholder{color:#c3c9c4;font-weight:400}
+.sheet textarea{width:100%;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.7;min-height:110px;color:var(--ink)}
+.sheet textarea::placeholder{color:#c3c9c4}
+.sheet-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.chars{font-size:12px;color:#c3c9c4}
+.send{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.45}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;display:none;z-index:40;white-space:nowrap}
+.admin-btn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;border:0;background:none;color:#d5dad6;font-size:15px;cursor:pointer;z-index:10;padding:8px}
+</style></head><body>
+<button class="admin-btn" id="adminBtn" aria-label="管理">·</button>
+<main>
+<header><h1>树洞</h1><div class="count" id="count"></div></header>
+<div class="bar">
+<label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索" autocomplete="off"></label>
+<div class="sort" id="sorts"><button data-s="newest" class="on">最新</button><button data-s="hottest">最热</button></div>
+</div>
+<section id="list"><div class="empty">…</div></section>
+</main>
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet">
+<div class="handle"></div>
+<form id="form">
+<input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off">
+<textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
+<div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
+</form>
+</section>
+<button class="fab" id="fab" aria-label="写留言">+</button>
+<div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.addEventListener('DOMContentLoaded', async () => {
-  const $ = (id) => document.getElementById(id);
-  const CONFIG_KEY = 'warm_treehole_supabase_config_v1';
-  const PREF_KEY = 'warm_treehole_user_pref_v1';
-  // 网站所有者只需在部署前填写这两项；公开 anon / publishable key 可以放在前端。
-  // 不要填写 service_role 或 sb_secret 密钥。
-  const DEFAULT_SUPABASE_URL = 'https://wmdwocuwckctewhuejoq.supabase.co';
-  const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_qEvG4VN4dA96GGKaYO2gRg_7yYx98GH';
-  const adjectives = ['晒太阳的','爱喝奶茶的','追风的','软绵绵的','喜欢发呆的','收集星光的','熬夜冠军','半糖去冰','偷吃草莓的','路过的','晚风里的','云朵上的','元气满满的','想吃火锅的'];
-  const nouns = ['橘猫','小熊软糖','宇航员','向日葵','柴犬','旅行者','小王子','布丁','萤火虫','海豚','刺猬','棉花糖','魔法师','仙人掌'];
-  const themes = {
-    male:{label:'男生',icon:'fa-mars',badgeBg:'bg-sky-100/80',badgeText:'text-sky-600',avatarBg:'bg-gradient-to-br from-sky-100 to-blue-200 text-sky-600',svg:'<svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="13" r="6" fill="currentColor"/><path d="M7 30C7 24.5 11.9 20 18 20s11 4.5 11 10" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>'},
-    female:{label:'女生',icon:'fa-venus',badgeBg:'bg-rose-100/80',badgeText:'text-rose-500',avatarBg:'bg-gradient-to-br from-rose-100 to-pink-200 text-rose-500',svg:'<svg viewBox="0 0 36 36" class="w-7 h-7"><circle cx="18" cy="13" r="6" fill="currentColor"/><path d="M8 30C8 24.5 12.5 20 18 20s10 4.5 10 10" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>'},
-    secret:{label:'保密',icon:'fa-sparkles',badgeBg:'bg-amber-100/80',badgeText:'text-amber-600',avatarBg:'bg-gradient-to-br from-amber-100 to-orange-200 text-amber-600',svg:'<svg viewBox="0 0 36 36" class="w-7 h-7"><path d="M18 6l2.8 7.8 8.2.7-6.4 5.3 2 8.2-6.6-4.5-6.6 4.5 2-8.2L7 14.5l8.2-.7z" fill="currentColor"/></svg>'}
-  };
-  let sb, user, visitorNo=null, messages=[], commentsByMessage={}, likesByMessage={}, selectedGender='secret', filter='all', sort='newest', pendingDelete=null, isAdmin=false, confirmResolver=null, actionBusy=false;
-
-  function openConfirm({title='确认操作？',message='此操作无法撤销，确定继续吗？',confirmText='确认',danger=true}={}){
-    const modal=$('delete-modal');
-    $('delete-modal-content').querySelector('h3').textContent=title;
-    $('delete-modal-content').querySelector('p').textContent=message;
-    $('confirm-delete-btn').textContent=confirmText;
-    $('confirm-delete-btn').style.background=danger?'#c98c8c':'#789d86';
-    modal.classList.remove('hidden'); modal.classList.add('is-open');
-    document.body.style.overflow='hidden';
-    return new Promise(resolve=>{confirmResolver=resolve;});
-  }
-  function closeConfirm(result=false){
-    const modal=$('delete-modal'); modal.classList.add('hidden'); modal.classList.remove('is-open');
-    document.body.style.overflow='';
-    const resolve=confirmResolver; confirmResolver=null; if(resolve)resolve(result);
-    pendingDelete=null; actionBusy=false;
-    $('confirm-delete-btn').disabled=false; $('confirm-delete-btn').textContent='确定撤回';
-  }
-  $('cancel-delete-btn').addEventListener('click',()=>closeConfirm(false));
-  $('delete-modal').addEventListener('click',e=>{if(e.target===$('delete-modal'))closeConfirm(false)});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('delete-modal').classList.contains('is-open'))closeConfirm(false)});
-
-  const toast = (msg, type='info') => {
-    const el=document.createElement('div');
-    el.className='glass-panel px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 text-xs sm:text-sm font-medium text-warm-text';
-    el.innerHTML=`<span>${type==='success'?'✓':type==='warning'?'!':'✦'}</span><span></span>`;
-    el.lastChild.textContent=msg; $('toast-container').appendChild(el);
-    setTimeout(()=>el.remove(),2600);
-  };
-  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const dateText = v => { const d=new Date(v), diff=Math.max(0,Date.now()-d.getTime())/1000; if(diff<60)return '刚刚'; if(diff<3600)return Math.floor(diff/60)+' 分钟前'; if(diff<86400)return Math.floor(diff/3600)+' 小时前'; if(diff<2592000)return Math.floor(diff/86400)+' 天前'; return d.toLocaleDateString(); };
-  const randomName=()=>adjectives[Math.floor(Math.random()*adjectives.length)]+nouns[Math.floor(Math.random()*nouns.length)];
-  const config=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}');return {url:saved.url|| (DEFAULT_SUPABASE_URL.startsWith('https://')?DEFAULT_SUPABASE_URL:''),key:saved.key|| (DEFAULT_SUPABASE_ANON_KEY.startsWith('eyJ')||DEFAULT_SUPABASE_ANON_KEY.startsWith('sb_publishable_')?DEFAULT_SUPABASE_ANON_KEY:'')}}catch{return {url:'',key:''}}};
-  function showSetup(){
-    let modal=$('cloud-setup');
-    if(!modal){
-      modal=document.createElement('div'); modal.id='cloud-setup';
-      modal.className='fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4';
-      modal.innerHTML=`<div class="glass-panel rounded-3xl p-6 max-w-lg w-full">
-        <div class="text-center mb-5"><div class="text-3xl mb-2">☁️</div><h2 class="text-xl font-bold">连接暖光树洞云端</h2><p class="text-sm text-warm-muted mt-2">填写 Supabase 项目地址和 anon / publishable 公钥，连接后所有访客即可共享留言。</p></div>
-        <label class="block text-xs font-semibold mb-1">Supabase Project URL</label><input id="sb-url" class="w-full p-3 rounded-xl bg-white/80 border border-stone-200 mb-3 text-sm" placeholder="https://你的项目ID.supabase.co">
-        <label class="block text-xs font-semibold mb-1">Publishable key / anon public key</label><textarea id="sb-key" rows="3" class="w-full p-3 rounded-xl bg-white/80 border border-stone-200 mb-3 text-sm break-all" placeholder="粘贴 Supabase 公钥"></textarea>
-        <p class="text-xs text-warm-muted mb-4">这里只能填写公开 anon / publishable key。严禁填写 service_role 或 secret key。</p>
-        <button id="sb-connect" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold">连接云端留言板</button>
-        <p id="sb-error" class="text-xs text-rose-600 mt-3"></p>
-      </div>`;
-      document.body.appendChild(modal);
-    }
-    const c=config(); $('sb-url').value=c.url||''; $('sb-key').value=c.key||'';
-    $('sb-connect').onclick=async()=>{
-      const url=$('sb-url').value.trim(), key=$('sb-key').value.trim();
-      if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key){$('sb-error').textContent='请检查项目 URL 和公开公钥。';return;}
-      localStorage.setItem(CONFIG_KEY,JSON.stringify({url,key}));
-      $('sb-error').textContent='正在连接…';
-      try{await connect(url,key); modal.remove();}
-      catch(e){$('sb-error').textContent='连接失败：'+(e.message||'请检查配置和数据库 SQL');}
-    };
-  }
-  async function connect(url,key){
-    sb=window.supabase.createClient(url,key);
-    let {data:{session},error}=await sb.auth.getSession(); if(error)throw error;
-    if(!session){const r=await sb.auth.signInAnonymously(); if(r.error)throw r.error; user=r.data.user;}
-    else user=session.user;
-    isAdmin=adminIsVerified();
-    if(!user)throw new Error('匿名身份创建失败。请在 Supabase Auth 中启用 Anonymous Sign-ins。');
-    await ensureVisitorNumber();
-    await loadAll();
-    subscribe();
-    $('total-count').textContent=messages.length;
-    render();
-    toast('云端连接成功，欢迎来到暖光树洞 ✨','success');
-  }
-  // 为每个 Supabase 访客账号分配唯一递增数字 ID；仅保存在数据库中，不显示在网页。
-  async function ensureVisitorNumber(){
-    const {error:insertError}=await sb.from('visitor_profiles').upsert(
-      {user_id:user.id},{onConflict:'user_id',ignoreDuplicates:true}
-    );
-    if(insertError)throw new Error('访客编号初始化失败，请先执行新版数据库 SQL：'+insertError.message);
-    const {data,error}=await sb.from('visitor_profiles').select('visitor_no').eq('user_id',user.id).single();
-    if(error)throw new Error('无法读取访客编号：'+error.message);
-    visitorNo=data.visitor_no;
-  }
-
-  async function loadAll(){
-    const [m,c,l]=await Promise.all([
-      sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300),
-      sb.from('comments').select('*').order('created_at',{ascending:true}).limit(1000),
-      sb.from('message_likes').select('*').limit(5000)
-    ]);
-    if(m.error)throw m.error;if(c.error)throw c.error;if(l.error)throw l.error;
-    messages=m.data||[]; commentsByMessage={}; likesByMessage={};
-    (c.data||[]).forEach(x=>(commentsByMessage[x.message_id]??=[]).push(x));
-    (l.data||[]).forEach(x=>(likesByMessage[x.message_id]??=[]).push(x));
-  }
-  let refreshTimer;
-  function subscribe(){
-    sb.channel('warm-treehole-live')
-      .on('postgres_changes',{event:'*',schema:'public',table:'messages'},scheduleRefresh)
-      .on('postgres_changes',{event:'*',schema:'public',table:'comments'},scheduleRefresh)
-      .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},scheduleRefresh)
-      .on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},scheduleRefresh)
-      .subscribe();
-  }
-  function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(async()=>{try{await loadAll();render()}catch(e){console.error(e)}},250);}
-  function setGender(g){selectedGender=g;const t=themes[g];$('preview-avatar').className=`w-12 h-12 rounded-2xl flex-shrink-0 flex items-center justify-center shadow-inner border border-white ${t.avatarBg}`;$('preview-avatar').innerHTML=t.svg;document.querySelectorAll('.gender-btn').forEach(b=>{const on=b.dataset.gender===g;b.classList.toggle('bg-white',on);b.classList.toggle('shadow-sm',on);b.classList.toggle('font-semibold',on);b.classList.toggle('active',on);});}
-  function render(){
-    $('total-count').textContent=messages.length;
-    const list=messages.filter(m=>filter==='all'||m.gender===filter).sort((a,b)=>sort==='hottest'?((likesByMessage[b.id]||[]).length-(likesByMessage[a.id]||[]).length):new Date(b.created_at)-new Date(a.created_at));
-    $('empty-state').classList.toggle('hidden',list.length>0); $('message-list').innerHTML='';
-    list.forEach((m,i)=>{
-      const t=themes[m.gender]||themes.secret, comments=(commentsByMessage[m.id]||[]).filter(c=>isAdmin||!c.is_hidden), likes=likesByMessage[m.id]||[], liked=likes.some(x=>x.user_id===user.id), mine=m.user_id===user.id;
-      const article=document.createElement('article');article.className='glass-card rounded-3xl p-5 sm:p-6 animate-slide-up';article.dataset.id=m.id;article.style.animationDelay=Math.min(i*35,300)+'ms';
-      article.innerHTML=`<div class="flex items-start gap-3.5">
-        <div class="w-11 h-11 rounded-2xl flex-shrink-0 flex items-center justify-center border border-white ${t.avatarBg}">${t.svg}</div>
-        <div class="flex-1 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-warm-text">${esc(m.nickname)}</span><span class="px-2 py-0.5 rounded-full text-[11px] ${t.badgeBg} ${t.badgeText}">${t.label}</span>${mine?'<span class="px-2 py-0.5 rounded-full text-[11px] bg-stone-200/70 text-warm-muted">我</span>':''}${isAdmin&&m.is_hidden?'<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-700">已隐藏</span>':''}</div><time class="text-xs text-warm-muted">${dateText(m.created_at)}</time></div>
-          <p class="text-sm text-warm-text/90 leading-relaxed break-words whitespace-pre-wrap mb-4">${esc(m.content)}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-stone-200/40">
-            <button class="like-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs ${liked?'bg-rose-50 text-rose-500':'bg-stone-100/70 text-warm-muted'}" data-id="${m.id}"><i class="${liked?'fa-solid':'fa-regular'} fa-heart"></i><span>${likes.length||'点赞'}</span></button>
-            ${mine?`<button class="delete-btn text-xs text-stone-400 hover:text-rose-500" data-id="${m.id}">撤回</button>`:`<button class="report-btn text-xs text-stone-400 hover:text-rose-500" data-type="message" data-id="${m.id}">举报</button>`}
-          </div>
-          <div class="mt-4 rounded-2xl bg-white/45 p-3">
-            <div class="text-xs font-semibold text-warm-muted mb-2">💌 留言互动 · ${comments.length} 条回复</div>
-            <div class="space-y-2">${comments.map(c=>`<div class="text-xs leading-relaxed"><span class="font-semibold text-warm-text">${esc(c.nickname)}</span><span class="text-warm-muted">：${esc(c.content)}</span>${c.user_id===user.id?` <button class="comment-delete text-rose-400" data-id="${c.id}">删除</button>`:` <button class="report-btn text-stone-400 hover:text-rose-500" data-type="comment" data-id="${c.id}">举报</button>`}</div>`).join('')}</div>
-            <form class="reply-form flex gap-2 mt-3" data-message="${m.id}"><input name="reply" maxlength="200" required class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-white/80 border border-stone-200/70 text-xs outline-none" placeholder="给这位朋友回一句…"><button class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs">回复</button></form>
-          </div>
-        </div></div>`;
-      $('message-list').appendChild(article);
-    });
-  }
-
-  const adminIsVerified=()=>!!(user?.app_metadata?.role==='admin');
-  function adminModalShell(){
-    let el=$('admin-modal');
-    if(!el){el=document.createElement('div');el.id='admin-modal';el.className='fixed inset-0 z-[120] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-3';document.body.appendChild(el);}
-    return el;
-  }
-  async function openAdmin(){
-    if(!sb){showSetup();return;}
-    if(!adminIsVerified()){
-      const el=adminModalShell();
-      el.innerHTML=`<div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
-        <div class="mb-4 text-center"><div class="text-3xl mb-2">🔐</div><h2 class="text-lg font-bold text-emerald-900">管理员登录</h2><p class="mt-1 text-xs text-slate-500">仅限已授权的管理账号</p></div>
-        <label class="mb-1 block text-xs text-slate-600">管理员邮箱</label><input id="admin-email" type="email" autocomplete="username" class="mb-3 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none" placeholder="admin@example.com">
-        <label class="mb-1 block text-xs text-slate-600">密码</label><input id="admin-password" type="password" autocomplete="current-password" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none" placeholder="输入管理员密码">
-        <p id="admin-login-error" class="mt-2 min-h-5 text-xs text-rose-600"></p>
-        <div class="mt-3 flex gap-2"><button id="admin-login-cancel" class="flex-1 rounded-xl bg-slate-100 py-3 text-sm text-slate-600">取消</button><button id="admin-login-submit" class="flex-1 rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white">登录后台</button></div>
-      </div>`;
-      el.classList.remove('hidden');el.classList.add('flex');
-      $('admin-login-cancel').onclick=()=>{el.classList.add('hidden');el.classList.remove('flex')};
-      $('admin-login-submit').onclick=async()=>{
-        const email=$('admin-email').value.trim(),password=$('admin-password').value;
-        $('admin-login-error').textContent='正在验证…';
-        const {data,error}=await sb.auth.signInWithPassword({email,password});
-        if(error){$('admin-login-error').textContent='登录失败，请检查账号和密码。';return;}
-        user=data.user;isAdmin=adminIsVerified();
-        if(!isAdmin){await sb.auth.signOut();user=null;$('admin-login-error').textContent='此账号尚未获得管理员权限。';return;}
-        await ensureVisitorNumber();
-        el.classList.add('hidden');el.classList.remove('flex');await loadAll();render();await showAdminConsole();
-      };
-      return;
-    }
-    await showAdminConsole();
-  }
-  async function showAdminConsole(){
-    const el=adminModalShell();
-    const {data:reports,error}=await sb.from('content_reports').select('*').order('created_at',{ascending:false}).limit(200);
-    if(error){toast('读取举报失败：请确认已运行管理员 SQL','warning');return;}
-    const reportRows=(reports||[]).map(r=>{
-      const target=r.target_type==='message'?messages.find(x=>x.id===r.target_id):Object.values(commentsByMessage).flat().find(x=>x.id===r.target_id);
-      const excerpt=target?.content||'内容可能已被删除或隐藏';
-      return `<div class="rounded-2xl border border-slate-100 bg-slate-50 p-3" data-report-row="${r.id}">
-        <div class="mb-1 flex items-center justify-between gap-2"><span class="text-xs font-semibold text-emerald-800">${r.target_type==='message'?'留言举报':'回复举报'}</span><span class="text-[11px] text-slate-400">${r.status==='resolved'?'已处理':'待处理'}</span></div>
-        <p class="mb-1 break-words text-sm text-slate-700">${esc(excerpt)}</p><p class="text-xs text-rose-600">原因：${esc(r.reason||'未填写')}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          ${r.status!=='resolved'?`<button class="admin-resolve rounded-lg bg-emerald-100 px-3 py-1.5 text-xs text-emerald-800" data-id="${r.id}">标记已处理</button>`:''}
-          <button class="admin-hide rounded-lg bg-amber-100 px-3 py-1.5 text-xs text-amber-800" data-type="${r.target_type}" data-id="${r.target_id}">隐藏内容</button>
-          <button class="admin-delete rounded-lg bg-rose-100 px-3 py-1.5 text-xs text-rose-700" data-type="${r.target_type}" data-id="${r.target_id}">删除内容</button>
-        </div></div>`;
-    }).join('');
-    const contentRows=messages.map(m=>`<div class="flex items-start gap-3 rounded-xl border border-slate-100 p-3"><div class="min-w-0 flex-1"><div class="mb-1 text-xs text-slate-400">${esc(m.nickname)} · ${dateText(m.created_at)} ${m.is_hidden?'· 已隐藏':''}</div><p class="break-words text-sm text-slate-700">${esc(m.content)}</p></div><div class="flex shrink-0 flex-col gap-1">${m.is_hidden?`<button class="admin-unhide text-xs text-emerald-700" data-type="message" data-id="${m.id}">恢复</button>`:`<button class="admin-hide text-xs text-amber-700" data-type="message" data-id="${m.id}">隐藏</button>`}<button class="admin-delete text-xs text-rose-600" data-type="message" data-id="${m.id}">删除</button></div></div>`).join('');
-    el.innerHTML=`<div class="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 class="font-bold text-emerald-900">树洞管理后台</h2><p class="mt-0.5 text-[11px] text-slate-400">管理员权限已验证</p></div><button id="admin-close" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600">关闭</button></div>
-      <div class="flex gap-2 border-b border-slate-100 px-4 py-3"><button id="admin-tab-reports" class="rounded-full bg-emerald-700 px-4 py-2 text-xs text-white">举报处理（${(reports||[]).filter(x=>x.status!=='resolved').length}）</button><button id="admin-tab-content" class="rounded-full bg-slate-100 px-4 py-2 text-xs text-slate-600">全部留言（${messages.length}）</button><button id="admin-logout" class="ml-auto text-xs text-slate-400">退出</button></div>
-      <div id="admin-report-list" class="space-y-3 overflow-y-auto p-4">${reportRows||'<p class="py-10 text-center text-sm text-slate-400">暂无举报</p>'}</div>
-      <div id="admin-content-list" class="hidden space-y-2 overflow-y-auto p-4">${contentRows||'<p class="py-10 text-center text-sm text-slate-400">暂无留言</p>'}</div>
-    </div>`;
-    el.classList.remove('hidden');el.classList.add('flex');
-    $('admin-close').onclick=()=>{el.classList.add('hidden');el.classList.remove('flex')};
-    $('admin-tab-reports').onclick=()=>{$('admin-report-list').classList.remove('hidden');$('admin-content-list').classList.add('hidden')};
-    $('admin-tab-content').onclick=()=>{$('admin-content-list').classList.remove('hidden');$('admin-report-list').classList.add('hidden')};
-    $('admin-logout').onclick=async()=>{await sb.auth.signOut();const a=await sb.auth.signInAnonymously();user=a.data.user;isAdmin=false;await ensureVisitorNumber();el.classList.add('hidden');el.classList.remove('flex');await loadAll();render();toast('已退出管理员账号','success')};
-    el.onclick=async e=>{
-      const resolve=e.target.closest('.admin-resolve');if(resolve){const r=await sb.from('content_reports').update({status:'resolved'}).eq('id',resolve.dataset.id);if(r.error)toast(r.error.message,'warning');else{await showAdminConsole()}return;}
-      const hide=e.target.closest('.admin-hide');if(hide){const table=hide.dataset.type==='message'?'messages':'comments';const r=await sb.from(table).update({is_hidden:true}).eq('id',hide.dataset.id);if(r.error)toast('隐藏失败：'+r.error.message,'warning');else{await loadAll();render();await showAdminConsole()}return;}
-      const unhide=e.target.closest('.admin-unhide');if(unhide){const table=unhide.dataset.type==='message'?'messages':'comments';const r=await sb.from(table).update({is_hidden:false}).eq('id',unhide.dataset.id);if(r.error)toast(r.error.message,'warning');else{await loadAll();render();await showAdminConsole()}return;}
-      const del=e.target.closest('.admin-delete');if(del){const ok=await openConfirm({title:'永久删除这条内容？',message:'删除后无法恢复，请确认操作。',confirmText:'永久删除'});if(!ok)return;del.disabled=true;try{const table=del.dataset.type==='message'?'messages':'comments';const r=await sb.from(table).delete().eq('id',del.dataset.id);if(r.error)throw r.error;toast('内容已删除','success');await loadAll();render();closeConfirm(false);await showAdminConsole()}catch(err){toast('删除失败：'+(err.message||'请稍后重试'),'warning');closeConfirm(false)}return;}
-    };
-  }
-  async function askReportReason(){
-    return new Promise(resolve=>{
-      const modal=document.createElement('div');modal.className='fixed inset-0 z-[160] flex items-center justify-center bg-slate-900/30 backdrop-blur-sm p-4';
-      modal.innerHTML=`<div class="w-full max-w-sm rounded-3xl border border-emerald-100 bg-white p-5 shadow-2xl"><h3 class="mb-2 text-base font-bold text-emerald-900">举报这条内容</h3><p class="mb-3 text-xs text-slate-500">请选择原因，也可以补充说明</p><select id="report-reason-select" class="mb-3 w-full rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 text-sm"><option>辱骂攻击</option><option>色情低俗</option><option>广告 spam</option><option>诈骗诱导</option><option>其他</option></select><textarea id="report-reason-extra" maxlength="120" rows="2" class="mb-4 w-full resize-none rounded-xl border border-emerald-100 p-3 text-sm outline-none focus:border-emerald-300" placeholder="补充说明（选填）"></textarea><div class="flex gap-2"><button id="report-cancel" class="flex-1 rounded-xl bg-emerald-50 py-2.5 text-sm text-emerald-800">取消</button><button id="report-submit" class="flex-1 rounded-xl bg-emerald-700 py-2.5 text-sm font-semibold text-white">提交举报</button></div></div>`;
-      document.body.appendChild(modal);const finish=value=>{modal.remove();resolve(value)};
-      modal.querySelector('#report-cancel').onclick=()=>finish(null);
-      modal.addEventListener('click',e=>{if(e.target===modal)finish(null)});
-      modal.querySelector('#report-submit').onclick=()=>{const base=modal.querySelector('#report-reason-select').value,extra=modal.querySelector('#report-reason-extra').value.trim();finish((base+(extra?'：'+extra:'')).slice(0,120))};
-    });
-  }
-  async function reportContent(type,id){
-    if(!sb||!user){toast('请先连接树洞','warning');return;}
-    const reason=await askReportReason();if(!reason)return;
-    const {error}=await sb.from('content_reports').insert({target_type:type,target_id:id,reporter_user_id:user.id,reason});
-    if(error)toast(error.code==='23505'?'你已经举报过这条内容':'举报失败：'+error.message,'warning');else toast('举报已提交，感谢维护树洞','success');
-  }
-
-  document.querySelectorAll('.gender-btn').forEach(b=>b.addEventListener('click',()=>setGender(b.dataset.gender)));
-  $('random-name-btn').addEventListener('click',()=>{$('nickname-input').value=randomName();});
-  $('nickname-input').value=(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY)||'{}').nickname||randomName()}catch{return randomName()}})();
-  try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');if(themes[p.gender])setGender(p.gender);else setGender('secret')}catch{setGender('secret')}
-  $('content-input').addEventListener('input',()=>{$('char-count').textContent=$('content-input').value.length});
-  document.querySelectorAll('.emoji-btn').forEach(b=>b.addEventListener('click',()=>{const a=$('content-input'),s=a.selectionStart,e=a.selectionEnd;a.value=a.value.slice(0,s)+b.dataset.emoji+a.value.slice(e);a.selectionStart=a.selectionEnd=s+b.dataset.emoji.length;a.dispatchEvent(new Event('input'));a.focus()}));
-  $('message-form').addEventListener('submit',async e=>{
-    e.preventDefault();if(!sb){showSetup();return}
-    const nickname=$('nickname-input').value.trim()||randomName(),content=$('content-input').value.trim();
-    if(!content){toast('先写点什么再贴上去吧 ✍️','warning');return}
-    const {error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:selectedGender,content});
-    if(error){toast('发布失败：'+error.message,'warning');return}
-    localStorage.setItem(PREF_KEY,JSON.stringify({nickname,gender:selectedGender}));$('content-input').value='';$('char-count').textContent='0';toast('留言已贴上暖光树洞 ✨','success');await loadAll();render();
-  });
-  document.querySelectorAll('.filter-tab').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter-tab').forEach(x=>x.classList.toggle('active',x===b));render()}));
-  document.querySelectorAll('.sort-btn').forEach(b=>b.addEventListener('click',()=>{sort=b.dataset.sort;document.querySelectorAll('.sort-btn').forEach(x=>x.classList.toggle('active',x===b));render()}));
-  $('message-list').addEventListener('click',async e=>{
-    const report=e.target.closest('.report-btn');if(report){await reportContent(report.dataset.type,report.dataset.id);return;}
-    const like=e.target.closest('.like-btn');if(like){const id=like.dataset.id,existing=(likesByMessage[id]||[]).find(x=>x.user_id===user.id);const r=existing?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id):await sb.from('message_likes').insert({message_id:id,user_id:user.id});if(r.error)toast(r.error.message,'warning');else{await loadAll();render()}return}
-    const del=e.target.closest('.delete-btn');if(del){
-      const messageId=del.dataset.id;
-      const ok=await openConfirm({title:'撤回这条留言？',message:'撤回后这条留言将从树洞中移除，且无法恢复。',confirmText:'确认撤回'});
-      if(!ok)return;
-      closeConfirm(false);
-      del.disabled=true;
-      try{
-        if(!sb||!user)throw new Error('登录状态已失效，请刷新页面后重试');
-        const {data,error}=await sb.from('messages').delete().eq('id',messageId).eq('user_id',user.id).select('id');
-        if(error)throw error;
-        if(!data||data.length===0)throw new Error('没有删除成功：这条留言可能不属于当前访客，或数据库删除权限未配置');
-        toast('留言已撤回','success');
-        await loadAll();render();
-      }catch(err){
-        del.disabled=false;
-        toast('撤回失败：'+(err?.message||'请稍后重试'),'warning');
-        try{await loadAll();render()}catch(refreshError){console.error(refreshError)}
-      }
-      return;
-    }
-    const cd=e.target.closest('.comment-delete');if(cd){const ok=await openConfirm({title:'删除这条回复？',message:'删除后无法恢复，确定继续吗？',confirmText:'确认删除'});if(!ok)return;cd.disabled=true;const r=await sb.from('comments').delete().eq('id',cd.dataset.id);if(r.error)toast('删除失败：'+r.error.message,'warning');else{toast('回复已删除','success');await loadAll();render()}}
-  });
-  $('message-list').addEventListener('submit',async e=>{
-    if(!e.target.matches('.reply-form'))return;e.preventDefault();const form=e.target,content=form.elements.reply.value.trim();if(!content)return;
-    const nickname=$('nickname-input').value.trim()||'路过的朋友';
-    const {error}=await sb.from('comments').insert({message_id:form.dataset.message,user_id:user.id,nickname,content});
-    if(error)toast('回复失败：'+error.message,'warning');else{form.reset();await loadAll();render();toast('回复已送达 💌','success')}
-  });
-  $('confirm-delete-btn').addEventListener('click',()=>{if(confirmResolver){$('confirm-delete-btn').disabled=true;const resolve=confirmResolver;confirmResolver=null;resolve(true);}});
-  $('cloud-settings-btn')?.addEventListener('click',showSetup);
-  $('admin-entry-btn')?.addEventListener('click',openAdmin);
-  const c=config();if(c.url&&c.key){try{await connect(c.url,c.key)}catch(e){console.error(e);showSetup();toast('云端连接失败，请检查 Supabase 配置','warning')}}else showSetup();
-});
-</script>
-
-
-<style id="treehole-optimize">
-  :focus-visible{outline:2px solid #789d86;outline-offset:2px;border-radius:8px}
-  .search-row{display:flex;gap:10px;margin:0 4px 16px}
-  .search-box{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:10px 14px;color:#8a9d92}
-  .search-box input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:14px;color:#365247}
-  .random-read-btn{padding:10px 16px;border-radius:16px;background:#365247;color:#f4f8f4;font-size:13px;font-weight:600;transition:transform .15s,opacity .15s}
-  .random-read-btn:active{transform:scale(.96)}
-  .sk-line{height:14px;border-radius:8px;background:linear-gradient(90deg,#e4eee6,#f2f7f3,#e4eee6);background-size:200% 100%;animation:sk 1.4s infinite;margin-bottom:12px}
-  @keyframes sk{to{background-position:-200% 0}}
-  .highlight-card{box-shadow:0 0 0 2px #789d86,0 16px 36px -12px rgba(54,82,71,.25)!important}
-  .draft-hint{font-size:11px;color:#8a9d92;margin-top:6px;min-height:14px}
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-  @media (max-width:640px){.search-row{flex-direction:row}.random-read-btn{white-space:nowrap}}
-</style>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const input=document.getElementById('content-input');
-  const form=document.getElementById('message-form');
-  const search=document.getElementById('search-input');
-  // 草稿自动保存，刷新不丢
-  const DRAFT='treehole_draft_v1';
-  try{const d=localStorage.getItem(DRAFT);if(d&&input&&!input.value){input.value=d;input.dispatchEvent(new Event('input'));}}catch(e){}
-  const hint=document.createElement('div');hint.className='draft-hint';hint.textContent='草稿会自动保存 · Ctrl/⌘ + Enter 快速投递';
-  input?.closest('.relative')?.after(hint);
-  let t;input?.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{try{input.value?localStorage.setItem(DRAFT,input.value):localStorage.removeItem(DRAFT)}catch(e){}},300)});
-  form?.addEventListener('submit',()=>setTimeout(()=>{try{if(!input.value)localStorage.removeItem(DRAFT)}catch(e){}},800));
-  // 快捷键提交 + 防重复点击
-  input?.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form?.requestSubmit();}});
-  form?.addEventListener('submit',()=>{const b=form.querySelector('button[type=submit]');if(b&&input.value.trim()){b.disabled=true;b.style.opacity=.65;const l=document.getElementById('submit-label');if(l)l.textContent='正在投递…';setTimeout(()=>{b.disabled=false;b.style.opacity='';if(l)l.textContent='投进树洞'},2500);}});
-  // 字数接近上限提醒
-  const count=document.getElementById('char-count');
-  input?.addEventListener('input',()=>{if(count)count.style.color=input.value.length>270?'#c0564b':''});
-  // 搜索过滤（前端即时过滤已渲染卡片）
-  let st;search?.addEventListener('input',()=>{clearTimeout(st);st=setTimeout(()=>{
-    const q=search.value.trim().toLowerCase();let visible=0;
-    document.querySelectorAll('#message-list article').forEach(a=>{const hit=!q||a.textContent.toLowerCase().includes(q);a.style.display=hit?'':'none';if(hit)visible++;});
-    const empty=document.getElementById('empty-state');if(empty&&q)empty.classList.toggle('hidden',visible>0);
-  },180)});
-  // 随机读一条
-  document.getElementById('random-read-btn')?.addEventListener('click',()=>{
-    const cards=[...document.querySelectorAll('#message-list article')].filter(a=>a.style.display!=='none');
-    if(!cards.length)return;
-    document.querySelectorAll('.highlight-card').forEach(a=>a.classList.remove('highlight-card'));
-    const card=cards[Math.floor(Math.random()*cards.length)];
-    card.classList.add('highlight-card');card.scrollIntoView({behavior:'smooth',block:'center'});
-    setTimeout(()=>card.classList.remove('highlight-card'),2600);
-  });
-  // 回到顶部
-  const top=document.createElement('button');top.textContent='↑';top.setAttribute('aria-label','回到顶部');
-  top.style.cssText='position:fixed;right:18px;bottom:22px;width:44px;height:44px;border-radius:50%;background:#365247;color:#fff;font-size:18px;box-shadow:0 10px 24px rgba(54,82,71,.28);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60';
-  document.body.appendChild(top);
-  addEventListener('scroll',()=>{const on=scrollY>600;top.style.opacity=on?1:0;top.style.pointerEvents=on?'auto':'none'},{passive:true});
-  top.onclick=()=>scrollTo({top:0,behavior:'smooth'});
-  // 离线提示
-  const net=document.createElement('div');net.textContent='网络断开了，留言先保存在草稿里，恢复后会自动回来。';
-  net.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#365247;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;display:none;z-index:70;max-width:92vw;text-align:center';
-  document.body.appendChild(net);
-  const syncNet=()=>net.style.display=navigator.onLine?'none':'block';
-  addEventListener('online',syncNet);addEventListener('offline',syncNet);syncNet();
-});
-</script>
-
-<style id="treehole-mobile-minimal">
-  /* 极简手机版 */
-  html{background:#f7f8f7}
-  body{background:#f7f8f7!important;color:#2f3a34!important;padding-bottom:110px!important}
-  body>.fixed.inset-0.-z-10{display:none!important}
-  main{max-width:640px!important;padding:22px 16px 40px!important}
-  header{margin-bottom:18px!important;text-align:left!important}
-  .brand-title{font-size:30px!important;letter-spacing:.14em!important;font-weight:650!important;color:#2f3a34!important}
-  header p{margin:0!important;color:#93a29a!important;font-size:13px!important}
-  .glass-panel,.glass-card{background:#fff!important;backdrop-filter:none!important;border:1px solid #ecefec!important;box-shadow:none!important;border-radius:20px!important}
-  .glass-card:hover{transform:none!important;box-shadow:none!important}
-  .feed-scroll{max-height:none!important;overflow:visible!important}
-  .search-row{margin:0 0 12px!important}
-  .search-box{background:#fff!important;border:1px solid #ecefec!important;border-radius:14px!important}
-  .random-read-btn{background:#2f3a34!important;border-radius:14px!important}
-  /* 发帖面板改底部抽屉，默认隐藏 */
-  .composer-panel{position:fixed!important;left:0;right:0;bottom:0;z-index:90;margin:0!important;border-radius:26px 26px 0 0!important;padding:22px 20px calc(20px + env(safe-area-inset-bottom))!important;transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,.24,1);box-shadow:0 -18px 44px rgba(47,58,52,.14)!important;max-height:88dvh;overflow-y:auto}
-  .composer-panel.open{transform:translateY(0)}
-  .composer-backdrop{position:fixed;inset:0;background:rgba(38,46,42,.36);z-index:89;opacity:0;pointer-events:none;transition:opacity .3s}
-  .composer-backdrop.open{opacity:1;pointer-events:auto}
-  .fab{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:#2f3a34;color:#fff;font-size:30px;font-weight:300;line-height:1;box-shadow:0 14px 30px rgba(47,58,52,.28);z-index:91;cursor:pointer;transition:transform .25s}
-  .fab:active{transform:scale(.93)}
-  .fab.open{transform:rotate(45deg)}
-  .sheet-handle{width:40px;height:4px;border-radius:99px;background:#dde3df;margin:0 auto 16px}
-  @media(min-width:641px){.composer-panel{left:50%;right:auto;width:min(640px,94vw);transform:translate(-50%,105%)}.composer-panel.open{transform:translate(-50%,0)}}
-  @media(max-width:640px){
-    .filter-tab,.sort-btn{padding:7px 12px!important}
-    #message-list article{padding:18px!important}
-    input,textarea{font-size:16px!important} /* 防 iOS 聚焦放大 */
-  }
-</style>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
-  const panel=document.querySelector('.composer-panel');if(!panel)return;
-  const handle=document.createElement('div');handle.className='sheet-handle';panel.prepend(handle);
-  const backdrop=document.createElement('div');backdrop.className='composer-backdrop';document.body.appendChild(backdrop);
-  const fab=document.createElement('button');fab.className='fab';fab.type='button';fab.textContent='+';fab.setAttribute('aria-label','写留言');document.body.appendChild(fab);
-  const setOpen=open=>{
-    panel.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
-    fab.setAttribute('aria-label',open?'关闭输入':'写留言');
-    document.body.style.overflow=open?'hidden':'';
-    if(open)setTimeout(()=>document.getElementById('content-input')?.focus(),340);
-  };
-  fab.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
-  backdrop.addEventListener('click',()=>setOpen(false));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
-  // 发帖成功后自动收起：监听内容框被清空
-  const input=document.getElementById('content-input');
-  document.getElementById('message-form')?.addEventListener('submit',()=>{
-    const check=setInterval(()=>{if(input&&!input.value){setOpen(false);clearInterval(check)}},400);
-    setTimeout(()=>clearInterval(check),6000);
-  });
-});
-</script>
-</body>
-</html>
+const SUPABASE_URL='https://wmdwocuwckctewhuejoq.supabase.co',SUPABASE_KEY='sb_publishable_qEvG4VN4dA96GGKaYO2gRg_7yYx98GH';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null,sort='newest',messages=[],comments={},likes={},isAdmin=false;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
+const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
+const names=['晒太阳的橘猫','路过的旅行者','晚风里的萤火虫','云朵上的布丁','半糖去冰','收集星光的人'];
+$('nickname').value=localStorage.getItem('treehole_nickname')||names[Math.floor(Math.random()*names.length)];
+$('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
+async function init(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)user=session.user;
+  else{const{data,error}=await sb.auth.signInAnonymously();if(error){toast('连接失败');return}user=data.user}
+  isAdmin=!!(user?.app_metadata?.role==='admin');
+  await load();
+  sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load)
+    .on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
+    .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},load).subscribe();
+}
+async function load(){
+  const[m,c,l]=await Promise.all([
+    sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200),
+    sb.from('comments').select('*').order('created_at',{ascending:true}).limit(1000),
+    sb.from('message_likes').select('*').limit(5000)]);
+  if(m.error){toast('连接失败');return}
+  messages=m.data||[];comments={};likes={};
+  (c.data||[]).forEach(x=>(comments[x.message_id]??=[]).push(x));
+  (l.data||[]).forEach(x=>(likes[x.message_id]??=[]).push(x));
+  render();
+}
+function render(){
+  const q=$('search').value.trim().toLowerCase();
+  let list=messages.filter(m=>(isAdmin||!m.is_hidden)&&(!q||m.content.toLowerCase().includes(q)||m.nickname.toLowerCase().includes(q)));
+  if(sort==='hottest')list.sort((a,b)=>(likes[b.id]||[]).length-(likes[a.id]||[]).length);
+  $('count').textContent=list.length?list.length+' 条':'';
+  $('list').innerHTML=list.length?list.map(m=>{
+    const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
+    return `<article class="post"><div class="meta"><span class="name">${esc(m.nickname)}</span><time>${when(m.created_at)}</time></div>
+    <p class="content">${esc(m.content)}</p>
+    <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}">♥ ${lk.length||''}</button>
+    <button data-toggle="${m.id}">回复 ${cs.length||''}</button><span class="sp"></span>
+    ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
+    ${mine||isAdmin?`<button data-del="${m.id}">删除</button>`:`<button data-report="message:${m.id}">举报</button>`}</div>
+    <div class="replies" id="replies-${m.id}">
+    ${cs.map(c=>`<div class="reply"><b>${esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-cdel="${c.id}">删除</button>`:`<button data-report="comment:${c.id}">举报</button>`}</div>`).join('')}
+    <form class="reply-form" data-reply="${m.id}"><input maxlength="200" required placeholder="回复…"><button>发送</button></form>
+    </div></article>`}).join(''):'<div class="empty">暂无留言</div>';
+}
+$('sorts').onclick=e=>{const b=e.target.closest('button');if(!b)return;sort=b.dataset.s;document.querySelectorAll('#sorts button').forEach(x=>x.classList.toggle('on',x===b));render()};
+let st;$('search').oninput=()=>{clearTimeout(st);st=setTimeout(render,200)};
+const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
+function setOpen(open){
+  sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+  if(open){$('content').focus()}else{$('content').blur()}
+}
+fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
+backdrop.onclick=()=>setOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
+// 键盘弹出时把面板顶到键盘上方
+if(window.visualViewport){
+  const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    sheet.style.bottom=kb+'px';fab.style.bottom=(kb+24)+'px';};
+  visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
+}
+$('content').oninput=()=>{$('chars').textContent=$('content').value.length;localStorage.setItem('treehole_draft',$('content').value)};
+$('form').onsubmit=async e=>{
+  e.preventDefault();const content=$('content').value.trim();if(!content)return;
+  const nickname=$('nickname').value.trim()||'路过的朋友';
+  $('send').disabled=true;
+  const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content});
+  $('send').disabled=false;
+  if(error){toast('发布失败');return}
+  localStorage.setItem('treehole_nickname',nickname);localStorage.removeItem('treehole_draft');
+  $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
+};
+$('list').onclick=async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.toggle){$('replies-'+t.dataset.toggle)?.classList.toggle('open');return}
+  try{
+    if(t.dataset.like){const id=t.dataset.like,ex=(likes[id]||[]).find(x=>x.user_id===user.id);
+      ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
+        :await sb.from('message_likes').insert({message_id:id,user_id:user.id});load()}
+    else if(t.dataset.del){if(confirm('删除这条留言？')){await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
+    else if(t.dataset.cdel){if(confirm('删除这条回复？')){await sb.from('comments').delete().eq('id',t.dataset.cdel);load()}}
+    else if(t.dataset.hide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.hide);load()}
+    else if(t.dataset.report){const[type,id]=t.dataset.report.split(':');
+      const reason=prompt('举报原因','其他');if(!reason)return;
+      const{error}=await sb.from('content_reports').insert({target_type:type,target_id:id,reporter_user_id:user.id,reason});
+      toast(error?'已举报过':'已提交')}
+  }catch(err){toast('操作失败')}
+};
+$('list').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;
+  const{error}=await sb.from('comments').insert({message_id:f.dataset.reply,user_id:user.id,nickname:$('nickname').value.trim()||'路过的朋友',content:f.querySelector('input').value.trim()});
+  if(error)toast('回复失败');else load();
+};
+$('adminBtn').onclick=async()=>{
+  if(isAdmin){if(confirm('退出管理？')){await sb.auth.signOut();location.reload()}return}
+  const email=prompt('管理员邮箱');if(!email)return;
+  const password=prompt('管理员密码');if(!password)return;
+  const{data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error||data.user?.app_metadata?.role!=='admin'){toast('登录失败');if(!error)await sb.auth.signOut();return}
+  location.reload();
+};
+init();
+</script></body></html>
