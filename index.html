@@ -142,6 +142,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 <h3>管理</h3><div class="sub" id="adminSub"></div>
 <h4>访问口令</h4><div id="codeList"></div>
 <div class="add-code"><input id="newCode" placeholder="新口令" autocomplete="off"><input id="newCodeLabel" placeholder="备注（可选）" autocomplete="off"><button id="addCode">添加</button></div>
+<h4>待处理举报</h4><div id="reportList"></div>
 <h4>照片审核</h4><div class="sub" id="pendingInfo" style="margin:0"></div>
 <div class="panel-actions"><button id="goReview">去审核照片</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
@@ -256,7 +257,7 @@ $('form').onsubmit=async e=>{
   $('send').disabled=true;
   const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content});
   $('send').disabled=false;
-  if(error){toast('发布失败');return}
+  if(error){toast('发布失败，可能太频繁');return}
   localStorage.setItem('treehole_nickname',nickname);localStorage.removeItem('treehole_draft');
   $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
 };
@@ -279,7 +280,7 @@ $('list').onclick=async e=>{
 $('list').onsubmit=async e=>{
   e.preventDefault();const f=e.target;
   const{error}=await sb.from('comments').insert({message_id:f.dataset.reply,user_id:user.id,nickname:$('nickname').value.trim()||'路过的朋友',content:f.querySelector('input').value.trim()});
-  if(error)toast('回复失败');else load();
+  if(error)toast('回复失败，可能太频繁');else load();
 };
 $('adminBtn').onclick=async()=>{
   if(isAdmin){openPanel();return}
@@ -345,7 +346,7 @@ $('photoGrid').onclick=async e=>{
 $('photoGrid').onsubmit=async e=>{
   e.preventDefault();const f=e.target;const content=f.querySelector('input').value.trim();if(!content)return;
   const{error}=await sb.from('photo_comments').insert({photo_id:f.dataset.preply,user_id:user.id,nickname:$('nickname').value.trim()||localStorage.getItem('treehole_nickname')||'路过的朋友',content});
-  if(error)toast('回复失败');else loadPhotos();
+  if(error)toast('回复失败，可能太频繁');else loadPhotos();
 };
 $('viewer').onclick=e=>{if(e.target.id==='viewerVideo')return;$('viewerVideo').pause();$('viewer').classList.remove('open')};
 // 照片页点 + 先选图，选好打开面板确认
@@ -382,6 +383,8 @@ async function openPanel(){
   $('adminPanel').classList.add('open');
   const[{data:codes},]=await Promise.all([sb.from('passcodes').select('*').order('created_at')]);
   $('codeList').innerHTML=(codes||[]).length?codes.map(c=>`<div class="code-row"><b>${esc(c.code)}</b><span>${esc(c.label||'')}</span><button data-delcode="${c.id}">删除</button></div>`).join(''):'<div class="sub">还没有口令</div>';
+  const{data:reports}=await sb.from('content_reports').select('*').order('created_at',{ascending:false}).limit(50);
+  $('reportList').innerHTML=(reports||[]).length?reports.map(r=>`<div class="code-row"><b>${r.target_type==='message'?'留言':'回复'}</b><span>${esc(r.reason||'')} · ${when(r.created_at)}</span><button data-delreport="${r.id}" style="color:var(--accent)">已处理</button><button data-deltarget="${r.target_type}:${r.target_id}:${r.id}">删内容</button></div>`).join(''):'<div class="sub">没有待处理举报</div>';
   await loadPhotos();
   const n=photos.filter(x=>x.status==='pending').length;
   $('pendingInfo').textContent=n?`有 ${n} 张照片待审核`:'没有待审核照片';
@@ -397,6 +400,14 @@ $('addCode').onclick=async()=>{
   const{error}=await sb.from('passcodes').insert({code,label:$('newCodeLabel').value.trim()||null});
   if(error){toast('添加失败，可能重复');return}
   $('newCode').value='';$('newCodeLabel').value='';toast('已添加');openPanel();
+};
+$('reportList').onclick=async e=>{
+  const dr=e.target.closest('[data-delreport]'),dt=e.target.closest('[data-deltarget]');
+  if(dr){await sb.from('content_reports').delete().eq('id',dr.dataset.delreport);openPanel()}
+  if(dt){const[type,id,rid]=dt.dataset.deltarget.split(':');
+    if(!confirm('删除被举报的内容？'))return;
+    await sb.from(type==='message'?'messages':'comments').delete().eq('id',id);
+    await sb.from('content_reports').delete().eq('id',rid);toast('已删除');load();openPanel()}
 };
 $('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
