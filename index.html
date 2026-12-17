@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#faf9f6">
+<link rel="preconnect" href="https://wmdwocuwckctewhuejoq.supabase.co">
 <link rel="manifest" href="/treehole/manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="/treehole/apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/treehole/apple-touch-icon.png">
@@ -144,7 +145,8 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 <div class="add-code"><input id="newCode" placeholder="新口令" autocomplete="off"><input id="newCodeLabel" placeholder="备注（可选）" autocomplete="off"><button id="addCode">添加</button></div>
 <h4>待处理举报</h4><div id="reportList"></div>
 <h4>照片审核</h4><div class="sub" id="pendingInfo" style="margin:0"></div>
-<div class="panel-actions"><button id="goReview">去审核照片</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
+<div class="panel-actions"><button id="goReview">去审核照片</button>
+<button id="cleanOrphans">清理孤儿文件</button><button id="closePanel">关闭</button><button id="adminLogout">退出管理</button></div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -175,7 +177,7 @@ async function init(){
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
   await load();
-  sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load)
+  sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load).on('postgres_changes',{event:'*',schema:'public',table:'photos'},loadPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},loadPhotos).on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
     .on('postgres_changes',{event:'*',schema:'public',table:'comments'},load)
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},load).subscribe();
 }
@@ -305,7 +307,7 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" src="${signed[x.path]||''}" alt="">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
     <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}</button></div>
@@ -413,6 +415,14 @@ $('reportList').onclick=async e=>{
 };
 $('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
+$('cleanOrphans').onclick=async()=>{
+  const{data,error}=await sb.rpc('orphan_files');
+  if(error){toast('查询失败');return}
+  if(!data.length){toast('没有孤儿文件');return}
+  if(!confirm(`发现 ${data.length} 个无记录文件，删除？`))return;
+  const{error:e2}=await sb.storage.from('photos').remove(data.map(x=>x.path));
+  toast(e2?'清理失败':`已清理 ${data.length} 个`);openPanel();
+};
 $('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.querySelector('[data-tab="photos"]').click()};
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
@@ -428,5 +438,6 @@ $('loginForm').onsubmit=async e=>{
   location.reload();
 };
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/treehole/sw.js').catch(()=>{});
 init();
 </script></body></html>
