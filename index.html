@@ -147,14 +147,14 @@ $('nickname').value=localStorage.getItem('treehole_nickname')||names[Math.floor(
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
-  const isAdm=session?.user?.app_metadata?.role==='admin';
-  if(!isAdm){
-    let ok=false;
-    if(savedCode){const{data}=await sb.rpc('check_passcode',{p_code:savedCode});ok=data===true}
-    if(!ok){sessionStorage.removeItem('treehole_code');$('gate').classList.add('open');setTimeout(()=>$('gateCode').focus(),80);return}
-  }
   if(session)user=session.user;
   else{const{data,error}=await sb.auth.signInAnonymously();if(error){toast('连接失败');return}user=data.user}
+  const isAdm=user?.app_metadata?.role==='admin';
+  if(!isAdm){
+    let ok=false;
+    if(savedCode){const{data}=await sb.rpc('unlock_treehole',{p_code:savedCode});ok=data===true}
+    if(!ok){sessionStorage.removeItem('treehole_code');$('gate').classList.add('open');setTimeout(()=>$('gateCode').focus(),80);return}
+  }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
   await load();
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},load)
@@ -335,7 +335,7 @@ async function compress(file){
 
 $('gateForm').onsubmit=async e=>{
   e.preventDefault();const code=$('gateCode').value.trim();if(!code)return;
-  const{data,error}=await sb.rpc('check_passcode',{p_code:code});
+  const{data,error}=await sb.rpc('unlock_treehole',{p_code:code});
   if(error||data!==true){toast('口令不对');return}
   sessionStorage.setItem('treehole_code',code);location.reload();
 };
