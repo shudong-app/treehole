@@ -130,6 +130,14 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
 <div class="gate" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" type="password" placeholder="口令" autocomplete="off"><button>进入</button></form></div>
+<div class="panel" id="loginPanel"><div class="panel-card">
+<h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
+<form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
+<input id="loginEmail" type="email" placeholder="邮箱" autocomplete="username" style="border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none">
+<input id="loginPassword" type="password" placeholder="密码" autocomplete="current-password" style="border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none">
+<button style="border:0;border-radius:12px;background:var(--ink);color:#fff;padding:13px 0;font-size:15px;cursor:pointer">登录</button>
+<button type="button" id="closeLogin" style="border:0;border-radius:12px;background:#f1f2ef;color:var(--ink);padding:12px 0;font-size:14px;cursor:pointer">取消</button>
+</form></div></div>
 <div class="panel" id="adminPanel"><div class="panel-card">
 <h3>管理</h3><div class="sub" id="adminSub"></div>
 <h4>访问口令</h4><div id="codeList"></div>
@@ -275,11 +283,7 @@ $('list').onsubmit=async e=>{
 };
 $('adminBtn').onclick=async()=>{
   if(isAdmin){openPanel();return}
-  const email=prompt('管理员邮箱');if(!email)return;
-  const password=prompt('管理员密码');if(!password)return;
-  const{data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error||data.user?.app_metadata?.role!=='admin'){toast('登录失败');if(!error)await sb.auth.signOut();return}
-  location.reload();
+  $('loginPanel').classList.add('open');setTimeout(()=>$('loginEmail').focus(),80);
 };
 let tab='posts',photos=[],pendingFile=null,photoComments={},openPhoto=null;
 async function loadPhotos(){
@@ -401,6 +405,15 @@ $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.remove
 
 $('searchBtn').onclick=()=>{const b=$('searchBox');b.classList.toggle('open');if(b.classList.contains('open'))$('search').focus();else{$('search').value='';render()}};
 $('search').addEventListener('blur',()=>{if(!$('search').value)$('searchBox').classList.remove('open')});
+
+$('closeLogin').onclick=()=>$('loginPanel').classList.remove('open');
+$('loginPanel').onclick=e=>{if(e.target.id==='loginPanel')$('loginPanel').classList.remove('open')};
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const{data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+  if(error||data.user?.app_metadata?.role!=='admin'){toast('登录失败');if(!error)await sb.auth.signOut();return}
+  location.reload();
+};
 
 init();
 </script></body></html>
