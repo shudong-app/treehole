@@ -513,5 +513,19 @@ addEventListener('touchend',e=>{
   if(dy>90&&scrollY===0){load();loadPhotos();toast('已刷新')}
 },{passive:true});
 
+let swipeX=null,swipeY=null;
+addEventListener('touchstart',e=>{
+  if($('viewer').classList.contains('open')||sheet.classList.contains('open')||$('adminPanel').classList.contains('open')||$('gate').classList.contains('open')){swipeX=null;return}
+  swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;
+},{passive:true});
+addEventListener('touchend',e=>{
+  if(swipeX===null)return;
+  const dx=e.changedTouches[0].clientX-swipeX,dy=e.changedTouches[0].clientY-swipeY;
+  swipeX=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  const target=dx<0?'photos':'posts';
+  if(target!==tab)document.querySelector(`[data-tab="${target}"]`).click();
+},{passive:true});
+
 init();
 </script></body></html>
