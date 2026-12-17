@@ -922,16 +922,16 @@ function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelect
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
 function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
-if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
+if(window.visualViewport)visualViewport.addEventListener('resize',fitPanels);
 $('dmInput').addEventListener('focus',()=>{setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
 $('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
 $('navBell').onclick=()=>{hideNotice();const list=unreadReplies();$('bellList').innerHTML=list.length?list.map((n,i)=>`<div class="notif-item" data-notif="${i}"><span class="dot" style="margin-top:7px"></span><div class="ni-main"><div class="ni-top"><b>${esc(n.nick)}</b> 回复了你的${n.kind==='post'?'留言':'照片'}</div><div class="ni-text">${esc(n.text)}</div></div><time>${when(n.at)}</time></div>`).join(''):'<div class="pf-empty">暂无新消息</div>';
-  $('bellPanel').classList.add('open');
-  $('bellList').querySelectorAll('[data-notif]').forEach(el=>el.onclick=()=>{const n=list[+el.dataset.notif];$('bellPanel').classList.remove('open');
+  $('bellPanel').classList.add('open');syncBodyLock();
+  $('bellList').querySelectorAll('[data-notif]').forEach(el=>el.onclick=()=>{const n=list[+el.dataset.notif];$('bellPanel').classList.remove('open');syncBodyLock();
     if(n.kind==='post'){switchTab('posts');setTimeout(()=>{const p=$('post-'+n.id);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+n.id)?.classList.add('open');markReplySeen(n.id,comments[n.id]||[]);p.querySelector('.dot')?.remove();updateBellBadge()}},tab==='posts'?60:450)}
     else{switchTab('photos');openPhoto=n.id;markReplySeen(n.id,photoComments[n.id]||[]);loadPhotos(true);updateBellBadge()}})};
-$('bellClose').onclick=()=>{$('bellPanel').classList.remove('open');$('bellPanel').style.height='';$('bellPanel').style.top=''};
+$('bellClose').onclick=()=>{$('bellPanel').classList.remove('open');syncBodyLock();$('bellPanel').style.height='';$('bellPanel').style.top=''};
 
 let dmConv=null,dmOther=null,dmUnread=0;
 const myNick=()=>localStorage.getItem('treehole_nickname')||$('nickname').value.trim()||'路过的朋友';
@@ -942,7 +942,7 @@ async function dmInit(){try{await dmRefreshBadge();
 async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread)}catch(e){}}
 async function dmMarkRead(){if(!dmConv)return;try{await sb.from('dm_messages').update({is_read:true}).eq('conversation_id',dmConv.id).neq('sender_id',user.id).eq('is_read',false);dmRefreshBadge()}catch(e){}}
 function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.display='none';$('dmHeadSpace').style.display='';$('dmForm').classList.remove('open')}
-async function openDmList(){hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');$('dmBody').innerHTML='<div class="pf-empty">…</div>';
+async function openDmList(){hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
   try{const{data}=await sb.from('dm_conversations').select('*').or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false});
     const list=(data||[]).filter(c=>c.last_text);
     $('dmBody').innerHTML=list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
@@ -951,7 +951,7 @@ async function openDmList(){hideNotice();dmConv=null;dmOther=null;dmShowList();$
     $('dmBody').querySelectorAll('[data-conv]').forEach(el=>el.onclick=()=>openDmThread(el.dataset.other,el.dataset.nick));
   }catch(e){$('dmBody').innerHTML='<div class="pf-empty">私信暂时不可用</div>'}}
 async function openDmThread(otherId,nick){if(otherId===user.id)return;hideNotice();dmOther={id:otherId,nick};
-  $('dmPanel').classList.add('open');$('dmTitle').textContent=nick;$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');
+  $('dmPanel').classList.add('open');syncBodyLock();$('dmTitle').textContent=nick;$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');
   $('dmBody').innerHTML='<div class="pf-empty">…</div>';
   const[a,b]=[user.id,otherId].sort();
   try{let{data}=await sb.from('dm_conversations').select('*').eq('user_a',a).eq('user_b',b).maybeSingle();
@@ -967,7 +967,7 @@ $('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.tri
     const upd={last_text:v,last_at:new Date().toISOString()};upd[dmConv.user_a===user.id?'nick_a':'nick_b']=myNick();
     await sb.from('dm_conversations').update(upd).eq('id',dmConv.id);await dmLoadThread()}catch(err){toast('发送失败')}};
 $('navDm').onclick=openDmList;
-$('dmClose').onclick=()=>{$('dmPanel').classList.remove('open');$('dmPanel').style.height='';$('dmPanel').style.top='';dmConv=null;dmRefreshBadge()};
+$('dmClose').onclick=()=>{$('dmPanel').classList.remove('open');syncBodyLock();$('dmPanel').style.height='';$('dmPanel').style.top='';dmConv=null;dmRefreshBadge()};
 $('dmBack').onclick=openDmList;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dm]');if(t)openDmThread(t.dataset.dm,t.dataset.nick)});
 let lockedScrollY=null;
@@ -975,8 +975,7 @@ function syncBodyLock(){const anyOpen=document.querySelector('.panel-full.open')
   document.querySelectorAll('.panel-full').forEach(pn=>{if(pn.classList.contains('open'))setTimeout(()=>pn.classList.add('settled'),340);else pn.classList.remove('settled')});
   if(anyOpen&&lockedScrollY===null){lockedScrollY=scrollY;document.body.style.position='fixed';document.body.style.top=(-lockedScrollY)+'px';document.body.style.left='0';document.body.style.right='0'}
   else if(!anyOpen&&lockedScrollY!==null){document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';scrollTo(0,lockedScrollY);lockedScrollY=null}}
-new MutationObserver(syncBodyLock).observe($('dmPanel'),{attributes:true,attributeFilter:['class']});
-new MutationObserver(syncBodyLock).observe($('bellPanel'),{attributes:true,attributeFilter:['class']});
+/* 面板开关时手动调用 syncBodyLock，避免观察器循环 */
 function panelSwipe(panelId,onSwipe){const pn=$(panelId);let sx=null,sy=null,dx=0;
   pn.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0},{passive:true});
   pn.addEventListener('touchmove',e=>{if(sx===null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;
