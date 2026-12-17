@@ -171,6 +171,10 @@ img,video{max-width:100%}
 .search.open.has-text .clear{display:block}
 .admin-btn{transition:opacity .25s}
 body.searching .admin-btn{opacity:0;pointer-events:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;flex:none}
+.tab-badge{position:absolute;top:-4px;right:-14px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e5484d;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:600}
+#notice{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px);background:rgba(35,40,35,.92);color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;z-index:60;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.22,1,.36,1);cursor:pointer;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#notice.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #adminPanel .panel-card{display:flex;flex-direction:column;height:min(86dvh,760px);overflow:hidden;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .adm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .adm-close{border:0;background:#f1f2ef;color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;flex:none;line-height:1}
@@ -226,6 +230,7 @@ body.searching .admin-btn{opacity:0;pointer-events:none}
 </div>
 <section id="photosView" style="display:none"><div id="photoGrid" class="grid"></div><div class="empty" id="photoEmpty" style="display:none">暂无照片</div></section>
 </main>
+<div id="notice"></div>
 <div class="backdrop" id="backdrop"></div>
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
@@ -324,10 +329,19 @@ async function init(){
   try{const{data:st}=await sb.from('settings').select('value').eq('key','badge_text').single();if(st?.value)badgeText=st.value}catch(e){}
   await load();loadPhotos();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
-  sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'comments'},soonLoad)
+  sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge()).subscribe();
   checkBadge();
 }
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null);
+function hasUnreadReply(ownerId,list,id){if(!user||ownerId!==user.id||!replySeen)return false;const seen=replySeen[id]||'';return list.some(c=>c.user_id!==user.id&&c.created_at>seen)}
+function markReplySeen(id,list){if(!replySeen)replySeen={};replySeen[id]=list.reduce((a,c)=>c.created_at>a?c.created_at:a,'')||new Date().toISOString();store.set('th_reply_seen',replySeen)}
+function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
+function updateTabBadges(){if(!seenAt||!user)return;const counts={posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()})}
+let noticeTimer,noticeAction=null;
+function showNotice(text,action){const n=$('notice');n.textContent=text;n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),4500)}
+$('notice').onclick=()=>{$('notice').classList.remove('show');if(noticeAction)noticeAction()};
 async function load(){
   const q=$('search').value.trim();
   let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin').order('created_at',{ascending:false});
@@ -343,7 +357,7 @@ async function load(){
     cs.forEach(x=>(comments[x.message_id]??=[]).push(x));
     ls.forEach(x=>(likes[x.message_id]??=[]).push(x));}catch(e){}
   }
-  render();
+  initSeen();render();updateTabBadges();
 }
 function render(){
   const q=$('search').value.trim();
@@ -352,10 +366,10 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post"><div class="meta"><span class="name">${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name">${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
     <p class="content ${m.content.length>180?'fold':''}">${esc(m.content)}</p>${m.content.length>180?`<button class="fold-btn" data-fold="${m.id}">展开</button>`:''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
-    <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}</button><span class="sp"></span>
+    <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
     ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
     ${mine||isAdmin?`<button data-del="${m.id}">删除</button>`:`<button data-report="message:${m.id}">举报</button>`}</div>
     <div class="replies" id="replies-${m.id}">
@@ -422,7 +436,7 @@ $('form').onsubmit=async e=>{
 };
 $('list').onclick=async e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.toggle){$('replies-'+t.dataset.toggle)?.classList.toggle('open');return}
+  if(t.dataset.toggle){const box=$('replies-'+t.dataset.toggle);box?.classList.toggle('open');if(box?.classList.contains('open')){markReplySeen(t.dataset.toggle,comments[t.dataset.toggle]||[]);t.querySelector('.dot')?.remove()}return}
   if(t.dataset.fold){const p=t.previousElementSibling;const folded=p.classList.toggle('fold');t.textContent=folded?'展开':'收起';return}
   try{
     if(t.dataset.like){if(t.disabled)return;t.disabled=true;const id=t.dataset.like,ex=(likes[id]||[]).find(x=>x.user_id===user.id);
@@ -461,7 +475,7 @@ async function loadPhotos(force=false){
   photoComments={};
   const ids=photos.map(x=>x.id);
   if(ids.length){try{const pcs=await fetchByIds('photo_comments','id,photo_id,user_id,nickname,content,created_at,is_admin','photo_id',ids);pcs.forEach(x=>(photoComments[x.photo_id]??=[]).push(x))}catch(e){}}
-  renderPhotos();
+  renderPhotos();updateTabBadges();
 }
 let signed={},signedCache={};
 async function ensureSigned(paths){
@@ -483,7 +497,7 @@ async function renderPhotos(){
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
-    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}</button></div>
+    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button></div>
     ${openPhoto===x.id?`<div style="margin-top:6px">${(photoComments[x.id]||[]).map(c=>`<div class="reply"><b>${esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-pcdel="${c.id}">删除</button>`:''}</div>`).join('')}
     <form data-preply="${x.id}" class="reply-form"><input maxlength="200" placeholder="写回复" autocomplete="off"><button>发送</button></form></div>`:''}
     ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}</div>`).join('');
@@ -518,6 +532,7 @@ function switchTab(name){
   if(name===tab||pagerBusy)return;
   const prev=tab;scrollMem[prev]=scrollY;tab=name;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
+  if(seenAt){seenAt[prev]=seenAt[name]=new Date().toISOString();store.set('th_seen_at',seenAt)}updateTabBadges();
   if(name==='photos')loadPhotos();
   pagerBusy=true;
   pager.style.transition=reduced?'none':'height .38s cubic-bezier(.22,1,.36,1)';
@@ -584,7 +599,7 @@ addEventListener('touchend',endDrag,{passive:true});
 addEventListener('touchcancel',endDrag,{passive:true});
 $('photoGrid').onclick=async e=>{
   const pc=e.target.closest('[data-pcomments]');
-  if(pc){openPhoto=openPhoto===pc.dataset.pcomments?null:pc.dataset.pcomments;renderPhotos();return}
+  if(pc){openPhoto=openPhoto===pc.dataset.pcomments?null:pc.dataset.pcomments;if(openPhoto)markReplySeen(openPhoto,photoComments[openPhoto]||[]);renderPhotos();return}
   const pd=e.target.closest('[data-pcdel]');
   if(pd){if(!confirm('删除这条回复？'))return;await sb.from('photo_comments').delete().eq('id',pd.dataset.pcdel);loadPhotos(true);return}
   const dp=e.target.closest('[data-delphoto]');
