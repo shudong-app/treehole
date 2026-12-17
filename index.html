@@ -272,10 +272,13 @@ $('adminBtn').onclick=async()=>{
   if(error||data.user?.app_metadata?.role!=='admin'){toast('登录失败');if(!error)await sb.auth.signOut();return}
   location.reload();
 };
-let tab='posts',photos=[],pendingFile=null;
+let tab='posts',photos=[],pendingFile=null,photoComments={},openPhoto=null;
 async function loadPhotos(){
-  const{data,error}=await sb.from('photos').select('*').order('created_at',{ascending:false}).limit(200);
+  const[{data,error},{data:pcs}]=await Promise.all([
+    sb.from('photos').select('*').order('created_at',{ascending:false}).limit(200),
+    sb.from('photo_comments').select('*').order('created_at',{ascending:true}).limit(2000)]);
   if(error){photos=[]}else photos=data||[];
+  photoComments={};(pcs||[]).forEach(x=>(photoComments[x.photo_id]??=[]).push(x));
   renderPhotos();
 }
 let signed={};
@@ -291,6 +294,9 @@ async function renderPhotos(){
   $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b>${esc(x.nickname)}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video src="${signed[x.path]||''}" muted playsinline preload="metadata" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" src="${signed[x.path]||''}" alt="">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
+    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}</button></div>
+    ${openPhoto===x.id?`<div style="margin-top:6px">${(photoComments[x.id]||[]).map(c=>`<div class="reply"><b>${esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-pcdel="${c.id}">删除</button>`:''}</div>`).join('')}
+    <form data-preply="${x.id}" class="reply-form"><input maxlength="200" placeholder="写回复" autocomplete="off"><button>发送</button></form></div>`:''}
     ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}</div>`).join('');
 }
 $('tabs').onclick=e=>{
@@ -301,6 +307,10 @@ $('tabs').onclick=e=>{
   if(tab==='photos')loadPhotos();
 };
 $('photoGrid').onclick=async e=>{
+  const pc=e.target.closest('[data-pcomments]');
+  if(pc){openPhoto=openPhoto===pc.dataset.pcomments?null:pc.dataset.pcomments;renderPhotos();return}
+  const pd=e.target.closest('[data-pcdel]');
+  if(pd){await sb.from('photo_comments').delete().eq('id',pd.dataset.pcdel);loadPhotos();return}
   const dp=e.target.closest('[data-delphoto]');
   if(dp){if(!confirm('删除这张照片？'))return;
     const x=photos.find(p=>p.id===dp.dataset.delphoto);
@@ -318,6 +328,11 @@ $('photoGrid').onclick=async e=>{
   if(vid){$('viewerVideo').src=signed[x.path]||'';$('viewerVideo').play().catch(()=>{})}
   else $('viewerImg').src=signed[x.path]||'';$('viewerMeta').textContent=x.nickname+' · '+when(x.created_at);
   $('viewer').classList.add('open');
+};
+$('photoGrid').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;const content=f.querySelector('input').value.trim();if(!content)return;
+  const{error}=await sb.from('photo_comments').insert({photo_id:f.dataset.preply,user_id:user.id,nickname:$('nickname').value.trim()||localStorage.getItem('treehole_nickname')||'路过的朋友',content});
+  if(error)toast('回复失败');else loadPhotos();
 };
 $('viewer').onclick=e=>{if(e.target.id==='viewerVideo')return;$('viewerVideo').pause();$('viewer').classList.remove('open')};
 // 照片页点 + 先选图，选好打开面板确认
