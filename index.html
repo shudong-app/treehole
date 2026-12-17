@@ -255,21 +255,22 @@ const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
   document.body.style.overflow=open?'hidden':'';
-  window.__sheetAt=open?Date.now():0;if(open){setTimeout(()=>$('content').focus(),60)}else{$('content').blur()}
+  if(open){$('content').focus()}else{$('content').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').textContent='发布'};
 backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{setOpen(false);clearPending()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
-// 键盘弹出时把面板顶到键盘上方
+// 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
-  let kbUp=false;
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.bottom=kb+'px';fab.style.bottom=(kb+24)+'px';
-    if(kb>120)kbUp=true;
-    else if(kbUp&&kb<50&&sheet.classList.contains('open')&&Date.now()-(window.__sheetAt||0)>1500){kbUp=false;setTimeout(()=>{if(sheet.classList.contains('open'))setOpen(false)},250)}};
+    sheet.style.bottom=kb+'px'};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
+$('send').addEventListener('mousedown',e=>e.preventDefault());
+$('content').addEventListener('blur',()=>{
+  setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile){setOpen(false)}},120);
+});
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
