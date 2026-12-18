@@ -59,7 +59,7 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .chars{font-size:12px;color:#c3c9c4}
 .send{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:600;cursor:pointer}
 .send:disabled{opacity:.45}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;display:none;z-index:40;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;z-index:120;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;display:none;white-space:nowrap}
 .admin-btn.on{color:var(--accent)}.admin-btn{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;border:0;background:none;color:#8a958d;cursor:pointer;z-index:10;padding:8px;display:flex}
 
 .tabs{display:flex;justify-content:center;gap:34px;margin-bottom:18px}
@@ -564,16 +564,19 @@ $('form').onsubmit=async e=>{
   localStorage.setItem('treehole_nickname',nickname);localStorage.removeItem('treehole_draft');
   $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
 };
+function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const old=t.textContent;t.textContent='确认删除？';t.style.color='#c0564f';setTimeout(()=>{t.dataset.armed='';t.textContent=old;t.style.color=''},3000);return false}
 $('list').onclick=async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.toggle){const box=$('replies-'+t.dataset.toggle);box?.classList.toggle('open');if(box?.classList.contains('open')){markReplySeen(t.dataset.toggle,comments[t.dataset.toggle]||[]);t.querySelector('.dot')?.remove()}return}
   if(t.dataset.fold){const p=t.previousElementSibling;const folded=p.classList.toggle('fold');t.textContent=folded?'展开':'收起';return}
   try{
     if(t.dataset.like){if(t.disabled)return;t.disabled=true;const id=t.dataset.like,ex=(likes[id]||[]).find(x=>x.user_id===user.id);
-      ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
-        :await sb.from('message_likes').insert({message_id:id,user_id:user.id});load()}
-    else if(t.dataset.del){if(confirm('删除这条留言？')){await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
-    else if(t.dataset.cdel){if(confirm('删除这条回复？')){await sb.from('comments').delete().eq('id',t.dataset.cdel);load()}}
+      if(ex)likes[id]=likes[id].filter(x=>x.user_id!==user.id);else(likes[id]=likes[id]||[]).push({user_id:user.id});
+      render();const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
+        :await sb.from('message_likes').insert({message_id:id,user_id:user.id});
+      if(error)load()}
+    else if(t.dataset.del){if(armDelete(t)){await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
+    else if(t.dataset.cdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.cdel);load()}}
     else if(t.dataset.hide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.hide);load()}
     else if(t.dataset.report){const[type,id]=t.dataset.report.split(':');
       const reason=prompt('举报原因','其他');if(!reason)return;
@@ -731,9 +734,9 @@ $('photoGrid').onclick=async e=>{
   const pc=e.target.closest('[data-pcomments]');
   if(pc){openPhoto=openPhoto===pc.dataset.pcomments?null:pc.dataset.pcomments;if(openPhoto)markReplySeen(openPhoto,photoComments[openPhoto]||[]);renderPhotos();return}
   const pd=e.target.closest('[data-pcdel]');
-  if(pd){if(!confirm('删除这条回复？'))return;await sb.from('photo_comments').delete().eq('id',pd.dataset.pcdel);loadPhotos(true);return}
+  if(pd){if(!armDelete(pd))return;await sb.from('photo_comments').delete().eq('id',pd.dataset.pcdel);loadPhotos(true);return}
   const dp=e.target.closest('[data-delphoto]');
-  if(dp){if(!confirm('删除这张照片？'))return;
+  if(dp){if(!armDelete(dp))return;
     const x=photos.find(p=>p.id===dp.dataset.delphoto);
     if(x){const{error:rmErr}=await sb.storage.from('photos').remove([x.path]);if(rmErr){toast('删除失败');return}}
     await sb.from('photos').delete().eq('id',dp.dataset.delphoto);
