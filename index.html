@@ -454,9 +454,9 @@ async function init(){
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus(),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
-  try{const{data:st}=await sb.from('settings').select('value').eq('key','badge_text').single();if(st?.value)badgeText=st.value}catch(e){}
-  loadAnnouncement();
-  await Promise.all([load(),loadPhotos()]);$('gate').classList.remove('open');hideSplash();
+  sb.from('settings').select('value').eq('key','badge_text').single().then(({data:st})=>{if(st?.value){badgeText=st.value;render()}});
+  loadAnnouncement();loadPhotos();
+  await load();$('gate').classList.remove('open');hideSplash();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
