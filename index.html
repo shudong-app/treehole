@@ -257,7 +257,11 @@ body.searching #searchBar{display:block}
 .pf-head h3{margin:0;font-size:17px;flex:1;text-align:center}
 .pf-head button{border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;padding:4px 8px;line-height:1;min-width:36px}
 .pf-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
-.notif-item{display:flex;gap:10px;padding:14px 12px;border-radius:14px;cursor:pointer;align-items:flex-start}
+.notif-row{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.notif-item{display:flex;gap:10px;padding:14px 12px;cursor:pointer;align-items:flex-start;background:var(--bg);position:relative;transition:transform .25s}
+.notif-item.swiped{transform:translateX(-76px)}
+.notif-item.read{opacity:.55}
+#bellClear{font-size:13px;color:var(--muted);min-width:64px;text-align:left}
 .notif-item:active{background:var(--line)}
 .notif-item .ni-main{flex:1;min-width:0}
 .notif-item .ni-top{font-size:14px}.notif-item .ni-top b{font-weight:600}
@@ -412,7 +416,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 </nav>
 <div id="panelBackdrop"></div>
 <section class="panel-full" id="bellPanel">
-<div class="pf-head"><span style="min-width:36px"></span><h3>通知</h3><button id="bellClose" aria-label="关闭">×</button></div>
+<div class="pf-head"><button id="bellClear">清空已读</button><h3>通知</h3><button id="bellClose" aria-label="关闭">×</button></div>
 <div class="pf-body" id="bellList"></div>
 </section>
 <section class="panel-full" id="dmPanel">
@@ -1143,10 +1147,24 @@ addEventListener('touchend',e=>{
 
 
 /* 底栏 / 通知 / 私信 */
-function unreadReplies(){const out=[];if(!user||!replySeen)return out;
-  messages.forEach(m=>{if(m.user_id!==user.id)return;const seen=replySeen[m.id]||'';(comments[m.id]||[]).forEach(c=>{if(c.user_id!==user.id&&c.created_at>seen)out.push({kind:'post',id:m.id,nick:c.nickname,text:c.content,at:c.created_at})})});
-  photos.forEach(x=>{if(x.user_id!==user.id)return;const seen=replySeen[x.id]||'';(photoComments[x.id]||[]).forEach(c=>{if(c.user_id!==user.id&&c.created_at>seen)out.push({kind:'photo',id:x.id,nick:c.nickname,text:c.content,at:c.created_at})})});
-  return out.sort((a,b)=>b.at.localeCompare(a.at))}
+let notifDismissed=new Set(store.get('th_notif_dismissed',[]));
+function allNotifs(){const out=[];if(!user||!replySeen)return out;
+  messages.forEach(m=>{if(m.user_id!==user.id)return;const seen=replySeen[m.id]||'';(comments[m.id]||[]).forEach(c=>{if(c.user_id!==user.id)out.push({key:'p'+c.id,kind:'post',id:m.id,nick:c.nickname,text:c.content,at:c.created_at,unread:c.created_at>seen})})});
+  photos.forEach(x=>{if(x.user_id!==user.id)return;const seen=replySeen[x.id]||'';(photoComments[x.id]||[]).forEach(c=>{if(c.user_id!==user.id)out.push({key:'f'+c.id,kind:'photo',id:x.id,nick:c.nickname,text:c.content,at:c.created_at,unread:c.created_at>seen})})});
+  return out.filter(n=>!notifDismissed.has(n.key)).sort((a,b)=>b.at.localeCompare(a.at))}
+function unreadReplies(){return allNotifs().filter(n=>n.unread)}
+function dismissNotifs(keys){keys.forEach(k=>notifDismissed.add(k));store.set('th_notif_dismissed',[...notifDismissed].slice(-500))}
+function renderBell(){const list=allNotifs();
+  $('bellList').innerHTML=list.length?list.map((n,i)=>`<div class="notif-row"><button class="dm-del" data-delnotif="${i}">删除</button><div class="notif-item${n.unread?'':' read'}" data-notif="${i}">${n.unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>'}<div class="ni-main"><div class="ni-top"><b>${esc(n.nick)}</b> 回复了你的${n.kind==='post'?'留言':'照片'}</div><div class="ni-text">${esc(n.text)}</div></div><time>${when(n.at)}</time></div></div>`).join(''):'<div class="pf-empty">暂无通知</div>';
+  $('bellList').querySelectorAll('[data-delnotif]').forEach(b=>b.onclick=()=>{dismissNotifs([list[+b.dataset.delnotif].key]);renderBell();updateBellBadge()});
+  $('bellList').querySelectorAll('[data-notif]').forEach(el=>{let sx=0,sy=0;
+    el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+    el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<Math.abs(dy))return;
+      if(dx<-50)el.classList.add('swiped');else if(dx>50)el.classList.remove('swiped')},{passive:true});
+    el.onclick=()=>{if(el.classList.contains('swiped')){el.classList.remove('swiped');return}
+      const n=list[+el.dataset.notif];$('bellPanel').classList.remove('open');syncBodyLock();
+      if(n.kind==='post'){switchTab('posts');setTimeout(()=>{const p=$('post-'+n.id);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+n.id)?.classList.add('open');markReplySeen(n.id,comments[n.id]||[]);p.querySelector('.dot')?.remove();updateBellBadge()}},tab==='posts'?60:450)}
+      else{switchTab('photos');openPhoto=n.id;markReplySeen(n.id,photoComments[n.id]||[]);loadPhotos(true);updateBellBadge()}}})}
 function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
@@ -1156,11 +1174,8 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!
 $('dmInput').addEventListener('focus',()=>{setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
 $('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
-$('navBell').onclick=()=>{hideNotice();const list=unreadReplies();$('bellList').innerHTML=list.length?list.map((n,i)=>`<div class="notif-item" data-notif="${i}"><span class="dot" style="margin-top:7px"></span><div class="ni-main"><div class="ni-top"><b>${esc(n.nick)}</b> 回复了你的${n.kind==='post'?'留言':'照片'}</div><div class="ni-text">${esc(n.text)}</div></div><time>${when(n.at)}</time></div>`).join(''):'<div class="pf-empty">暂无新消息</div>';
-  $('bellPanel').classList.add('open');syncBodyLock();
-  $('bellList').querySelectorAll('[data-notif]').forEach(el=>el.onclick=()=>{const n=list[+el.dataset.notif];$('bellPanel').classList.remove('open');syncBodyLock();
-    if(n.kind==='post'){switchTab('posts');setTimeout(()=>{const p=$('post-'+n.id);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+n.id)?.classList.add('open');markReplySeen(n.id,comments[n.id]||[]);p.querySelector('.dot')?.remove();updateBellBadge()}},tab==='posts'?60:450)}
-    else{switchTab('photos');openPhoto=n.id;markReplySeen(n.id,photoComments[n.id]||[]);loadPhotos(true);updateBellBadge()}})};
+$('navBell').onclick=()=>{hideNotice();renderBell();$('bellPanel').classList.add('open');syncBodyLock()};
+$('bellClear').onclick=()=>{const read=allNotifs().filter(n=>!n.unread);if(!read.length){toast('没有已读通知');return}dismissNotifs(read.map(n=>n.key));renderBell();updateBellBadge();toast('已清空已读通知')};
 $('bellClose').onclick=()=>{$('bellPanel').classList.remove('open');syncBodyLock();$('bellPanel').style.height='';$('bellPanel').style.top=''};
 
 let dmConv=null,dmOther=null,dmUnread=0;
