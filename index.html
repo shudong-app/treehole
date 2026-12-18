@@ -346,19 +346,7 @@ input,textarea{background:transparent;color:var(--ink)}
 .dm-msg.me,.dm-ava{background:var(--accent);color:var(--on-accent)!important}
 .notif-item:active,.dm-item:active{background:var(--raised)!important}
 .seal{border-color:var(--accent);color:var(--accent)}
-.silk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 2px}
-.silk-switch{position:relative;width:52px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--raised);cursor:pointer;flex:none;padding:0}
-.silk-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:.25s}
-.silk-switch.on{background:rgba(201,177,131,.25);border-color:var(--accent)}
-.silk-switch.on i{left:25px;background:var(--accent);box-shadow:0 0 8px rgba(255,205,130,.8)}
 
-.adm-name{position:relative;display:inline-block;font-family:"Songti SC","STSong","Noto Serif SC",serif;color:#f2ede3;text-shadow:0 0 6px rgba(255,205,130,.55),0 0 14px rgba(255,190,100,.28)}
-.adm-silk{position:absolute;left:50%;top:50%;width:150%;height:340%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
-.adm-silk path{fill:none;stroke:rgba(255,205,130,.85);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;filter:drop-shadow(0 0 3px rgba(255,200,120,.8));animation:silkGrow 5s ease-in-out infinite}
-.adm-silk circle{fill:#ffe6b8;filter:drop-shadow(0 0 3px rgba(255,210,140,.9));animation:silkTwinkle 3.2s ease-in-out infinite}
-@keyframes silkGrow{0%{stroke-dashoffset:60;opacity:0}25%{opacity:1}65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-60;opacity:0}}
-@keyframes silkTwinkle{0%,100%{opacity:.15}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.adm-silk path,.adm-silk circle{animation:none;stroke-dashoffset:0;opacity:.7}}
 
 .toast,#notice{background:var(--toast);color:var(--on-toast);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .backdrop,.panel,#annDialog{background:var(--scrim)!important}
@@ -505,7 +493,6 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <div class="adm-hint" id="storageText" style="margin-top:2px"></div>
 <div class="adm-sub">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">管理员铭牌</div>
 <div class="add-code"><input id="badgeInput" maxlength="6" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
-<div class="adm-sub">名字光丝特效</div><div class="silk-row"><span class="adm-hint" style="margin:0">管理员名字周围的金色光丝动效</span><button id="silkToggle" class="silk-switch on" aria-label="光丝特效开关"><i></i></button></div>
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div>
 <div class="adm-sub">公告</div>
 <textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
@@ -532,7 +519,6 @@ const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_p
 const $=id=>document.getElementById(id);
 const reserved=n=>/管理员|树洞主|官方|admin/i.test(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const admName=n=>silkOn?`<span class="adm-name">${esc(n)}<svg class="adm-silk" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M18 28 C10 18,26 12,16 2" style="animation-delay:0s"/><path d="M42 26 C50 16,34 10,46 0" style="animation-delay:1.1s"/><path d="M68 28 C60 18,78 14,70 3" style="animation-delay:2s"/><path d="M88 27 C96 19,84 12,92 4" style="animation-delay:.6s"/><path d="M22 34 C14 44,30 48,20 58" style="animation-delay:1.6s"/><path d="M52 35 C44 45,62 49,54 60" style="animation-delay:.3s"/><path d="M80 34 C88 43,74 50,84 58" style="animation-delay:2.4s"/><circle cx="12" cy="10" r="1.3"/><circle cx="58" cy="6" r="1" style="animation-delay:1s"/><circle cx="94" cy="16" r="1.2" style="animation-delay:1.8s"/><circle cx="30" cy="54" r="1.1" style="animation-delay:.7s"/><circle cx="72" cy="52" r="1.3" style="animation-delay:2.2s"/></svg></span>`:esc(n);
 
 async function fetchAll(table,cols,filter){let out=[],from=0;while(true){let q=sb.from(table).select(cols);if(filter)q=filter(q);const{data,error}=await q.range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
 async function fetchByIds(table,cols,col,ids,ordered=true){let out=[];for(let i=0;i<ids.length;i+=40){const chunk=ids.slice(i,i+40);out=out.concat(await fetchAll(table,cols,q=>{q=q.in(col,chunk);return ordered?q.order('created_at',{ascending:true}):q}))}return out}
@@ -544,7 +530,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(
   if(savedCode)h.set('x-treehole-code',savedCode);
   return fetch(url,{...opts,headers:h});
 }}});
-let badgeText='树洞主',adminNick='',silkOn=true;
+let badgeText='树洞主',adminNick='';
 const visitorNick=()=>localStorage.getItem('treehole_nickname')||localStorage.getItem('treehole_nickname_auto')||'路过的朋友';
 const currentNick=()=>(isAdmin&&adminNick)?adminNick:visitorNick();
 function syncIdentity(){const n=$('nickname');if(n)n.value=currentNick();const t=$('identityTag');if(t)t.textContent=isAdmin?'管理员身份':''}let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
@@ -579,7 +565,7 @@ async function init(unlocked){
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus({preventScroll:true}),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
-  sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname','admin_silk']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||'';if(r.key==='admin_silk')silkOn=r.value!=='off'});syncIdentity();render()});
+  sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||''});syncIdentity();render()});
   loadAnnouncement();loadPhotos();
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
@@ -626,14 +612,14 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${m.is_admin?admName(m.nickname):esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
     <p class="content ${m.content.length>180?'fold':''}">${esc(m.content)}</p>${m.content.length>180?`<button class="fold-btn" data-fold="${m.id}">展开</button>`:''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
     ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
     ${mine||isAdmin?`<button data-del="${m.id}">删除</button>`:`<button data-report="message:${m.id}">举报</button>`}</div>
     <div class="replies" id="replies-${m.id}">
-    ${cs.map(c=>`<div class="reply"><b>${c.is_admin?admName(c.nickname):esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-cdel="${c.id}">删除</button>`:`<button data-report="comment:${c.id}">举报</button>`}</div>`).join('')}
+    ${cs.map(c=>`<div class="reply"><b>${esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-cdel="${c.id}">删除</button>`:`<button data-report="comment:${c.id}">举报</button>`}</div>`).join('')}
     <form class="reply-form" data-reply="${m.id}"><input maxlength="200" required placeholder="回复…"><button>发送</button></form>
     </div></article>`}).join(''):`<div class="empty">${q?'没有找到':'暂无留言'}</div>`)+(!q&&messages.length>=msgLimit?'<button id="moreMsg" style="display:block;margin:6px auto;border:0;background:none;color:var(--muted);font-size:13px;padding:12px;cursor:pointer">加载更多</button>':'');
   const mm=$('moreMsg');if(mm)mm.onclick=()=>{msgLimit+=100;load()};
@@ -757,12 +743,12 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${x.is_admin?admName(x.nickname):esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
     <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button></div>
-    ${openPhoto===x.id?`<div style="margin-top:6px">${(photoComments[x.id]||[]).map(c=>`<div class="reply"><b>${c.is_admin?admName(c.nickname):esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-pcdel="${c.id}">删除</button>`:''}</div>`).join('')}
+    ${openPhoto===x.id?`<div style="margin-top:6px">${(photoComments[x.id]||[]).map(c=>`<div class="reply"><b>${esc(c.nickname)}</b> ${esc(c.content)}${c.user_id===user.id||isAdmin?`<button data-pcdel="${c.id}">删除</button>`:''}</div>`).join('')}
     <form data-preply="${x.id}" class="reply-form"><input maxlength="200" placeholder="写回复" autocomplete="off"><button>发送</button></form></div>`:''}
     ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}</div>`).join('');
   const mp=$('morePhoto');if(mp)mp.onclick=()=>{photoLimit+=60;loadPhotos()};
@@ -970,7 +956,7 @@ $('reviewList').onclick=async e=>{
   toast(ap?'已通过':'已拒绝');await loadPhotos(true);renderReview();checkBadge();
 };
 async function openPanel(){
-  $('badgeInput').value=badgeText;$('adminNickInput').value=adminNick;$('silkToggle').classList.toggle('on',silkOn);
+  $('badgeInput').value=badgeText;$('adminNickInput').value=adminNick;
   $('adminPanel').classList.add('open');switchPane(admPane);
   const{data:codes}=await sb.from('passcodes').select('*').order('created_at',{ascending:false});
   codesCache=codes||[];
@@ -1039,7 +1025,6 @@ $('saveAdminNick').onclick=async()=>{
   if(error){toast('保存失败');return}
   adminNick=v;syncIdentity();toast('管理员昵称已保存');
 };
-$('silkToggle').onclick=async()=>{silkOn=!silkOn;$('silkToggle').classList.toggle('on',silkOn);render();loadPhotos(true);const{error}=await sb.from('settings').upsert({key:'admin_silk',value:silkOn?'on':'off'});if(error){toast('保存失败');silkOn=!silkOn;$('silkToggle').classList.toggle('on',silkOn);render();loadPhotos(true)}else toast(silkOn?'光丝特效已打开':'光丝特效已关闭')};
 $('saveBadge').onclick=async()=>{
   const v=$('badgeInput').value.trim();if(!v)return;
   const{error}=await sb.from('settings').upsert({key:'badge_text',value:v});
