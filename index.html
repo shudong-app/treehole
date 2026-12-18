@@ -479,7 +479,8 @@ const nameA=['晒太阳的','路过的','晚风里的','云朵上的','半糖','
 const nameB=['橘猫','旅行者','萤火虫','布丁','去冰','人','小熊','少年','姑娘','大叔','阿姨','小朋友','狐狸','兔子','海豚','麻雀','松鼠','刺猬','鲸鱼','蒲公英','熊猫','考拉','企鹅','水獭','小鹿','绵羊','山羊','骆驼','袋鼠','河马','长颈鹿','斑马','老虎','狮子','大象','猴子','浣熊','雪豹','白鹭','青蛙'];
 const names=['晒太阳的橘猫','半糖去冰','晚风里的萤火虫','云朵上的布丁'];
 function randomNick(){let n;do{n=nameA[Math.floor(Math.random()*nameA.length)]+nameB[Math.floor(Math.random()*nameB.length)]}while(n.length>10);return n}
-$('nickname').value=localStorage.getItem('treehole_nickname')||randomNick();
+if(!localStorage.getItem('treehole_nickname')&&!localStorage.getItem('treehole_nickname_auto'))localStorage.setItem('treehole_nickname_auto',randomNick());
+$('nickname').value=localStorage.getItem('treehole_nickname')||localStorage.getItem('treehole_nickname_auto');
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
 function hideSplash(){const sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),500)}}
 function showSplash(){let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="st">树洞</div><div class="sd"></div>';document.body.appendChild(sp)}sp.style.display='flex';sp.classList.remove('hide')}
@@ -1224,7 +1225,7 @@ document.addEventListener('click',async e=>{
 function syncNickEditable(){const saved=!!localStorage.getItem('treehole_nickname');const d=$('diceNick');if(d)d.style.display=saved?'none':'';
   $('nickname').readOnly=saved;$('nickname').style.cursor=saved?'pointer':'text'}
 syncNickEditable();
-$('diceNick').onclick=()=>{$('nickname').value=randomNick()};
+$('diceNick').onclick=()=>{const n=randomNick();$('nickname').value=n;localStorage.setItem('treehole_nickname_auto',n)};
 $('nickname').addEventListener('click',()=>{if(!localStorage.getItem('treehole_nickname'))return;
   $('sheetClose').click();$('navMe').click();setTimeout(()=>$('meNick').focus(),350)});
 
