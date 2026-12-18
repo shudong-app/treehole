@@ -1324,7 +1324,7 @@ $('nickname').addEventListener('click',()=>{
   if(isAdmin){setTimeout(()=>{admPane='maint';openPanel()},320);return}
   setTimeout(()=>{$('navMe').click();setTimeout(()=>$('meNick').focus(),400)},320)});
 
-if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.46,160):0)+'px');if(window.scrollY)window.scrollTo(0,0)};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
+if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.26,95):0)+'px');if(window.scrollY)window.scrollTo(0,0)};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
 $('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 init();
 </script></body></html>
