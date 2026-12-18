@@ -219,7 +219,7 @@ body.searching .admin-btn{opacity:0;pointer-events:none}
 
 /* X式底栏 + 固定顶栏 */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:0;min-height:0}
-.admin-btn{top:calc(13px + env(safe-area-inset-top));z-index:21}
+.admin-btn{top:calc(10px + env(safe-area-inset-top));z-index:21;color:var(--ink);padding:8px}
 main{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .fab{bottom:calc(86px + env(safe-area-inset-bottom))}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
@@ -273,7 +273,7 @@ body.searching #searchBar{display:block}
 .name[data-dm],.cell .meta b[data-dm]{cursor:pointer}
 .pf-empty{text-align:center;color:var(--muted);padding:64px 0;font-size:14px}
 </style></head><body>
-<button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
+<button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
 <div class="count" id="count" style="display:none"></div>
 <div class="topbar">
