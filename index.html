@@ -291,7 +291,7 @@ body.searching #searchBar{display:block}
 #splash .sd{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:breathe 2.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
 </style></head><body>
-<div id="splash"><div class="st">树洞</div><div class="sd"></div></div>
+<div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
 <div id="annDialog"><div class="ann-card"><button class="ann-close" id="annClose" aria-label="关闭">×</button><div class="ann-text" id="annText"></div></div></div>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
@@ -357,7 +357,7 @@ body.searching #searchBar{display:block}
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
-<div class="gate" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="口令" autocomplete="off"><button>进入</button>
+<div class="gate open" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="口令" autocomplete="off"><button>进入</button>
 </form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
@@ -439,8 +439,10 @@ const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s
 const names=['晒太阳的橘猫','路过的旅行者','晚风里的萤火虫','云朵上的布丁','半糖去冰','收集星光的人'];
 $('nickname').value=localStorage.getItem('treehole_nickname')||names[Math.floor(Math.random()*names.length)];
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
-function hideSplash(){const sp=$('splash');if(!sp||sp.classList.contains('hide'))return;sp.classList.add('hide');setTimeout(()=>sp.remove(),500)}
+function hideSplash(){const sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),500)}}
+function showSplash(){let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="st">树洞</div><div class="sd"></div>';document.body.appendChild(sp)}sp.style.display='flex';sp.classList.remove('hide')}
 async function init(){
+  if(savedCode)showSplash();
   const{data:{session}}=await sb.auth.getSession();
   if(session)user=session.user;
   else{const{data,error}=await sb.auth.signInAnonymously();if(error){hideSplash();toast('连接失败');return}user=data.user}
@@ -448,12 +450,12 @@ async function init(){
   if(!isAdm){
     let ok=false;
     if(savedCode){const{data}=await sb.rpc('unlock_treehole',{p_code:savedCode});ok=data===true}
-    if(!ok){sessionStorage.removeItem('treehole_code');$('gate').classList.add('open');hideSplash();setTimeout(()=>$('gateCode').focus(),80);return}
+    if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus(),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
   try{const{data:st}=await sb.from('settings').select('value').eq('key','badge_text').single();if(st?.value)badgeText=st.value}catch(e){}
   loadAnnouncement();
-  await Promise.all([load(),loadPhotos()]);hideSplash();
+  await Promise.all([load(),loadPhotos()]);$('gate').classList.remove('open');hideSplash();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
@@ -797,7 +799,7 @@ $('gateForm').onsubmit=async e=>{
   const{data,error}=await sb.rpc('unlock_treehole',{p_code:code});
   btn.disabled=false;
   if(error||data!==true){toast('口令不对');const inp=$('gateCode');inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select();return}
-  sessionStorage.setItem('treehole_code',code);const sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="st">树洞</div><div class="sd"></div>';document.body.appendChild(sp);setTimeout(()=>location.reload(),350);
+  sessionStorage.setItem('treehole_code',code);showSplash();setTimeout(()=>location.reload(),350);
 };
 // 管理面板
 let codesCache=[],admPane='codes';
