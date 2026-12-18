@@ -113,8 +113,6 @@ time{font-size:12px;color:var(--muted);white-space:nowrap}
 .fold-btn{border:0;background:none;color:var(--accent);font-size:13px;padding:6px 0 0;cursor:pointer}
 .grid img{animation:fadein .5s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.shake{animation:shake .3s ease 2}
 .gate-icon{width:84px;height:84px;border-radius:22px}
 .chars.warn{color:#d45d5d}
 .badge{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#d45d5d;display:none}
@@ -925,7 +923,7 @@ $('gateForm').onsubmit=async e=>{
   const btn=e.target.querySelector('button');btn.disabled=true;
   const{data,error}=await sb.rpc('unlock_treehole',{p_code:code});
   btn.disabled=false;
-  if(error||data!==true){gateBusy=false;toast('口令不对');const inp=$('gateCode');inp.focus({preventScroll:true});inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select();return}
+  if(error||data!==true){gateBusy=false;toast('口令不对');const inp=$('gateCode');inp.focus({preventScroll:true});inp.select();return}
   savedCode=code;sessionStorage.setItem('treehole_code',code);showSplash();init(true);
 };
 // 管理面板
