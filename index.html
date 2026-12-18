@@ -915,6 +915,7 @@ async function compress(file){
 
 let gateBusy=false;
 $('gateCode').addEventListener('blur',()=>{if(gateBusy)return;if(!$('gateCode').value.trim()){$('gate').classList.remove('asking');$('gateCode').value=''}setTimeout(()=>window.scrollTo(0,0),60)});
+$('gateCode').addEventListener('pointerdown',e=>{if(document.activeElement!==$('gateCode')){e.preventDefault();$('gateCode').focus({preventScroll:true})}});
 $('gateCode').addEventListener('input',()=>$('gate').classList.toggle('has-code',!!$('gateCode').value.trim()));
 $('gateForm').onsubmit=async e=>{
   e.preventDefault();if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;gateBusy=true;$('gateCode').blur();
