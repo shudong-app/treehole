@@ -568,7 +568,7 @@ function setOpen(open){
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
-backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{setOpen(false);clearPending()};
+backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{document.activeElement&&document.activeElement.blur();setTimeout(()=>{setOpen(false);clearPending()},50)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
@@ -578,7 +578,7 @@ if(window.visualViewport){
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
 $('content').addEventListener('blur',()=>{
-  setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile){setOpen(false)}},120);
+  setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile){setOpen(false)}},0);
 });
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
