@@ -487,6 +487,7 @@ async function ensureAutoNickUnique(){if(localStorage.getItem('treehole_nickname
 if(!localStorage.getItem('treehole_nickname')&&!localStorage.getItem('treehole_nickname_auto'))localStorage.setItem('treehole_nickname_auto',randomNick());
 $('nickname').value=localStorage.getItem('treehole_nickname')||localStorage.getItem('treehole_nickname_auto');
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp)sp.remove()},6000);
 function hideSplash(){const sp=$('splash');if(sp){sp.classList.add('hide');setTimeout(()=>sp.remove(),500)}}
 function showSplash(){let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="st">树洞</div><div class="sd"></div>';document.body.appendChild(sp)}sp.style.display='flex';sp.classList.remove('hide')}
 async function init(){
