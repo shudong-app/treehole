@@ -1,4 +1,4 @@
-const C='treehole-v3',M='treehole-media-v1';
+const C='treehole-v4',M='treehole-media-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -22,5 +22,14 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(u.origin!==location.origin)return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)));
+  // 网络优先，但最多等 3 秒：国内网络慢/卡住时先用缓存打开，不再卡在进入动画；
+  // 网络回来后仍更新缓存，下次打开就是新版。无缓存时继续等网络。
+  const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
+  e.respondWith(Promise.race([
+    net,
+    new Promise(res=>setTimeout(()=>res(null),3000)).then(async()=>{
+      const hit=await caches.match(e.request);
+      return hit||net;
+    })
+  ]).catch(()=>caches.match(e.request)));
 });
