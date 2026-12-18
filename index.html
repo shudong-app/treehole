@@ -798,7 +798,7 @@ async function compress(file){
 }
 
 $('gateForm').onsubmit=async e=>{
-  e.preventDefault();const code=$('gateCode').value.trim();if(!code)return;
+  e.preventDefault();const code=$('gateCode').value.trim();if(!code)return;$('gateCode').blur();
   const btn=e.target.querySelector('button');btn.disabled=true;
   const{data,error}=await sb.rpc('unlock_treehole',{p_code:code});
   btn.disabled=false;
