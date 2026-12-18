@@ -358,7 +358,13 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .panel-card button[style*="background:var(--ink)"]{background:var(--primary)!important;color:var(--on-primary)!important}
 #sheetClose{color:var(--muted)!important}
 .dice-btn{border-color:var(--line);color:var(--muted)}
-</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.20)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.09)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:var(--gate-h,100lvh);background:#070605 url(./gate-bg.webp) center/cover no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
+</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.20)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.09)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}.gate h2{position:absolute;top:calc(var(--gate-h,100lvh)*.105);left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;font-weight:400;letter-spacing:.55em;text-indent:0;color:#f2ede3;text-shadow:0 0 18px rgba(255,205,130,.45),0 0 44px rgba(255,190,100,.22)}
+#gateForm{position:absolute;inset:0;margin:0;width:auto}
+#gateCode{position:absolute;top:calc(var(--gate-h,100lvh)*.36);left:50%;width:min(48vw,200px);transform:translate(-50%,6px)}
+.gate.asking #gateCode{transform:translate(-50%,0)}
+.gate button{position:absolute;top:calc(var(--gate-h,100lvh)*.70);left:50%;transform:translate(-50%,-50%);margin:0;padding:18px 28px;transition:color .3s ease}
+.gate.has-code button{color:#d9c49a}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:var(--gate-h,100lvh);background:#070605 url(./gate-bg.webp) center/cover no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -444,7 +450,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
-<div id="gateBg"></div><div class="gate open" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder=""><button aria-label="进入">→</button>
+<div id="gateBg"></div><div class="gate open" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button>
 </form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
@@ -904,7 +910,8 @@ async function compress(file){
 }
 
 let gateBusy=false;
-$('gateCode').addEventListener('blur',()=>{if(gateBusy)return;$('gate').classList.remove('asking');$('gateCode').value='';setTimeout(()=>window.scrollTo(0,0),60)});
+$('gateCode').addEventListener('blur',()=>{if(gateBusy)return;if(!$('gateCode').value.trim()){$('gate').classList.remove('asking');$('gateCode').value=''}setTimeout(()=>window.scrollTo(0,0),60)});
+$('gateCode').addEventListener('input',()=>$('gate').classList.toggle('has-code',!!$('gateCode').value.trim()));
 $('gateForm').onsubmit=async e=>{
   e.preventDefault();if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;gateBusy=true;$('gateCode').blur();
   const btn=e.target.querySelector('button');btn.disabled=true;
