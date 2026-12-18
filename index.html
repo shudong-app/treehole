@@ -358,13 +358,13 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .panel-card button[style*="background:var(--ink)"]{background:var(--primary)!important;color:var(--on-primary)!important}
 #sheetClose{color:var(--muted)!important}
 .dice-btn{border-color:var(--line);color:var(--muted)}
-</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.20)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.09)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}.gate h2{position:absolute;top:calc(var(--gate-h,100lvh)*.032);left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;font-weight:400;letter-spacing:.55em;text-indent:0;color:#f2ede3;text-shadow:0 0 18px rgba(255,205,130,.45),0 0 44px rgba(255,190,100,.22)}
+</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.20)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.09)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}.gate h2{position:absolute;top:calc(var(--gate-h,100lvh)*.024);left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;font-weight:400;letter-spacing:.55em;text-indent:0;color:#f2ede3;text-shadow:0 0 18px rgba(255,205,130,.45),0 0 44px rgba(255,190,100,.22)}
 #gateForm{position:absolute;inset:0;margin:0;width:auto}
 #gateCode{position:absolute;top:calc(var(--gate-h,100lvh)*.36);left:50%;width:min(48vw,200px);transform:translate(-50%,6px)}
 .gate.asking #gateCode{transform:translate(-50%,0)}
 .gate button{position:absolute;top:calc(var(--gate-h,100lvh)*.70);left:50%;transform:translate(-50%,-50%);margin:0;padding:18px 28px;transition:color .3s ease}
 .gate.has-code button{color:#d9c49a}
-.gate h2 img{display:block;width:min(26vw,108px);height:auto;mix-blend-mode:screen}
+.gate h2 img{display:block;width:min(29vw,120px);height:auto;mix-blend-mode:screen}
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:var(--gate-h,100lvh);background:#070605 url(./gate-bg.webp) center/cover no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
