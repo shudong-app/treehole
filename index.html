@@ -358,7 +358,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .panel-card button[style*="background:var(--ink)"]{background:var(--primary)!important;color:var(--on-primary)!important}
 #sheetClose{color:var(--muted)!important}
 .dice-btn{border-color:var(--line);color:var(--muted)}
-</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:100lvh;bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:22lvh}.gate form{margin-top:14lvh}#splash{padding-top:22lvh}body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate h2,.gate form{transform:translateY(calc(var(--gate-shift,0px)*-1));transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform}</style></head><body>
+</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.22)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.14)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate h2,.gate form{transform:translateY(calc(var(--gate-shift,0px)*-1));transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -1324,7 +1324,8 @@ $('nickname').addEventListener('click',()=>{
   if(isAdmin){setTimeout(()=>{admPane='maint';openPanel()},320);return}
   setTimeout(()=>{$('navMe').click();setTimeout(()=>$('meNick').focus(),400)},320)});
 
-if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.26,95):0)+'px');if(window.scrollY)window.scrollTo(0,0)};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
+const freezeGateH=()=>{if(document.activeElement!==$('gateCode'))document.documentElement.style.setProperty('--gate-h',window.innerHeight+'px')};freezeGateH();window.addEventListener('resize',freezeGateH);window.addEventListener('orientationchange',()=>setTimeout(freezeGateH,350));
+if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.26,95):0)+'px');g.style.transform='translateY('+vv.offsetTop+'px)'};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
 $('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 init();
 </script></body></html>
