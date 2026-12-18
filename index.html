@@ -367,6 +367,14 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .gate.has-code button{animation:arrowBreath 1.6s ease-in-out infinite}
 @keyframes arrowBreath{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.38)}}
 .gate h2 img{display:block;width:min(29vw,120px);height:auto;mix-blend-mode:screen}
+.gate h2 img{animation:titleBreath 4.8s ease-in-out infinite}
+@keyframes titleBreath{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.18)}}
+.title-silk{position:absolute;left:50%;top:50%;width:220%;height:118%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.title-silk path{fill:none;stroke:rgba(255,205,130,.8);stroke-width:.7;stroke-linecap:round;stroke-dasharray:70;stroke-dashoffset:70;filter:drop-shadow(0 0 2px rgba(255,200,120,.8));animation:titleSilk 5.2s ease-in-out infinite}
+.title-silk circle{fill:#ffe6b8;filter:drop-shadow(0 0 2px rgba(255,210,140,.9));animation:titleDust 3.6s ease-in-out infinite}
+@keyframes titleSilk{0%{stroke-dashoffset:70;opacity:0}25%{opacity:1}65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-70;opacity:0}}
+@keyframes titleDust{0%,100%{opacity:.12;transform:translateY(3px)}50%{opacity:1;transform:translateY(-5px)}}
+
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp) center bottom/cover no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
@@ -453,7 +461,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
-<div id="gateBg"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp" alt="树洞"></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button>
+<div id="gateBg"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><path d="M38 42 C28 30,46 22,34 6" style="animation-delay:0.0s"/><path d="M55 40 C64 28,48 18,60 2" style="animation-delay:0.7s"/><path d="M70 44 C62 32,80 26,72 10" style="animation-delay:1.4s"/><path d="M30 128 C20 140,40 148,28 164" style="animation-delay:2.1s"/><path d="M52 130 C44 144,64 150,54 168" style="animation-delay:2.8s"/><path d="M72 126 C82 138,66 148,76 162" style="animation-delay:3.5s"/><circle cx="22" cy="26" r="1.1" style="animation-delay:0.0s"/><circle cx="84" cy="34" r="1.1" style="animation-delay:0.6s"/><circle cx="16" cy="92" r="1.1" style="animation-delay:1.2s"/><circle cx="88" cy="104" r="1.1" style="animation-delay:1.8s"/><circle cx="30" cy="150" r="1.1" style="animation-delay:2.4s"/><circle cx="76" cy="156" r="1.1" style="animation-delay:3.0s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button>
 </form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
