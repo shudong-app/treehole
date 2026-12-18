@@ -333,7 +333,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <form id="form">
-<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off" readonly style="cursor:pointer">
+<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off" placeholder="昵称（可改）">
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
@@ -572,11 +572,6 @@ $('content').addEventListener('blur',()=>{
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
-  if(!localStorage.getItem('treehole_nickname')){
-    const v=prompt('发帖前先起个昵称');
-    if(!v||!v.trim())return;
-    if(!isAdmin&&reserved(v.trim())){toast('这个昵称不能用');return}
-    localStorage.setItem('treehole_nickname',v.trim());$('nickname').value=v.trim()}
   const nickname=$('nickname').value.trim()||'路过的朋友';
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
   if(pendingFile){
@@ -594,7 +589,7 @@ $('form').onsubmit=async e=>{
       let ins=await sb.from('photos').insert(caption?{...row,caption}:row);
       if(ins.error&&caption)ins=await sb.from('photos').insert(row);
       if(ins.error)throw ins.error;
-      localStorage.setItem('treehole_nickname',nickname);
+      localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
       clearPending();setOpen(false);toast(isAdmin?'已发布':'已提交，等待审核');loadPhotos(true);
     }catch(err){if(path)await sb.storage.from('photos').remove([path]).catch(()=>{});toast(err&&err.message==='badformat'?'这种图片格式不支持，换一张试试':'上传失败')}
     $('send').disabled=false;if(pendingFile)$('send').textContent=isAdmin?'发布':'提交审核';
@@ -605,7 +600,7 @@ $('form').onsubmit=async e=>{
   const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content,is_admin:isAdmin});
   $('send').disabled=false;
   if(error){toast('发布失败，可能太频繁');return}
-  localStorage.setItem('treehole_nickname',nickname);localStorage.removeItem('treehole_draft');
+  localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
   $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
 };
 function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const old=t.textContent;t.textContent='确认删除？';t.style.color='#c0564f';setTimeout(()=>{t.dataset.armed='';t.textContent=old;t.style.color=''},3000);return false}
@@ -1223,8 +1218,11 @@ document.addEventListener('click',async e=>{
   const{data}=await sb.rpc('admin_revoke_passphrase',{target:b.dataset.revoke});
   toast(data==='ok'?'暗号已清除':'操作失败');renderPassList();renderRecoveryLog()});
 
-$('nickname').addEventListener('click',()=>{$('sheetClose').click();$('navMe').click();
-  setTimeout(()=>$('meNick').focus(),350)});
+function syncNickEditable(){const saved=!!localStorage.getItem('treehole_nickname');
+  $('nickname').readOnly=saved;$('nickname').style.cursor=saved?'pointer':'text'}
+syncNickEditable();
+$('nickname').addEventListener('click',()=>{if(!localStorage.getItem('treehole_nickname'))return;
+  $('sheetClose').click();$('navMe').click();setTimeout(()=>$('meNick').focus(),350)});
 
 init();
 </script></body></html>
