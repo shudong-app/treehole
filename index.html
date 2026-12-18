@@ -1051,6 +1051,7 @@ function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
 function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport)visualViewport.addEventListener('resize',fitPanels);
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))setTimeout(()=>{fitPanels();e.target.scrollIntoView({block:'center',behavior:'smooth'})},350)});
 $('dmInput').addEventListener('focus',()=>{setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
 $('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
