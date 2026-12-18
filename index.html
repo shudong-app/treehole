@@ -381,7 +381,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <form id="form">
-<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div class="nick-row"><input type="text" id="nickname" maxlength="16" placeholder="昵称（可改）" autocomplete="off"></div>
+<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div class="nick-row"><input type="text" id="nickname" maxlength="16" placeholder="昵称（可改）" autocomplete="off"><span id="identityTag" style="flex:none;color:var(--muted);font-size:12px"></span></div>
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
@@ -482,7 +482,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 <div class="adm-sub" style="margin-top:0">进入概览</div><div class="adm-hint" id="usageOverview" style="margin:0 0 14px">-</div><div class="adm-sub" style="margin-top:0">存储空间</div>
 <div class="storage-bar"><i id="storageFill" style="width:0%"></i></div>
 <div class="adm-hint" id="storageText" style="margin-top:2px"></div>
-<div class="adm-sub">管理员铭牌</div>
+<div class="adm-sub">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">管理员铭牌</div>
 <div class="add-code"><input id="badgeInput" maxlength="6" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div>
 <div class="adm-sub">公告</div>
@@ -520,7 +520,10 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(
   if(savedCode)h.set('x-treehole-code',savedCode);
   return fetch(url,{...opts,headers:h});
 }}});
-let badgeText='树洞主';let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
+let badgeText='树洞主',adminNick='';
+const visitorNick=()=>localStorage.getItem('treehole_nickname')||localStorage.getItem('treehole_nickname_auto')||'路过的朋友';
+const currentNick=()=>(isAdmin&&adminNick)?adminNick:visitorNick();
+function syncIdentity(){const n=$('nickname');if(n)n.value=currentNick();const t=$('identityTag');if(t)t.textContent=isAdmin?'管理员身份':''}let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
 const nameA=['晒太阳的','路过的','晚风里的','云朵上的','半糖','收集星光的','躲雨的','追风的','看海的','吃西瓜的','发呆的','夜游的','晨跑的','种花的','钓鱼的','听雨的','数星星的','抱枕头的','喝奶茶的','骑单车的','熬夜的','摸鱼的','干饭的','追剧的','听歌的','拍照的','画画的','写诗的','喝咖啡的','吃火锅的','看日落的','等雪的','乘凉的','散步的','爬山的','游泳的','打球的','下棋的','养猫的','遛狗的'];
@@ -531,7 +534,7 @@ function usedNicks(){const u=new Set();const add=x=>{if(x&&x.user_id!==user?.id&
 function randomNickUnique(){const u=usedNicks();let n=randomNick();for(let i=0;i<200&&u.has(n);i++)n=randomNick();return n}
 async function ensureAutoNickUnique(){if(localStorage.getItem('treehole_nickname')||!user)return;let cur=localStorage.getItem('treehole_nickname_auto');if(!cur)return;
   for(let i=0;i<20;i++){const checks=await Promise.all(['messages','photos','comments','photo_comments'].map(t=>sb.from(t).select('nickname').eq('nickname',cur).neq('user_id',user.id).limit(1).then(r=>r.data?.length||0).catch(()=>0)));
-    if(!checks.some(Boolean))return;cur=randomNickUnique();localStorage.setItem('treehole_nickname_auto',cur);$('nickname').value=cur}}
+    if(!checks.some(Boolean))return;cur=randomNickUnique();localStorage.setItem('treehole_nickname_auto',cur);if(!isAdmin)$('nickname').value=cur}}
 if(!localStorage.getItem('treehole_nickname')&&!localStorage.getItem('treehole_nickname_auto'))localStorage.setItem('treehole_nickname_auto',randomNick());
 $('nickname').value=localStorage.getItem('treehole_nickname')||localStorage.getItem('treehole_nickname_auto');
 $('content').value=localStorage.getItem('treehole_draft')||'';$('chars').textContent=$('content').value.length;
@@ -551,8 +554,8 @@ async function init(unlocked){
     if(savedCode){const{data}=await sb.rpc('unlock_treehole',{p_code:savedCode});ok=data===true}
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus(),80);return}
   }
-  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
-  sb.from('settings').select('value').eq('key','badge_text').single().then(({data:st})=>{if(st?.value){badgeText=st.value;render()}});
+  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
+  sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||''});syncIdentity();render()});
   loadAnnouncement();loadPhotos();
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
@@ -637,7 +640,7 @@ $('content').addEventListener('blur',()=>{
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
-  const nickname=$('nickname').value.trim()||'路过的朋友';
+  const nickname=currentNick();
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
   if(pendingFile){
     $('send').disabled=true;$('send').textContent='上传中…';
@@ -654,7 +657,7 @@ $('form').onsubmit=async e=>{
       let ins=await sb.from('photos').insert(caption?{...row,caption}:row);
       if(ins.error&&caption)ins=await sb.from('photos').insert(row);
       if(ins.error)throw ins.error;
-      localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
+      if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
       clearPending();setOpen(false);toast(isAdmin?'已发布':'已提交，等待审核');loadPhotos(true);
     }catch(err){if(path)await sb.storage.from('photos').remove([path]).catch(()=>{});toast(err&&err.message==='badformat'?'这种图片格式不支持，换一张试试':'上传失败')}
     $('send').disabled=false;if(pendingFile)$('send').textContent=isAdmin?'发布':'提交审核';
@@ -665,7 +668,7 @@ $('form').onsubmit=async e=>{
   const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content,is_admin:isAdmin});
   $('send').disabled=false;
   if(error){toast('发布失败，可能太频繁');return}
-  localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
+  if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
   $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
 };
 function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const old=t.textContent;t.textContent='确认删除？';t.style.color='#c0564f';setTimeout(()=>{t.dataset.armed='';t.textContent=old;t.style.color=''},3000);return false}
@@ -689,7 +692,7 @@ $('list').onclick=async e=>{
   }catch(err){toast('操作失败')}
 };
 $('list').onsubmit=async e=>{
-  e.preventDefault();const f=e.target;const nickname=$('nickname').value.trim()||'路过的朋友';
+  e.preventDefault();const f=e.target;const nickname=currentNick();
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
   const btn=f.querySelector('button');if(btn.disabled)return;btn.disabled=true;
   const{error}=await sb.from('comments').insert({message_id:f.dataset.reply,user_id:user.id,nickname,content:f.querySelector('input').value.trim(),is_admin:isAdmin});
@@ -867,7 +870,7 @@ async function showViewer(x){
 };
 $('photoGrid').onsubmit=async e=>{
   e.preventDefault();const f=e.target;const content=f.querySelector('input').value.trim();if(!content)return;
-  const nickname=$('nickname').value.trim()||localStorage.getItem('treehole_nickname')||'路过的朋友';
+  const nickname=currentNick();
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
   const btn=f.querySelector('button');if(btn.disabled)return;btn.disabled=true;
   const{error}=await sb.from('photo_comments').insert({photo_id:f.dataset.preply,user_id:user.id,nickname,content,is_admin:isAdmin});
@@ -940,7 +943,7 @@ $('reviewList').onclick=async e=>{
   toast(ap?'已通过':'已拒绝');await loadPhotos(true);renderReview();checkBadge();
 };
 async function openPanel(){
-  $('badgeInput').value=badgeText;
+  $('badgeInput').value=badgeText;$('adminNickInput').value=adminNick;
   $('adminPanel').classList.add('open');switchPane(admPane);
   const{data:codes}=await sb.from('passcodes').select('*').order('created_at',{ascending:false});
   codesCache=codes||[];
@@ -1003,6 +1006,12 @@ $('reportList').onclick=async e=>{
 };
 $('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
+$('saveAdminNick').onclick=async()=>{
+  const v=$('adminNickInput').value.trim();if(!v)return;
+  const{error}=await sb.from('settings').upsert({key:'admin_nickname',value:v});
+  if(error){toast('保存失败');return}
+  adminNick=v;syncIdentity();toast('管理员昵称已保存');
+};
 $('saveBadge').onclick=async()=>{
   const v=$('badgeInput').value.trim();if(!v)return;
   const{error}=await sb.from('settings').upsert({key:'badge_text',value:v});
@@ -1133,7 +1142,7 @@ $('navBell').onclick=()=>{hideNotice();const list=unreadReplies();$('bellList').
 $('bellClose').onclick=()=>{$('bellPanel').classList.remove('open');syncBodyLock();$('bellPanel').style.height='';$('bellPanel').style.top=''};
 
 let dmConv=null,dmOther=null,dmUnread=0;
-const myNick=()=>localStorage.getItem('treehole_nickname')||$('nickname').value.trim()||'路过的朋友';
+const myNick=()=>currentNick();
 async function dmInit(){try{await dmRefreshBadge();
   sb.channel('treehole-dm').on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===user.id)return;
     if(dmConv&&m.conversation_id===dmConv.id&&$('dmPanel').classList.contains('open')){await dmLoadThread();dmMarkRead()}else{dmRefreshBadge();showNotice('收到一条私信',()=>openDmList())}}).subscribe();
@@ -1211,14 +1220,14 @@ $('annClear').onclick=()=>{$('annInput').value='';$('annPublish').click()};
 let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
-$('navMe').onclick=()=>{hideNotice();$('meNick').value=localStorage.getItem('treehole_nickname')||$('nickname').value;
+$('navMe').onclick=()=>{hideNotice();$('meNick').value=visitorNick();
   $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
   $('mePanel').classList.add('open');syncBodyLock();refreshPassState()};
 $('meClose').onclick=()=>{$('mePanel').classList.remove('open');syncBodyLock();$('mePanel').style.height='';$('mePanel').style.top=''};
 panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
-  if(!isAdmin&&reserved(v)){toast('这个昵称不能用');return}
-  localStorage.setItem('treehole_nickname',v);$('nickname').value=v;toast('昵称已保存')};
+  if(reserved(v)){toast('这个昵称不能用');return}
+  localStorage.setItem('treehole_nickname',v);if(!isAdmin)$('nickname').value=v;toast('访客昵称已保存')};
 $('meMine').onclick=async()=>{const box=$('meMineList');
   if(box.style.display!=='none'){box.style.display='none';$('meMineState').textContent='查看 ›';return}
   box.style.display='block';$('meMineState').textContent='收起 ›';box.innerHTML='<div class="sub">…</div>';
@@ -1303,7 +1312,7 @@ document.addEventListener('click',async e=>{
 function syncNickEditable(){const saved=true;
   $('nickname').readOnly=saved;$('nickname').style.cursor=saved?'pointer':'text'}
 syncNickEditable();
-function applyNick(n){$('nickname').value=n;$('meNick').value=n;
+function applyNick(n){if(!isAdmin)$('nickname').value=n;$('meNick').value=n;
   if(localStorage.getItem('treehole_nickname'))localStorage.setItem('treehole_nickname',n);
   else localStorage.setItem('treehole_nickname_auto',n)}
 
@@ -1312,6 +1321,7 @@ $('nickname').addEventListener('input',()=>{$('meNick').value=$('nickname').valu
 $('nickname').addEventListener('click',()=>{
   document.activeElement&&document.activeElement.blur();
   setOpen(false);
+  if(isAdmin){setTimeout(()=>{admPane='maint';openPanel()},320);return}
   setTimeout(()=>{$('navMe').click();setTimeout(()=>$('meNick').focus(),400)},320)});
 
 init();
