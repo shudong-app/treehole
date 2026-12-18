@@ -336,6 +336,7 @@ body.searching #searchBar{display:block}
 <input class="me-input" id="meNick" maxlength="16" autocomplete="off">
 <button class="me-btn" id="meNickSave">保存昵称</button></div>
 <div class="me-row" id="meMine"><b>我的帖子</b><span id="meMineState">查看 ›</span></div>
+<div id="meMineList" style="display:none;padding:8px 4px"></div>
 <div class="me-row" id="mePassRow"><b>暗号</b><span id="mePassState">未设置 ›</span></div>
 <div id="mePassBox" style="display:none;padding:16px 4px">
 <div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">设一句只有你知道的话。换手机时，输口令进来再用暗号找回，帖子、照片、私信都回来。别用生日和手机号，4到30字。</div>
@@ -1078,15 +1079,24 @@ let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
 $('navMe').onclick=()=>{hideNotice();$('meNick').value=localStorage.getItem('treehole_nickname')||$('nickname').value;
-  $('meMineState').textContent=sort==='mine'?'正在看，点此看全部 ›':'查看 ›';
+  $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
   $('mePanel').classList.add('open');syncBodyLock();refreshPassState()};
 $('meClose').onclick=()=>{$('mePanel').classList.remove('open');syncBodyLock();$('mePanel').style.height='';$('mePanel').style.top=''};
 panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
   if(!isAdmin&&reserved(v)){toast('这个昵称不能用');return}
   localStorage.setItem('treehole_nickname',v);$('nickname').value=v;toast('昵称已保存')};
-$('meMine').onclick=()=>{sort=sort==='mine'?'all':'mine';$('meClose').click();load();loadPhotos(true);
-  toast(sort==='mine'?'只看我的帖子':'看全部帖子')};
+$('meMine').onclick=async()=>{const box=$('meMineList');
+  if(box.style.display!=='none'){box.style.display='none';$('meMineState').textContent='查看 ›';return}
+  box.style.display='block';$('meMineState').textContent='收起 ›';box.innerHTML='<div class="sub">…</div>';
+  const[{data:ms},{data:ps}]=await Promise.all([
+    sb.from('messages').select('id,content,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+    sb.from('photos').select('id,caption,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50)]);
+  const items=[...(ms||[]).map(m=>({t:m.created_at,txt:m.content,kind:'留言'})),
+    ...(ps||[]).map(x=>({t:x.created_at,txt:(x.caption||'照片')+(x.status==='pending'?'（待审核）':x.status==='rejected'?'（已拒绝）':''),kind:'照片墙'}))]
+    .sort((a,b)=>b.t.localeCompare(a.t));
+  box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
+    :'<div class="sub">还没有发过帖子</div>'};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
   if(b.style.display==='block')setTimeout(()=>$('mePassInput').focus(),80)};
 $('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
