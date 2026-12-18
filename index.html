@@ -495,9 +495,6 @@ async function init(){
   sb.from('settings').select('value').eq('key','badge_text').single().then(({data:st})=>{if(st?.value){badgeText=st.value;render()}});
   loadAnnouncement();loadPhotos();
   await load();$('gate').classList.remove('open');hideSplash();
-  if(!localStorage.getItem('treehole_nickname')&&!sessionStorage.getItem('treehole_nick_tip')){
-    sessionStorage.setItem('treehole_nick_tip','1');
-    setTimeout(()=>{if(confirm('先给自己起个昵称吧，点确定去设置')){$('navMe').click();setTimeout(()=>$('meNick').focus(),350)}},900)}
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
@@ -575,6 +572,11 @@ $('content').addEventListener('blur',()=>{
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
+  if(!localStorage.getItem('treehole_nickname')){
+    const v=prompt('发帖前先起个昵称');
+    if(!v||!v.trim())return;
+    if(!isAdmin&&reserved(v.trim())){toast('这个昵称不能用');return}
+    localStorage.setItem('treehole_nickname',v.trim());$('nickname').value=v.trim()}
   const nickname=$('nickname').value.trim()||'路过的朋友';
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
   if(pendingFile){
