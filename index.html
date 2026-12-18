@@ -394,6 +394,12 @@ body.searching #searchBar{display:block}
 <div class="adm-sub">公告</div>
 <textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
 <div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div>
+<div class="adm-sub">暗号 <span id="passCount" style="color:var(--muted);font-weight:400"></span></div>
+<div id="passList"></div>
+<button class="adm-btn" id="freezeRecovery">冻结找回</button>
+<div class="adm-sub" style="margin-top:14px">找回记录</div>
+<div id="recoveryLog"></div>
+<div class="adm-hint">看不到任何人的暗号原文。有人忘了暗号，点「发找回码」把码告诉他，他在「我的-找回身份」里输入即可，24 小时内有效、用一次作废，回来后让他重设暗号</div>
 <div class="adm-sub">备份</div>
 <button id="exportBackup" class="adm-btn">导出全部数据</button>
 <div class="adm-hint">留言、回复、照片记录打包成一个文件存下来，不含访问口令。文件里的照片链接 7 天内有效，重要照片请及时下载原图</div>
@@ -836,6 +842,7 @@ async function openPanel(){
   $('storageFill').style.width=(mb===null?0:Math.min(100,mb/1024*100))+'%';
   $('storageFill').style.background=mb>800?'#d45d5d':'var(--accent)';
   $('statMsg').textContent=messages.length;$('statPhoto').textContent=photos.length;$('statCode').textContent=codesCache.length;
+  renderPassList();renderRecoveryLog();
   const todo=photos.filter(x=>x.status==='pending').length+(reports?reports.length:0);
   const dot=$('reviewDot');dot.textContent=todo;dot.style.display=todo?'block':'none';
 }
@@ -894,6 +901,19 @@ $('cleanOrphans').onclick=async()=>{
   toast(e2?'清理失败':`已清理 ${data.length} 个`);openPanel();
 };
 $('goReview').onclick=()=>{$('adminPanel').classList.remove('open');document.querySelector('[data-tab="photos"]').click()};
+async function renderPassList(){
+  const{data,error}=await sb.rpc('admin_list_passphrases');
+  const list=error?[]:(data||[]);
+  $('passCount').textContent='已设 '+list.length+' 人';
+  $('passList').innerHTML=list.length?list.map(x=>`<div class="review-item"><div class="review-main"><b>${esc(x.nickname)}</b><div>留言 ${x.posts} · 照片 ${x.photos} · 设于 ${when(x.set_at)}</div></div><div class="ops"><button class="ok" data-issue="${x.user_id}" data-nick="${esc(x.nickname)}">发找回码</button><button class="no" data-revoke="${x.user_id}" data-nick="${esc(x.nickname)}">清除暗号</button></div></div>`).join(''):'<div class="sub">还没有人设置暗号</div>';
+}
+$('passList').onclick=async e=>{
+  const b=e.target.closest('[data-issue]');if(!b)return;
+  if(!confirm(`给「${b.dataset.nick}」发一次性找回码？旧码立刻作废。`))return;
+  const{data,error}=await sb.rpc('admin_issue_recovery',{target:b.dataset.issue});
+  if(error||!data||data==='noadmin'||data==='notfound'){toast('生成失败');return}
+  prompt('找回码（24小时内有效，告诉对方在「我的-找回身份」里输入）',data);
+};
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
 function closeSearch(){$('search').value='';setNavBadge('navSearch',0);$('searchBox').classList.remove('open','has-text');document.body.classList.remove('searching');$('search').blur();load()}
@@ -1081,8 +1101,28 @@ $('meRecoverRow').onclick=()=>{const b=$('meRecoverBox');b.style.display=b.style
 $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(!v)return;
   const{data:r,error}=await sb.rpc('recover_identity',{p:v});
   if(r==='locked'){toast('暗号错太多次，30分钟后再试');return}
+  if(r==='frozen'){toast('找回暂时关闭，联系管理员');return}
   if(error||r!=='ok'){toast('暗号不对');return}
   toast('身份已找回');setTimeout(()=>location.reload(),700)};
+
+async function renderRecoveryLog(){
+  const{data}=await sb.rpc('admin_recovery_log');
+  const list=data||[];
+  $('recoveryLog').innerHTML=list.length?list.map(x=>`<div class="review-item"><div class="review-main"><b>${esc(x.event)}</b><div>${esc(x.nickname||'')} ${when(x.created_at)}</div></div></div>`).join(''):'<div class="sub">暂无记录</div>';
+  try{const{data:st}=await sb.from('settings').select('value').eq('key','recovery_frozen').single();
+    $('freezeRecovery').textContent=st?.value==='1'?'找回已冻结，点此解冻':'冻结找回'}catch(e){}
+}
+$('freezeRecovery').onclick=async()=>{
+  const{data:st}=await sb.from('settings').select('value').eq('key','recovery_frozen').single();
+  const next=st?.value==='1'?'0':'1';
+  if(next==='1'&&!confirm('冻结后所有人不能找回身份，确定？'))return;
+  const{error}=await sb.from('settings').upsert({key:'recovery_frozen',value:next});
+  toast(error?'操作失败':next==='1'?'找回已冻结':'找回已解冻');renderRecoveryLog()};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-revoke]');if(!b)return;
+  if(!confirm(`清除「${b.dataset.nick}」的暗号？他将不能用暗号找回。`))return;
+  const{data}=await sb.rpc('admin_revoke_passphrase',{target:b.dataset.revoke});
+  toast(data==='ok'?'暗号已清除':'操作失败');renderPassList();renderRecoveryLog()});
 
 init();
 </script></body></html>
