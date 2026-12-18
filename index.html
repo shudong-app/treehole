@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>树洞</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -564,7 +564,7 @@ function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
   if(open){window.scrollTo(0,0);document.body.style.position='fixed';document.body.style.top='0';document.body.style.left='0';document.body.style.right='0'}
   else{document.body.style.position='';document.body.style.top=''}
-  if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus()}else{$('content').blur();$('caption').blur()}
+  if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus({preventScroll:true})}else{$('content').blur();$('caption').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
