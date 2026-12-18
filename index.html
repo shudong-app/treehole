@@ -306,7 +306,7 @@ body.searching #searchBar{display:block}
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <form id="form">
-<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off">
+<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><input type="text" id="nickname" maxlength="16" placeholder="昵称" autocomplete="off" readonly style="cursor:pointer">
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
@@ -1123,6 +1123,9 @@ document.addEventListener('click',async e=>{
   if(!confirm(`清除「${b.dataset.nick}」的暗号？他将不能用暗号找回。`))return;
   const{data}=await sb.rpc('admin_revoke_passphrase',{target:b.dataset.revoke});
   toast(data==='ok'?'暗号已清除':'操作失败');renderPassList();renderRecoveryLog()});
+
+$('nickname').addEventListener('click',()=>{$('sheetClose').click();$('navMe').click();
+  setTimeout(()=>$('meNick').focus(),350)});
 
 init();
 </script></body></html>
