@@ -1237,7 +1237,9 @@ function applyNick(n){$('nickname').value=n;$('meNick').value=n;
 $('diceMe').onclick=async()=>applyNick(await randomNickUnique());
 $('nickname').addEventListener('input',()=>{$('meNick').value=$('nickname').value});
 $('nickname').addEventListener('click',()=>{
-  $('sheetClose').click();$('navMe').click();setTimeout(()=>$('meNick').focus(),350)});
+  document.activeElement&&document.activeElement.blur();
+  setOpen(false);
+  setTimeout(()=>{$('navMe').click();setTimeout(()=>$('meNick').focus(),400)},320)});
 
 init();
 </script></body></html>
