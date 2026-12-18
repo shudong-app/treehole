@@ -310,7 +310,7 @@ html[data-theme=light] body{background:#faf9f6}
 html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light] .sheet,html[data-theme=light] .panel-card,html[data-theme=light] .me-card,html[data-theme=light] .panel-full{background:#fff}
 @media(prefers-color-scheme:dark){.me-btn{background:#8fb59c;color:#141714}.me-card{background:#1d211d}.seg{background:#232823}.seg button.on{background:#2e352e;color:var(--ink)}}
 </style>
-<script>try{var t=localStorage.getItem('treehole_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>.nick-row{display:flex;align-items:center;gap:8px}.nick-row input{flex:1}.dice-btn{flex:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}.dice-btn:active{transform:scale(.94);color:var(--accent)}</style></head><body>
+<script>try{var t=localStorage.getItem('treehole_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>.nick-row{display:flex;align-items:center;gap:8px}.nick-row input{flex:1}.dice-btn{flex:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}.dice-btn:active{transform:scale(.94);color:var(--accent)}</style><style>.sheet{top:0;height:100dvh;border-radius:0;transform:translateY(105%);padding-top:calc(18px + env(safe-area-inset-top))}.sheet .handle{display:none}.sheet textarea{min-height:40vh;font-size:18px}.sheet-foot{position:absolute;left:22px;right:22px;bottom:calc(18px + env(safe-area-inset-bottom))}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -573,7 +573,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.bottom=kb+'px';sheet.style.paddingBottom=kb>0?'14px':''};
+    sheet.style.height=(window.innerHeight-kb)+'px'};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
