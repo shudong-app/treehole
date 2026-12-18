@@ -479,7 +479,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 </div>
 <div class="adm-pane" id="pane-maint">
 <div class="stat-grid"><div class="stat"><b id="statMsg">-</b><span>留言</span></div><div class="stat"><b id="statPhoto">-</b><span>照片视频</span></div><div class="stat"><b id="statCode">-</b><span>口令</span></div></div>
-<div class="adm-sub" style="margin-top:0">存储空间</div>
+<div class="adm-sub" style="margin-top:0">进入概览</div><div class="adm-hint" id="usageOverview" style="margin:0 0 14px">-</div><div class="adm-sub" style="margin-top:0">存储空间</div>
 <div class="storage-bar"><i id="storageFill" style="width:0%"></i></div>
 <div class="adm-hint" id="storageText" style="margin-top:2px"></div>
 <div class="adm-sub">管理员铭牌</div>
@@ -909,14 +909,18 @@ $('gateForm').onsubmit=async e=>{
   savedCode=code;sessionStorage.setItem('treehole_code',code);showSplash();init(true);
 };
 // 管理面板
-let codesCache=[],admPane='codes';
+let codesCache=[],usageCache={},admPane='codes';
+function fmtLast(t){const d=new Date(t),now=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());const diff=Math.round((day(now)-day(d))/864e5);const hm=d.toTimeString().slice(0,5);if(diff===0)return'今天 '+hm;if(diff===1)return'昨天 '+hm;if(diff<30)return diff+' 天前';return d.toLocaleDateString()}
 function switchPane(name){admPane=name;document.querySelectorAll('#admTabs button').forEach(b=>b.classList.toggle('on',b.dataset.pane===name));document.querySelectorAll('.adm-pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+name))}
 $('admTabs').onclick=e=>{const b=e.target.closest('button[data-pane]');if(b)switchPane(b.dataset.pane)};
 function renderCodes(){
   const q=$('codeSearch').value.trim().toLowerCase();
-  const list=codesCache.filter(c=>!q||(c.code||'').toLowerCase().includes(q)||(c.label||'').toLowerCase().includes(q));
+  const list=codesCache.filter(c=>!q||(c.code||'').toLowerCase().includes(q)||(c.label||'').toLowerCase().includes(q))
+    .sort((a,b)=>(usageCache[b.code]?.last||'').localeCompare(usageCache[a.code]?.last||''));
   $('codeCount').textContent=codesCache.length?`共 ${codesCache.length} 个`:'';
-  $('codeList').innerHTML=list.length?list.map(c=>`<div class="code-item"><div class="code-main"><div class="code-label">${esc(c.label||'未备注')}</div><div class="code-sub">${esc(c.code)}${c.created_at?' · '+new Date(c.created_at).toLocaleDateString():''}</div></div><button class="copy" data-copy="${esc(c.code)}">复制</button><button class="del" data-delcode="${c.id}">删除</button></div>`).join('')
+  $('codeList').innerHTML=list.length?list.map(c=>{const u=usageCache[c.code];const stale=u&&(Date.now()-new Date(u.last)>30*864e5);
+    const usage=u?`最后进入 ${fmtLast(u.last)} · ${u.devices} 台设备${u.ip&&!stale?' · IP '+esc(u.ip):''}`:'从未使用';
+    return `<div class="code-item"${stale||!u?' style="opacity:.55"':''}><div class="code-main"><div class="code-label">${esc(c.label||'未备注')}</div><div class="code-sub">${esc(c.code)}${c.created_at?' · '+new Date(c.created_at).toLocaleDateString():''}</div><div class="code-sub">${usage}</div></div><button class="copy" data-copy="${esc(c.code)}">复制</button><button class="del" data-delcode="${c.id}">删除</button></div>`}).join('')
     :`<div class="sub">${q?'没有找到这个口令':'还没有口令，在上面添加一个'}</div>`;
 }
 $('codeSearch').addEventListener('input',renderCodes);
@@ -939,7 +943,19 @@ async function openPanel(){
   $('badgeInput').value=badgeText;
   $('adminPanel').classList.add('open');switchPane(admPane);
   const{data:codes}=await sb.from('passcodes').select('*').order('created_at',{ascending:false});
-  codesCache=codes||[];renderCodes();
+  codesCache=codes||[];
+  let usageRows=null;
+  {const r=await sb.from('unlocked_users').select('code,unlocked_at,last_ip');usageRows=r.data;
+   if(r.error){const r2=await sb.from('unlocked_users').select('code,unlocked_at');usageRows=r2.data}}
+  usageCache={};
+  (usageRows||[]).forEach(u=>{const cur=usageCache[u.code]||(usageCache[u.code]={devices:0,last:'',ip:null});cur.devices++;
+    if(u.unlocked_at>cur.last){cur.last=u.unlocked_at;cur.ip=u.last_ip||null}});
+  {const today=new Date();today.setHours(0,0,0,0);
+   const todayDev=(usageRows||[]).filter(u=>new Date(u.unlocked_at)>=today).length;
+   const weekCodes=codesCache.filter(c=>usageCache[c.code]&&Date.now()-new Date(usageCache[c.code].last)<7*864e5).length;
+   const never=codesCache.filter(c=>!usageCache[c.code]).length;
+   const el=$('usageOverview');if(el)el.textContent=`今日进入 ${todayDev} 台设备 · 近 7 天活跃口令 ${weekCodes} 把 · 从未使用 ${never} 把`;}
+  renderCodes();
   const{data:reports}=await sb.from('content_reports').select('*').order('created_at',{ascending:false}).limit(50);
   const preview={};
   if(reports&&reports.length){
