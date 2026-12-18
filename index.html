@@ -475,8 +475,8 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(
 let badgeText='树洞主';let user=null,sort='all',messages=[],comments={},likes={},isAdmin=false,msgLimit=100,photoLimit=60,photos=[],photoComments={},openPhoto=null,viewerIdx=-1,viewerList=[];
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 const when=v=>{const s=(Date.now()-new Date(v))/1000;if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return new Date(v).toLocaleDateString()};
-const nameA=['晒太阳的','路过的','晚风里的','云朵上的','半糖','收集星光的','躲雨的','追风的','看海的','吃西瓜的','发呆的','夜游的','晨跑的','种花的','钓鱼的','听雨的','数星星的','抱枕头的','喝奶茶的','骑单车的'];
-const nameB=['橘猫','旅行者','萤火虫','布丁','去冰','人','小熊','少年','姑娘','大叔','阿姨','小朋友','狐狸','兔子','海豚','麻雀','松鼠','刺猬','鲸鱼','蒲公英'];
+const nameA=['晒太阳的','路过的','晚风里的','云朵上的','半糖','收集星光的','躲雨的','追风的','看海的','吃西瓜的','发呆的','夜游的','晨跑的','种花的','钓鱼的','听雨的','数星星的','抱枕头的','喝奶茶的','骑单车的','熬夜的','摸鱼的','干饭的','追剧的','听歌的','拍照的','画画的','写诗的','喝咖啡的','吃火锅的','看日落的','等雪的','乘凉的','散步的','爬山的','游泳的','打球的','下棋的','养猫的','遛狗的'];
+const nameB=['橘猫','旅行者','萤火虫','布丁','去冰','人','小熊','少年','姑娘','大叔','阿姨','小朋友','狐狸','兔子','海豚','麻雀','松鼠','刺猬','鲸鱼','蒲公英','熊猫','考拉','企鹅','水獭','小鹿','绵羊','山羊','骆驼','袋鼠','河马','长颈鹿','斑马','老虎','狮子','大象','猴子','浣熊','雪豹','白鹭','青蛙'];
 const names=['晒太阳的橘猫','半糖去冰','晚风里的萤火虫','云朵上的布丁'];
 function randomNick(){let n;do{n=nameA[Math.floor(Math.random()*nameA.length)]+nameB[Math.floor(Math.random()*nameB.length)]}while(n.length>10);return n}
 $('nickname').value=localStorage.getItem('treehole_nickname')||randomNick();
