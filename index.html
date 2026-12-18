@@ -341,14 +341,16 @@ body.searching #searchBar{display:block}
 <div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">设一句只有你知道的话。换手机时，输口令进来再用暗号找回，帖子、照片、私信都回来。别用生日和手机号，4到30字。</div>
 <input class="me-input" id="mePassInput" maxlength="30" placeholder="你的暗号" autocomplete="off">
 <button class="me-btn" id="mePassSave">保存暗号</button></div>
+<div class="me-row" id="meRecoverRow"><b>找回身份</b><span>换手机用 ›</span></div>
+<div id="meRecoverBox" style="display:none;padding:16px 4px">
+<div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">输入你之前设置的暗号，帖子、照片、私信会转到这台设备。</div>
+<input class="me-input" id="meRecoverInput" maxlength="30" placeholder="你的暗号" autocomplete="off">
+<button class="me-btn" id="meRecoverBtn">找回</button></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
 <div class="gate" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="口令" autocomplete="off"><button>进入</button>
-<input id="gatePass" autocapitalize="off" autocomplete="off" placeholder="暗号" style="display:none">
-<button type="button" id="gateRecoverBtn" style="display:none">找回并进入</button>
-<a href="#" id="gateRecoverLink" style="color:#b9c1ba;font-size:12px;letter-spacing:.2em;text-decoration:none;margin-top:2px;text-align:center">找回</a>
 </form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
@@ -1071,18 +1073,16 @@ $('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
   if(v.length<4||v.length>30){toast('暗号要4到30字');return}
   if(/^\d+$/.test(v)||['123456','12345678','111111','000000'].includes(v)){toast('太简单了，换一句');return}
   const{data,error}=await sb.rpc('set_passphrase',{p:v});
-  if(error||data!=='ok'){toast(data==='taken'?'这句有人用了，换一句':'保存失败');return}
+  if(error||data!=='ok'){toast('这句不能用，换一句');return}
   $('mePassInput').value='';$('mePassBox').style.display='none';refreshPassState();toast('暗号已设置')};
-$('gateRecoverLink').onclick=e=>{e.preventDefault();$('gatePass').style.display='';$('gateRecoverBtn').style.display='';
-  $('gateRecoverLink').style.display='none';setTimeout(()=>$('gatePass').focus(),80)};
-$('gateRecoverBtn').onclick=async()=>{const code=$('gateCode').value.trim(),pass=$('gatePass').value.trim();
-  if(!code){toast('先输口令');return}if(!pass){toast('输暗号');return}
-  const{data:ok}=await sb.rpc('unlock_treehole',{p_code:code});
-  if(ok!==true){toast('口令不对');return}
-  const{data:r}=await sb.rpc('recover_identity',{p:pass});
+
+$('meRecoverRow').onclick=()=>{const b=$('meRecoverBox');b.style.display=b.style.display==='none'?'block':'none';
+  if(b.style.display==='block')setTimeout(()=>$('meRecoverInput').focus(),80)};
+$('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(!v)return;
+  const{data:r,error}=await sb.rpc('recover_identity',{p:v});
   if(r==='locked'){toast('暗号错太多次，30分钟后再试');return}
-  if(r!=='ok'){toast('暗号不对');return}
-  sessionStorage.setItem('treehole_code',code);location.reload()};
+  if(error||r!=='ok'){toast('暗号不对');return}
+  toast('身份已找回');setTimeout(()=>location.reload(),700)};
 
 init();
 </script></body></html>
