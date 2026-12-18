@@ -358,7 +358,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .panel-card button[style*="background:var(--ink)"]{background:var(--primary)!important;color:var(--on-primary)!important}
 #sheetClose{color:var(--muted)!important}
 .dice-btn{border-color:var(--line);color:var(--muted)}
-</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.22)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.14)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate h2,.gate form{transform:translateY(calc(var(--gate-shift,0px)*-1));transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform}</style></head><body>
+</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:var(--gate-h,100lvh);bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(var(--gate-h,100lvh)*.22)}.gate form{margin-top:calc(var(--gate-h,100lvh)*.14)}#splash{padding-top:calc(var(--gate-h,100lvh)*.22)}body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate h2,.gate form{transform:translateY(calc(var(--gate-shift,0px)*-1));transition:transform .32s cubic-bezier(.22,1,.36,1);will-change:transform}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:var(--gate-h,100lvh);background:#070605 url(./gate-bg.webp) center/cover no-repeat;z-index:89;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -444,7 +444,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
 <div class="toast" id="toast"></div>
-<div class="gate open" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="" autocomplete="off"><button aria-label="进入">→</button>
+<div id="gateBg"></div><div class="gate open" id="gate"><h2>树洞</h2><form id="gateForm"><input id="gateCode" autocapitalize="off" autocomplete="off" type="password" placeholder="" autocomplete="off"><button aria-label="进入">→</button>
 </form></div>
 <div class="panel" id="loginPanel"><div class="panel-card">
 <h3>管理员登录</h3><div class="sub">登录后可审核、删除和管理口令</div>
@@ -1325,7 +1325,9 @@ $('nickname').addEventListener('click',()=>{
   setTimeout(()=>{$('navMe').click();setTimeout(()=>$('meNick').focus(),400)},320)});
 
 const freezeGateH=()=>{if(document.activeElement!==$('gateCode'))document.documentElement.style.setProperty('--gate-h',window.innerHeight+'px')};freezeGateH();window.addEventListener('resize',freezeGateH);window.addEventListener('orientationchange',()=>setTimeout(freezeGateH,350));
-if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.26,95):0)+'px');g.style.transform='translateY('+vv.offsetTop+'px)'};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
+if(window.visualViewport){const gateFit=()=>{const g=$('gate');if(!g||!g.classList.contains('open'))return;const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);g.style.setProperty('--gate-shift',(kb>40?Math.min(kb*.26,95):0)+'px');};window.visualViewport.addEventListener('resize',gateFit);window.visualViewport.addEventListener('scroll',gateFit)}
 $('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('gateCode').addEventListener('focus',()=>$('gate').style.setProperty('--gate-shift','90px'));
+$('gateCode').addEventListener('blur',()=>$('gate').style.setProperty('--gate-shift','0px'));
 init();
 </script></body></html>
