@@ -561,7 +561,7 @@ let st;$('search').oninput=()=>{clearTimeout(st);st=setTimeout(load,300)};
 const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
-  document.body.style.overflow=open?'hidden':'';
+  document.body.style.overflow=open?'hidden':'';document.documentElement.style.overflow=open?'hidden':'';if(open)window.scrollTo(0,0);
   if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus()}else{$('content').blur();$('caption').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
@@ -571,7 +571,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.bottom=Math.max(0,kb-34)+'px';sheet.style.paddingBottom=kb>0?'14px':''};
+    sheet.style.bottom=kb+'px';sheet.style.paddingBottom=kb>0?'14px':''};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
