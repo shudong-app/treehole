@@ -561,7 +561,8 @@ let st;$('search').oninput=()=>{clearTimeout(st);st=setTimeout(load,300)};
 const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
-  document.body.style.overflow=open?'hidden':'';document.documentElement.style.overflow=open?'hidden':'';if(open)window.scrollTo(0,0);
+  if(open){window.scrollTo(0,0);document.body.style.position='fixed';document.body.style.top='0';document.body.style.left='0';document.body.style.right='0'}
+  else{document.body.style.position='';document.body.style.top=''}
   if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus()}else{$('content').blur();$('caption').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
