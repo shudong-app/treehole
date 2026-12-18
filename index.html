@@ -292,6 +292,7 @@ body.searching #searchBar{display:block}
 @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
 </style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
+<script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
 <div id="annDialog"><div class="ann-card"><button class="ann-close" id="annClose" aria-label="关闭">×</button><div class="ann-text" id="annText"></div></div></div>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
