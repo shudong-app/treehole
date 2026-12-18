@@ -366,9 +366,8 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .gate.asking #gateCode{transform:translate(-50%,0)}
 .gate button{position:absolute;top:calc(100lvh*.70);left:50%;transform:translate(-50%,-50%);margin:0;padding:18px 28px;transition:color .3s ease}
 .gate.has-code button{color:#d9c49a}
-.gate.ready button{animation:arrowBreath 1.8s ease-in-out infinite}
-@keyframes arrowBreath{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.22)}}
-@media (prefers-reduced-motion:reduce){.gate.ready button{animation:none}}
+.gate.has-code button{animation:arrowBreath 1.6s ease-in-out infinite}
+@keyframes arrowBreath{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.38)}}
 .gate h2 img{display:block;width:min(29vw,120px);height:auto;mix-blend-mode:screen}
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp) center bottom/cover no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
