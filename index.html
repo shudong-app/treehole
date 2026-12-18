@@ -903,12 +903,14 @@ async function compress(file){
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));if(!blob)throw new Error('badformat');return blob;
 }
 
+let gateBusy=false;
+$('gateCode').addEventListener('blur',()=>{if(gateBusy)return;$('gate').classList.remove('asking');$('gateCode').value='';setTimeout(()=>window.scrollTo(0,0),60)});
 $('gateForm').onsubmit=async e=>{
-  e.preventDefault();if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;$('gateCode').blur();
+  e.preventDefault();if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;gateBusy=true;$('gateCode').blur();
   const btn=e.target.querySelector('button');btn.disabled=true;
   const{data,error}=await sb.rpc('unlock_treehole',{p_code:code});
   btn.disabled=false;
-  if(error||data!==true){toast('口令不对');const inp=$('gateCode');inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select();return}
+  if(error||data!==true){gateBusy=false;toast('口令不对');const inp=$('gateCode');inp.focus({preventScroll:true});inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.select();return}
   savedCode=code;sessionStorage.setItem('treehole_code',code);showSplash();init(true);
 };
 // 管理面板
