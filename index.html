@@ -238,6 +238,15 @@ body.searching #searchBar{display:block}
 .panel-full.open{transform:translateY(var(--vvtop,0px));visibility:visible;pointer-events:auto;transition:transform .32s cubic-bezier(.22,1,.36,1)}
 .panel-full.dragging{transition:none}
 .panel-full.settled{transition:none}
+.ann-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;border:0;background:none;color:var(--ink);cursor:pointer;z-index:21;padding:8px;display:flex}
+.ann-btn .dot{position:absolute;top:6px;right:6px}
+.ann-btn{position:fixed}
+#annDialog{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(34,39,31,.32)}
+#annDialog.open{display:flex}
+.ann-card{background:var(--bg);border-radius:20px;padding:28px 24px 22px;max-width:420px;width:100%;position:relative;box-shadow:0 18px 48px rgba(0,0,0,.18)}
+.ann-card .ann-text{font-size:16px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.ann-card .ann-close{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:6px;line-height:1}
+#annInput{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;outline:none;background:transparent;color:var(--ink);resize:vertical;min-height:84px;font-family:inherit}
 .panel-full{overflow:hidden}
 #panelBackdrop{position:fixed;inset:0;z-index:39;background:var(--bg);display:none}
 #panelBackdrop.open{display:block}
@@ -273,6 +282,8 @@ body.searching #searchBar{display:block}
 .name[data-dm],.cell .meta b[data-dm]{cursor:pointer}
 .pf-empty{text-align:center;color:var(--muted);padding:64px 0;font-size:14px}
 </style></head><body>
+<button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
+<div id="annDialog"><div class="ann-card"><button class="ann-close" id="annClose" aria-label="关闭">×</button><div class="ann-text" id="annText"></div></div></div>
 <button class="admin-btn" id="adminBtn" aria-label="管理员登录"><span class="badge" id="adminBadge"></span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.5V11c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V5.5L12 3z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg></button>
 <main>
 <div class="count" id="count" style="display:none"></div>
@@ -354,6 +365,9 @@ body.searching #searchBar{display:block}
 <div class="adm-sub">管理员铭牌</div>
 <div class="add-code"><input id="badgeInput" maxlength="6" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div>
+<div class="adm-sub">公告</div>
+<textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
+<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div>
 <div class="adm-sub">备份</div>
 <button id="exportBackup" class="adm-btn">导出全部数据</button>
 <div class="adm-hint">留言、回复、照片记录打包成一个文件存下来，不含访问口令。文件里的照片链接 7 天内有效，重要照片请及时下载原图</div>
@@ -398,10 +412,12 @@ async function init(){
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';
   try{const{data:st}=await sb.from('settings').select('value').eq('key','badge_text').single();if(st?.value)badgeText=st.value}catch(e){}
+  loadAnnouncement();
   await load();loadPhotos();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,500)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},500)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
-    .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge()).subscribe();
+    .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},loadAnnouncement).subscribe();
   checkBadge();dmInit();
 }
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -992,6 +1008,24 @@ function panelSwipe(panelId,onSwipe){const pn=$(panelId);let sx=null,sy=null,dx=
   pn.addEventListener('touchend',()=>{pn.classList.remove('dragging');pn.style.transform='';if(dx>72)onSwipe();sx=null;dx=0},{passive:true})}
 panelSwipe('bellPanel',()=>$('bellClose').click());
 panelSwipe('dmPanel',()=>{if(dmConv)openDmList();else $('dmClose').click()});
+
+
+/* 公告 */
+let announcement='',announcementAt='';
+async function loadAnnouncement(){try{const{data}=await sb.from('settings').select('key,value').in('key',['announcement','announcement_at']);
+  (data||[]).forEach(r=>{if(r.key==='announcement')announcement=r.value;if(r.key==='announcement_at')announcementAt=r.value});
+  const seen=localStorage.getItem('th_ann_seen')||'';
+  $('annDot').style.display=(announcement&&announcementAt>seen)?'block':'none';
+  if(document.activeElement!==$('annInput'))$('annInput').value=announcement;
+}catch(e){}}
+$('annBtn').onclick=()=>{$('annText').textContent=announcement||'暂无公告';$('annDialog').classList.add('open');
+  localStorage.setItem('th_ann_seen',announcementAt);$('annDot').style.display='none'};
+$('annClose').onclick=()=>$('annDialog').classList.remove('open');
+$('annDialog').onclick=e=>{if(e.target.id==='annDialog')$('annDialog').classList.remove('open')};
+$('annPublish').onclick=async()=>{const v=$('annInput').value.trim();
+  const{error}=await sb.from('settings').upsert([{key:'announcement',value:v},{key:'announcement_at',value:new Date().toISOString()}]);
+  if(error)toast('发布失败');else{toast(v?'公告已发布':'公告已清空');loadAnnouncement()}};
+$('annClear').onclick=()=>{$('annInput').value='';$('annPublish').click()};
 
 init();
 </script></body></html>
