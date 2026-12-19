@@ -1438,7 +1438,7 @@ panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
   if(reserved(v)){toast('这个昵称不能用');return}
   localStorage.setItem('treehole_nickname',v);if(!isAdmin)$('nickname').value=v;toast('访客昵称已保存')};
-function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
+function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;$('meListBody').innerHTML='';$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
 $('meListClose').onclick=()=>{$('meListPanel').classList.remove('open');syncBodyLock()};panelSwipe('meListPanel',()=>$('meListClose').click());
 $('meMine').onclick=async()=>{const box=$('meMineList');openMeList('我的帖子',box);box.innerHTML='<div class="sub">…</div>';
   const[ms,ps]=await Promise.all([
@@ -1448,7 +1448,7 @@ $('meMine').onclick=async()=>{const box=$('meMineList');openMeList('我的帖子
     ...(ps||[]).map(x=>({t:x.created_at,txt:(x.caption||'照片')+(x.status==='pending'?'（待审核）':x.status==='rejected'?'（已拒绝）':''),kind:'照片墙'}))]
     .sort((a,b)=>b.t.localeCompare(a.t));
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
-    :'<div class="sub">还没有发过帖子</div>'};
+    :''};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
   if(b.style.display==='block')$('mePassName').focus({preventScroll:true})};
 ['mePassBox','meRecoverBox'].forEach(id=>document.body.appendChild($(id)));['mePassBox','meRecoverBox'].forEach(id=>$(id).addEventListener('touchmove',e=>e.preventDefault(),{passive:false}));document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('touchmove',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()},{passive:false}));['mePassName','mePassInput','meRecoverName','meRecoverInput'].forEach(id=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();$(id).focus({preventScroll:true})}));['mePassName','mePassInput'].forEach(id=>$(id).addEventListener('blur',()=>setTimeout(()=>{if(!$('mePassBox').contains(document.activeElement))$('mePassBox').style.display='none'},80)));['meRecoverName','meRecoverInput'].forEach(id=>$(id).addEventListener('blur',()=>setTimeout(()=>{if(!$('meRecoverBox').contains(document.activeElement))$('meRecoverBox').style.display='none'},80)));$('mePassSave').addEventListener('pointerdown',e=>e.preventDefault());$('meRecoverBtn').addEventListener('pointerdown',e=>e.preventDefault());$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();const nm=$('mePassName').value.trim();if(nm.length<2||nm.length>20){toast('上句要2到20字');return}
@@ -1470,7 +1470,7 @@ $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(
 function meList(boxId,stateId,loadFn,title){return async()=>{const box=$(boxId);openMeList(title,box);box.innerHTML='<div class="sub">…</div>';
   const items=await loadFn();
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
-    :'<div class="sub">还没有</div>'}}
+    :''}}
 $('meLiked').onclick=meList('meLikedList','meLikedState',async()=>{
   let likes;try{likes=await fetchAll('message_likes','message_id,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))}catch(e){likes=await fetchAll('message_likes','message_id',q=>q.eq('user_id',user.id))}
   const ids=likes.map(x=>x.message_id);if(!ids.length)return[];
