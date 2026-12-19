@@ -411,7 +411,7 @@ main{height:100svh;box-sizing:border-box}
 .pager{height:100%}
 .pager-track{height:100%}
 .pager-track>*{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#qaView{height:100%;overflow:hidden}</style><style>main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosView{padding-bottom:90px;box-sizing:border-box}</style></head><body>
+#qaView{height:100%;overflow:hidden}</style><style>main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosView{padding-bottom:90px;box-sizing:border-box}</style><style>.panel-full.open{top:var(--vvtop,0px)}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -1317,9 +1317,9 @@ function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelect
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
 function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
-if(window.visualViewport)visualViewport.addEventListener('resize',fitPanels);
-document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(()=>{fitPanels();e.target.scrollIntoView({block:'center',behavior:'smooth'})},350)});
-$('dmInput').addEventListener('focus',()=>{setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
+if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
+$('dmInput').addEventListener('pointerdown',e=>{if(document.activeElement!==$('dmInput')){e.preventDefault();$('dmInput').focus({preventScroll:true})}});$('dmInput').addEventListener('focus',()=>{fitPanels();setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
 $('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');viewOf('posts').scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
 $('navBell').onclick=()=>{hideNotice();renderBell();fetchNotifs();$('bellPanel').classList.add('open');syncBodyLock()};
