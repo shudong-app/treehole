@@ -1286,9 +1286,9 @@ $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
 $('meMine').onclick=async()=>{const box=$('meMineList');
   if(box.style.display!=='none'){box.style.display='none';$('meMineState').textContent='查看 ›';return}
   box.style.display='block';$('meMineState').textContent='收起 ›';box.innerHTML='<div class="sub">…</div>';
-  const[{data:ms},{data:ps}]=await Promise.all([
-    sb.from('messages').select('id,content,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
-    sb.from('photos').select('id,caption,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50)]);
+  const[ms,ps]=await Promise.all([
+    fetchAll('messages','id,content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
+    fetchAll('photos','id,caption,status,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
   const items=[...(ms||[]).map(m=>({t:m.created_at,txt:m.content,kind:'留言'})),
     ...(ps||[]).map(x=>({t:x.created_at,txt:(x.caption||'照片')+(x.status==='pending'?'（待审核）':x.status==='rejected'?'（已拒绝）':''),kind:'照片墙'}))]
     .sort((a,b)=>b.t.localeCompare(a.t));
@@ -1318,14 +1318,15 @@ function meList(boxId,stateId,loadFn){return async()=>{const box=$(boxId);
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :'<div class="sub">还没有</div>'}}
 $('meLiked').onclick=meList('meLikedList','meLikedState',async()=>{
-  const{data:likes}=await sb.from('message_likes').select('message_id').eq('user_id',user.id).limit(50);
-  const ids=(likes||[]).map(x=>x.message_id);if(!ids.length)return[];
-  const{data:ms}=await sb.from('messages').select('id,content,nickname,created_at').in('id',ids).order('created_at',{ascending:false});
-  return(ms||[]).map(m=>({t:m.created_at,txt:m.content,kind:m.nickname}))});
+  let likes;try{likes=await fetchAll('message_likes','message_id,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))}catch(e){likes=await fetchAll('message_likes','message_id',q=>q.eq('user_id',user.id))}
+  const ids=likes.map(x=>x.message_id);if(!ids.length)return[];
+  const ms=await fetchByIds('messages','id,content,nickname,created_at','id',ids,false);
+  const byId={};ms.forEach(m=>byId[m.id]=m);
+  return likes.filter(x=>byId[x.message_id]).map(x=>({t:x.created_at||byId[x.message_id].created_at,txt:byId[x.message_id].content,kind:byId[x.message_id].nickname})).sort((a,b)=>b.t.localeCompare(a.t))});
 $('meReplied').onclick=meList('meRepliedList','meRepliedState',async()=>{
-  const[{data:cs},{data:pcs}]=await Promise.all([
-    sb.from('comments').select('content,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
-    sb.from('photo_comments').select('content,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50)]);
+  const[cs,pcs]=await Promise.all([
+    fetchAll('comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
+    fetchAll('photo_comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
   return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复'})),
     ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复'}))]
     .sort((a,b)=>b.t.localeCompare(a.t))});
