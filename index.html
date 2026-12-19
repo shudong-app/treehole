@@ -506,14 +506,10 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-row" id="meReplied"><b>我回复过的</b><span id="meRepliedState">查看 ›</span></div>
 <div id="meRepliedList" style="display:none;padding:8px 0"></div>
 </div>
-<div class="me-group">设置</div>
-<div class="me-card">
-
-</div>
-<div class="me-card" style="margin-top:18px">
+<div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>清除本机身份</b><span>›</span></div>
 </div>
-<div style="color:var(--muted);font-size:12px;line-height:1.7;padding:10px 4px 30px">清除后这台设备变成新人，帖子和私信找不回来，除非已设暗号。管理员登录也会退出。</div>
+<div id="meClearNote" style="color:var(--muted);font-size:12px;line-height:1.7;padding:10px 4px 30px">清除后这台设备变成新人，帖子和私信找不回来，除非已设暗号。管理员登录也会退出。</div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1426,7 +1422,7 @@ let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
 $('navMe').onclick=()=>{document.getElementById('mePanel').classList.add('open');try{hideNotice();$('meNick').value=visitorNick();
-  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';
+  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';$('meClearCard').style.display=isAdmin?'none':'';$('meClearNote').style.display=isAdmin?'none':'';
   $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
   $('meLikedState').textContent='查看 ›';$('meLikedList').style.display='none';
   $('meRepliedState').textContent='查看 ›';$('meRepliedList').style.display='none';
