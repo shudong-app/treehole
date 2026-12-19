@@ -645,7 +645,7 @@ let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null
 function hasUnreadReply(ownerId,list,id){if(!user||ownerId!==user.id||!replySeen)return false;const seen=replySeen[id]||'';return list.some(c=>c.user_id!==user.id&&c.created_at>seen)}
 function markReplySeen(id,list){if(!replySeen)replySeen={};replySeen[id]=list.reduce((a,c)=>c.created_at>a?c.created_at:a,'')||new Date().toISOString();store.set('th_reply_seen',replySeen)}
 function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(seenAt&&!seenAt.qa){seenAt.qa=new Date().toISOString();store.set('th_seen_at',seenAt)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString(),qa:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
-function updateTabBadges(){if(!seenAt||!user)return;const counts={qa:(window.qaMsgs||[]).filter(m=>m.role==='echo'&&m.created_at>(seenAt.qa||'')).length,posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge()}
+function updateTabBadges(){if(!seenAt||!user)return;const counts={qa:(window.qaMsgs||[]).filter(m=>m.role==='echo'&&m.created_at>(seenAt.qa||'')).length,posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge();setNavBadge('navDm',(typeof dmUnread!=='undefined'?dmUnread:0)+counts.qa)}
 let noticeTimer,noticeAction=null;
 function hideNotice(){$('notice').classList.remove('show');clearTimeout(noticeTimer)}
 function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(hideNotice,6000)}
@@ -834,7 +834,7 @@ function qaInitLive(){
   if(qaLive||!user)return;qaLive=true;
   sb.channel('treehole-qa').on('postgres_changes',{event:'INSERT',schema:'public',table:'qa_messages'},payload=>{
     const m=payload.new;loadQa();
-    if(m&&m.role==='echo'&&!isEcho()){if(typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open'))openEchoDm();else showNotice('回声回复了你',()=>openEchoDm())}
+    if(m&&m.role==='echo'&&!isEcho()){if(typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open'))openEchoDm();else updateTabBadges()}
   }).subscribe();
   setInterval(async()=>{if(document.hidden)return;const inEcho=typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open');if(tab!=='qa'&&!inEcho)return;const before=(window.qaMsgs||[]).length;await loadQa();if(inEcho&&(window.qaMsgs||[]).length!==before)openEchoDm()},1000);
 }
@@ -1344,17 +1344,17 @@ let dmConv=null,dmOther=null,dmUnread=0;
 const myNick=()=>currentNick();
 async function dmInit(){try{await dmRefreshBadge();
   sb.channel('treehole-dm').on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},async payload=>{const m=payload.new;if(!m||m.sender_id===user.id)return;
-    if(dmConv&&m.conversation_id===dmConv.id&&$('dmPanel').classList.contains('open')){await dmLoadThread();dmMarkRead()}else{dmRefreshBadge();showNotice('收到一条私信',()=>openDmList())}}).subscribe();
+    if(dmConv&&m.conversation_id===dmConv.id&&$('dmPanel').classList.contains('open')){await dmLoadThread();dmMarkRead()}else dmRefreshBadge()}).subscribe();
 }catch(e){}}
-async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread)}catch(e){}}
+async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread+((window.qaMsgs||[]).filter(m=>m.role==='echo'&&seenAt&&m.created_at>(seenAt.qa||'')).length))}catch(e){}}
 async function dmMarkRead(){if(!dmConv)return;try{await sb.from('dm_messages').update({is_read:true}).eq('conversation_id',dmConv.id).neq('sender_id',user.id).eq('is_read',false);dmRefreshBadge()}catch(e){}}
 function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.display='none';$('dmHeadSpace').style.display='';$('dmForm').classList.remove('open')}
 async function openDmList(){echoDm=false;$('echoClear').style.display='none';$('dmInput').maxLength=500;$('dmInput').placeholder='发私信…';hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
   try{const data=await fetchAll('dm_conversations','*',q=>q.or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false}));
-    const list=(data||[]).filter(c=>c.last_text);
-    const echoRow=`<div class="dm-row"><button class="dm-del" id="dmEchoClear" style="background:#8a6d3b">清空</button><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183!important;border:1px solid rgba(201,177,131,.5);background:#171512!important">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div></div></div>`;
+    const list=(data||[]).filter(c=>c.last_text);const qaUn=(window.qaMsgs||[]).filter(m=>m.role==='echo'&&seenAt&&m.created_at>(seenAt.qa||'')).length;let dmUn={};try{const{data:un}=await sb.from('dm_messages').select('conversation_id').neq('sender_id',user.id).eq('is_read',false);(un||[]).forEach(m=>dmUn[m.conversation_id]=(dmUn[m.conversation_id]||0)+1)}catch(e){}
+    const echoRow=`<div class="dm-row"><button class="dm-del" id="dmEchoClear" style="background:#8a6d3b">清空</button><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183!important;border:1px solid rgba(201,177,131,.5);background:#171512!important">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div>${qaUn?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">${qaUn>99?'99+':qaUn}</span>`:''}</div></div>`;
     $('dmBody').innerHTML=echoRow+(list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
-      return `<div class="dm-row"><button class="dm-del" data-delconv="${c.id}">删除</button><div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div></div>`}).join('')
+      return `<div class="dm-row"><button class="dm-del" data-delconv="${c.id}">删除</button><div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div>${dmUn[c.id]?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">${dmUn[c.id]>99?'99+':dmUn[c.id]}</span>`:`<time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time>`}</div></div>`}).join('')
       :'');const er=$('dmEchoRow');if(er){let sx=null;er.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
       er.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-50)er.classList.add('swiped');else if(dx>50)er.classList.remove('swiped')},{passive:true});
       er.onclick=()=>{if(er.classList.contains('swiped')){er.classList.remove('swiped');return}openEchoDm()}}
@@ -1427,7 +1427,7 @@ async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase')
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
 $('navMe').onclick=()=>{hideNotice();$('meNick').value=visitorNick();
   ['meIdentityGroup','meIdentityCard'].forEach(id=>$(id).style.display=isAdmin?'none':'')
-  $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
+  ['meMine','meLiked','meReplied'].forEach(k=>{$(k+'State').textContent='查看 ›';$(k+'List').style.display='none'});['mePassBox','meRecoverBox'].forEach(id=>$(id).style.display='none');
   $('mePanel').classList.add('open');syncBodyLock();refreshPassState()};
 $('meClose').onclick=()=>{$('mePanel').classList.remove('open');syncBodyLock();$('mePanel').style.height='';$('mePanel').style.top=''};
 panelSwipe('mePanel',()=>$('meClose').click());
