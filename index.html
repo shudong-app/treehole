@@ -882,7 +882,7 @@ async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotic
   $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='none';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
   seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
-$('qaAskBtn').onclick=()=>openEchoDm();qaDoor();setInterval(qaDoor,60000);
+$('qaAskBtn').onclick=()=>openEchoDm();qaDoor();setInterval(qaDoor,600000);
 $('qaSheetClose').onclick=qaCloseSheet;
 $('qaText').addEventListener('blur',()=>setTimeout(()=>{if($('qaSheet').classList.contains('open')&&document.activeElement!==$('qaText'))qaCloseSheet()},80));
 $('qaSend').addEventListener('pointerdown',e=>e.preventDefault());
