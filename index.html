@@ -495,7 +495,7 @@ main{height:100svh;box-sizing:border-box}
 <input class="me-input" id="meRecoverName" maxlength="20" placeholder="上句" autocomplete="off" style="margin-bottom:10px"><input class="me-input" id="meRecoverInput" maxlength="30" placeholder="下句" autocomplete="off">
 <button class="me-btn" id="meRecoverBtn">找回</button></div>
 </div></div>
-<div id="meAdminGroup" style="display:none"><div class="me-group">管理</div><div class="me-card">
+<div id="meAdminGroup" style="display:none"><div class="me-card">
 <div class="me-row" data-admgo="admReviewSec" data-admtitle="待审核照片"><b>待审核照片</b><span id="mePendingBadge"></span></div>
 <div class="me-row" data-admgo="admReportSec" data-admtitle="举报处理"><b>举报处理</b><span id="meReportBadge"></span></div>
 <div class="me-row" data-admgo="pane-codes" data-admtitle="口令管理"><b>口令管理</b><span>›</span></div>
@@ -1442,7 +1442,7 @@ panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
   if(reserved(v)){toast('这个昵称不能用');return}
   localStorage.setItem('treehole_nickname',v);if(!isAdmin)$('nickname').value=v;toast('访客昵称已保存')};
-function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;$('meListBody').innerHTML='';$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
+function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;[...$('meListBody').children].forEach(c=>$('admPark').appendChild(c));$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
 $('meListClose').onclick=()=>{$('meListPanel').classList.remove('open');syncBodyLock()};panelSwipe('meListPanel',()=>$('meListClose').click());
 $('meMine').onclick=async()=>{const box=$('meMineList');openMeList('我的帖子',box);box.innerHTML='<div class="sub">…</div>';
   const[ms,ps]=await Promise.all([
