@@ -836,7 +836,7 @@ function qaInitLive(){
     const m=payload.new;loadQa();
     if(m&&m.role==='echo'&&!isEcho()){if(typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open'))openEchoDm();else showNotice('回声回复了你',()=>openEchoDm())}
   }).subscribe();
-  setInterval(async()=>{if(document.hidden)return;const inEcho=typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open');if(tab!=='qa'&&!inEcho)return;const before=(window.qaMsgs||[]).length;await loadQa();if(inEcho&&(window.qaMsgs||[]).length!==before)openEchoDm()},2000);
+  setInterval(async()=>{if(document.hidden)return;const inEcho=typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open');if(tab!=='qa'&&!inEcho)return;const before=(window.qaMsgs||[]).length;await loadQa();if(inEcho&&(window.qaMsgs||[]).length!==before)openEchoDm()},1000);
 }
 function qaBubble(m){
   const mine=isEcho()?m.role==='echo':m.role==='user';
