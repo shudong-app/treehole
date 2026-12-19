@@ -820,7 +820,8 @@ function renderQa(){
   fitPager();
 }
 $('qaThreads').onclick=e=>{const t=e.target.closest('[data-qa-thread]');if(t){qaThread=t.dataset.qaThread;renderQa();scrollTo(0,document.body.scrollHeight)}};
-if(window.visualViewport){const qaKb=()=>{const kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);$('qaForm').style.bottom=kb>80?kb+'px':''};visualViewport.addEventListener('resize',qaKb);visualViewport.addEventListener('scroll',qaKb)}
+$('qaInput').addEventListener('pointerdown',e=>{if(document.activeElement!==$('qaInput')){e.preventDefault();$('qaInput').focus({preventScroll:true})}});
+if(window.visualViewport){const qaKb=()=>{const kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);const open=kb>80&&tab==='qa';$('qaForm').style.bottom=open?kb+'px':'';document.querySelector('.bottomnav').style.display=open?'none':''};visualViewport.addEventListener('resize',qaKb);visualViewport.addEventListener('scroll',qaKb)}
 $('qaForm').onsubmit=async e=>{
   e.preventDefault();
   const v=$('qaInput').value.trim();if(!v)return;
