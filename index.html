@@ -427,7 +427,12 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <div class="qa-list" id="qaList"></div>
 </section>
 </main>
-<form class="qa-form" id="qaForm"><input id="qaInput" maxlength="200" placeholder="问点什么…" autocomplete="off"><button type="submit">发送</button></form>
+<form class="qa-form" id="qaForm"><input id="qaInput" maxlength="200" placeholder="问点什么…" autocomplete="off" readonly><button type="submit">发送</button></form>
+<section class="sheet" id="qaSheet">
+<button type="button" id="qaSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
+<textarea id="qaText" maxlength="200" placeholder="问点什么…"></textarea>
+<div class="sheet-foot"><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
+</section>
 <div id="notice"></div>
 <div class="backdrop" id="backdrop"></div>
 <section class="sheet" id="sheet">
@@ -838,18 +843,27 @@ function renderQa(){
   fitPager();
 }
 $('qaThreads').onclick=e=>{const t=e.target.closest('[data-qa-thread]');if(t){qaThread=t.dataset.qaThread;renderQa();$('qaList').scrollTop=$('qaList').scrollHeight}};
-$('qaInput').addEventListener('pointerdown',e=>{if(document.activeElement!==$('qaInput')){e.preventDefault();$('qaInput').focus({preventScroll:true})}});
-if(window.visualViewport){const qaKb=()=>{const kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);const open=kb>80&&tab==='qa';$('qaForm').style.bottom=open?kb+'px':'';document.querySelector('.bottomnav').style.display=open?'none':''};visualViewport.addEventListener('resize',qaKb);visualViewport.addEventListener('scroll',qaKb)}
-$('qaForm').onsubmit=async e=>{
-  e.preventDefault();
-  const v=$('qaInput').value.trim();if(!v)return;
+function qaOpenSheet(){
+  if(isEcho()&&!qaThread){toast('先选一个对话');return}
+  $('qaText').maxLength=isEcho()?500:200;
+  $('qaText').placeholder=isEcho()?'回复…':'问点什么…';
+  $('qaChars').textContent=$('qaText').value.length;
+  $('qaSheet').classList.add('open');
+  setTimeout(()=>$('qaText').focus({preventScroll:true}),60);
+}
+function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()}
+$('qaForm').addEventListener('click',e=>{e.preventDefault();qaOpenSheet()});
+$('qaSheetClose').onclick=qaCloseSheet;
+$('qaText').addEventListener('input',()=>$('qaChars').textContent=$('qaText').value.length);
+$('qaSend').onclick=async()=>{
+  const v=$('qaText').value.trim();if(!v)return;
   if(isEcho()&&!qaThread){toast('先选一个对话');return}
   const row=isEcho()
     ?{user_id:qaThread,nickname:'回声',role:'echo',content:v}
     :{user_id:user.id,nickname:currentNick(),role:'user',content:v};
   const{error}=await sb.from('qa_messages').insert(row);
   if(error){toast(error.message&&error.message.includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败');return}
-  $('qaInput').value='';await loadQa();$('qaList').scrollTop=$('qaList').scrollHeight;
+  $('qaText').value='';$('qaChars').textContent='0';qaCloseSheet();await loadQa();$('qaList').scrollTop=$('qaList').scrollHeight;
 };
 // 跟手分页：三页并排，拖动 1:1 跟随手指，松手按距离+速度吸附
 const pager=document.createElement('div');pager.className='pager';
