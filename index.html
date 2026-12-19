@@ -1557,7 +1557,7 @@ let r;try{r=JSON.parse(localStorage.getItem('th_pass_remind')||'null')}catch(e){
 if(!r||r.uid!==user.id){r={uid:user.id,first:Date.now(),read:[],del:[]};localStorage.setItem('th_pass_remind',JSON.stringify(r))}
 r.read=r.read||[];r.del=r.del||[];
 const days=(Date.now()-r.first)/864e5;const stage=days>=14?14:days>=3?3:0;
-passRemind={stage,unread:data!==true&&!r.read.includes(stage),show:!r.del.includes(stage),has:data===true};
+passRemind={stage,unread:data!==true&&!r.read.includes(stage),show:!r.del.includes(stage)&&!(data===true&&!r.read.includes(stage)),has:data===true};
 updateBellBadge()}catch(e){}}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemind&&passRemind.unread?1:0))}
 const _renderBell=renderBell;
