@@ -634,7 +634,7 @@ async function init(unlocked){
     if(savedCode){const{data}=await sb.rpc('unlock_treehole',{p_code:savedCode});ok=data===true}
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus({preventScroll:true}),80);return}
   }
-  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
+  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').style.display=isAdmin?'none':'';$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
   sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||''});syncIdentity();render()});
   loadAnnouncement();loadPhotos();
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
@@ -1276,7 +1276,7 @@ async function checkBadge(){
   const[{count:pc},{count:rc}]=await Promise.all([
     sb.from('photos').select('id',{count:'exact',head:true}).eq('status','pending'),
     sb.from('content_reports').select('id',{count:'exact',head:true})]);
-  $('adminBadge').style.display=(pc+rc)>0?'block':'none';const bd=(id,n)=>{const e=$(id);if(e)e.innerHTML=n?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px">${n>99?'99+':n}</span>`:'›'};bd('mePendingBadge',pc||0);bd('meReportBadge',rc||0);
+  $('adminBadge').style.display=(pc+rc)>0?'block':'none';const bd=(id,n)=>{const e=$(id);if(e)e.innerHTML=n?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px">${n>99?'99+':n}</span>`:'›'};bd('mePendingBadge',pc||0);bd('meReportBadge',rc||0);setNavBadge('navMe',(pc||0)+(rc||0));
 }
 setInterval(checkBadge,60000);
 
