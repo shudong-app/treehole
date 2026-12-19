@@ -949,7 +949,7 @@ let drag=null,suppressClickUntil=0;
 addEventListener('click',e=>{if(Date.now()<suppressClickUntil){e.stopPropagation();e.preventDefault()}},true);
 addEventListener('touchstart',e=>{
   if(pagerBusy||e.touches.length!==1)return;
-  if($('dmPanel').classList.contains('open')||$('viewer').classList.contains('open')||sheet.classList.contains('open')||$('adminPanel').classList.contains('open')||$('loginPanel').classList.contains('open')||$('gate').classList.contains('open'))return;
+  if(document.querySelector('.panel-full.open')||$('viewer').classList.contains('open')||sheet.classList.contains('open')||$('adminPanel').classList.contains('open')||$('loginPanel').classList.contains('open')||$('gate').classList.contains('open'))return;
   if(e.target.closest('input,textarea,select'))return;
   drag={x:e.touches[0].clientX,y:e.touches[0].clientY,lock:null,samples:[{t:performance.now(),x:e.touches[0].clientX}]};
 },{passive:true});
