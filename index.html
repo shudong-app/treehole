@@ -1173,7 +1173,7 @@ $('reportList').onclick=async e=>{
     await sb.from(type==='message'?'messages':'comments').delete().eq('id',id);
     await sb.from('content_reports').delete().eq('id',rid);toast('已删除');load();openPanel()}
 };
-$('closePanel').onclick=()=>$('adminPanel').classList.remove('open');
+$('closePanel').onclick=()=>{$('adminPanel').classList.remove('open');syncBodyLock()};
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('adminPanel').classList.remove('open')};
 $('saveAdminNick').onclick=async()=>{
   const v=$('adminNickInput').value.trim();if(!v)return;
@@ -1488,7 +1488,7 @@ $('meReplied').onclick=meList('meRepliedList','meRepliedState',async()=>{
   return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复'})),
     ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复'}))]
     .sort((a,b)=>b.t.localeCompare(a.t))});
-document.querySelectorAll('[data-admgo]').forEach(el=>el.onclick=()=>{admPane=el.dataset.admgo;$('mePanel').classList.remove('open');openPanel();if(el.dataset.admscroll)setTimeout(()=>$(el.dataset.admscroll)?.scrollIntoView({block:'center'}),450)});
+document.querySelectorAll('[data-admgo]').forEach(el=>el.onclick=()=>{admPane=el.dataset.admgo;$('mePanel').classList.remove('open');syncBodyLock();openPanel();if(el.dataset.admscroll)setTimeout(()=>$(el.dataset.admscroll)?.scrollIntoView({block:'center'}),450)});
 $('meAdminLogout').onclick=()=>$('adminLogout').click();
 $('meClear').onclick=async()=>{
   if(!confirm('清除本机身份？帖子和私信将找不回来，除非已设暗号。'))return;
