@@ -461,7 +461,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <div class="pf-body" id="bellList"></div>
 </section>
 <section class="panel-full" id="dmPanel">
-<div class="pf-head"><button id="dmBack" aria-label="返回" style="display:none">‹</button><span id="dmHeadSpace" style="min-width:36px"></span><h3 id="dmTitle">私信</h3><button id="dmClose" aria-label="关闭">×</button></div>
+<div class="pf-head"><button id="dmBack" aria-label="返回" style="display:none">‹</button><span id="dmHeadSpace" style="min-width:36px"></span><h3 id="dmTitle">私信</h3><button id="echoClear" style="display:none;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 4px">清空</button><button id="dmClose" aria-label="关闭">×</button></div>
 <div class="pf-body" id="dmBody"></div>
 <form class="dm-foot" id="dmForm"><input id="dmInput" maxlength="500" placeholder="发私信…" autocomplete="off"><button type="submit">发送</button></form>
 </section>
@@ -865,8 +865,8 @@ let echoDm=false;
 async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
   $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
-  $('dmBody').innerHTML='<div style="text-align:right;padding:10px 14px 0"><button id="echoClear" style="border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer">清空</button></div><div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
-  $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');if(ec)ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
+  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
+  $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
   seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
 $('qaAskBtn').onclick=()=>openEchoDm();qaDoor();
@@ -1330,7 +1330,7 @@ async function dmInit(){try{await dmRefreshBadge();
 async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread)}catch(e){}}
 async function dmMarkRead(){if(!dmConv)return;try{await sb.from('dm_messages').update({is_read:true}).eq('conversation_id',dmConv.id).neq('sender_id',user.id).eq('is_read',false);dmRefreshBadge()}catch(e){}}
 function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.display='none';$('dmHeadSpace').style.display='';$('dmForm').classList.remove('open')}
-async function openDmList(){echoDm=false;$('dmInput').maxLength=500;$('dmInput').placeholder='发私信…';hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
+async function openDmList(){echoDm=false;$('echoClear').style.display='none';$('dmInput').maxLength=500;$('dmInput').placeholder='发私信…';hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
   try{const data=await fetchAll('dm_conversations','*',q=>q.or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false}));
     const list=(data||[]).filter(c=>c.last_text);
     const echoRow=`<div class="dm-row"><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183;border:1px solid rgba(201,177,131,.5);background:#171512">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div></div></div>`;
@@ -1345,7 +1345,7 @@ async function openDmList(){echoDm=false;$('dmInput').maxLength=500;$('dmInput')
     $('dmBody').querySelectorAll('[data-delconv]').forEach(el=>el.onclick=async()=>{if(!confirm('删除这个对话？双方的聊天记录都会删掉'))return;
       try{await sb.from('dm_conversations').delete().eq('id',el.dataset.delconv);openDmList();dmRefreshBadge()}catch(e){toast('删除失败')}});
   }catch(e){$('dmBody').innerHTML='<div class="pf-empty">私信暂时不可用</div>'}}
-async function openDmThread(otherId,nick){if(otherId===user.id)return;hideNotice();dmOther={id:otherId,nick};
+async function openDmThread(otherId,nick){if(otherId===user.id)return;echoDm=false;$('echoClear').style.display='none';hideNotice();dmOther={id:otherId,nick};
   $('dmPanel').classList.add('open');syncBodyLock();$('dmTitle').textContent=nick;$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');
   $('dmBody').innerHTML='<div class="pf-empty">…</div>';
   const[a,b]=[user.id,otherId].sort();
