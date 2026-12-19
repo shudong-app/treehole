@@ -488,13 +488,13 @@ main{height:100svh;box-sizing:border-box}
 <button class="me-btn" id="meNickSave">保存昵称</button></div>
 <div class="me-row" id="mePassRow"><b>暗号</b><span id="mePassState">未设置 ›</span></div>
 <div id="mePassBox" style="display:none;padding:4px 0 16px">
-<div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">设一句只有你知道的话。换手机时，输口令进来再用暗号找回，帖子、照片、私信都回来。别用生日和手机号，4到30字。</div>
-<input class="me-input" id="mePassInput" maxlength="30" placeholder="你的暗号" autocomplete="off">
+<div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">暗号名自己起、可以公开；暗号句只有你知道。换手机时两个一起输，帖子、照片、私信都回来。暗号句别用生日和手机号，4到30字。</div>
+<input class="me-input" id="mePassName" maxlength="20" placeholder="暗号名（自己起）" autocomplete="off" style="margin-bottom:10px"><input class="me-input" id="mePassInput" maxlength="30" placeholder="暗号句（只有你知道）" autocomplete="off">
 <button class="me-btn" id="mePassSave">保存暗号</button></div>
 <div class="me-row" id="meRecoverRow"><b>找回身份</b><span>换手机用 ›</span></div>
 <div id="meRecoverBox" style="display:none;padding:4px 0 16px">
-<div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">输入你之前设置的暗号，帖子、照片、私信会转到这台设备。</div>
-<input class="me-input" id="meRecoverInput" maxlength="30" placeholder="你的暗号" autocomplete="off">
+<div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">输入你的暗号名和暗号句，帖子、照片、私信会转到这台设备。没设暗号名的老暗号，名字留空只输暗号句。</div>
+<input class="me-input" id="meRecoverName" maxlength="20" placeholder="暗号名" autocomplete="off" style="margin-bottom:10px"><input class="me-input" id="meRecoverInput" maxlength="30" placeholder="暗号句" autocomplete="off">
 <button class="me-btn" id="meRecoverBtn">找回</button></div>
 </div>
 <div id="meAdminGroup" style="display:none"><div class="me-group">管理</div><div class="me-card">
@@ -1453,21 +1453,22 @@ $('meMine').onclick=async()=>{const box=$('meMineList');
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :'<div class="sub">还没有发过帖子</div>'};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
-  if(b.style.display==='block')$('mePassInput').focus({preventScroll:true})};
-document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('touchmove',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()},{passive:false}));$('mePassInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('mePassInput'))$('mePassBox').style.display='none'},80));$('meRecoverInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('meRecoverInput'))$('meRecoverBox').style.display='none'},80));$('mePassSave').addEventListener('pointerdown',e=>e.preventDefault());$('meRecoverBtn').addEventListener('pointerdown',e=>e.preventDefault());$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
+  if(b.style.display==='block')$('mePassName').focus({preventScroll:true})};
+document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('touchmove',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()},{passive:false}));['mePassName','mePassInput'].forEach(id=>$(id).addEventListener('blur',()=>setTimeout(()=>{if(!$('mePassBox').contains(document.activeElement))$('mePassBox').style.display='none'},80)));['meRecoverName','meRecoverInput'].forEach(id=>$(id).addEventListener('blur',()=>setTimeout(()=>{if(!$('meRecoverBox').contains(document.activeElement))$('meRecoverBox').style.display='none'},80)));$('mePassSave').addEventListener('pointerdown',e=>e.preventDefault());$('meRecoverBtn').addEventListener('pointerdown',e=>e.preventDefault());$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();const nm=$('mePassName').value.trim();if(nm.length<2||nm.length>20){toast('暗号名要2到20字');return}
   if(v.length<4||v.length>30){toast('暗号要4到30字');return}
   if(/^\d+$/.test(v)||['123456','12345678','111111','000000'].includes(v)){toast('太简单了，换一句');return}
-  const{data,error}=await sb.rpc('set_passphrase',{p:v});
-  if(error||data!=='ok'){toast('这句不能用，换一句');return}
+  const{data,error}=await sb.rpc('set_passphrase2',{p_name:nm,p:v});
+  if(data==='name_taken'){toast('这个暗号名有人用了，换一个');return}
+  if(error||data!=='ok'){toast('没保存上，再试一次');return}
   $('mePassInput').value='';$('mePassBox').style.display='none';refreshPassState();toast('暗号已设置')};
 
 $('meRecoverRow').onclick=()=>{const b=$('meRecoverBox');b.style.display=b.style.display==='none'?'block':'none';
-  if(b.style.display==='block')$('meRecoverInput').focus({preventScroll:true})};
+  if(b.style.display==='block')$('meRecoverName').focus({preventScroll:true})};
 $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(!v)return;
-  const{data:r,error}=await sb.rpc('recover_identity',{p:v});
+  const{data:r,error}=await sb.rpc('recover_identity2',{p_name:$('meRecoverName').value.trim(),p:v});
   if(r==='locked'){toast('暗号错太多次，30分钟后再试');return}
   if(r==='frozen'){toast('找回暂时关闭，联系管理员');return}
-  if(error||r!=='ok'){toast('暗号不对');return}
+  if(error||r!=='ok'){toast('暗号名或暗号句不对');return}
   toast('身份已找回');setTimeout(()=>location.reload(),700)};
 function meList(boxId,stateId,loadFn){return async()=>{const box=$(boxId);
   if(box.style.display!=='none'){box.style.display='none';$(stateId).textContent='查看 ›';return}
