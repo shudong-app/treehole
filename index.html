@@ -613,7 +613,7 @@ async function init(unlocked){
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},loadAnnouncement).subscribe();
-  checkBadge();dmInit();loadQa();
+  checkBadge();dmInit();loadQa();qaInitLive();
 }
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null);
@@ -803,6 +803,15 @@ async function loadQa(){
   const{data,error}=await sb.from('qa_messages').select('*').order('created_at',{ascending:true}).limit(1000);
   if(error){toast('加载失败');return}
   window.qaMsgs=data||[];renderQa();updateTabBadges();
+}
+let qaLive=false;
+function qaInitLive(){
+  if(qaLive||!user)return;qaLive=true;
+  sb.channel('treehole-qa').on('postgres_changes',{event:'INSERT',schema:'public',table:'qa_messages'},payload=>{
+    const m=payload.new;loadQa();
+    if(m&&m.role==='echo'&&!isEcho()&&tab!=='qa')showNotice('回声回复了你',()=>switchTab('qa'));
+  }).subscribe();
+  setInterval(()=>{if(tab==='qa'&&!document.hidden)loadQa()},15000);
 }
 function qaBubble(m){
   const mine=isEcho()?m.role==='echo':m.role==='user';
