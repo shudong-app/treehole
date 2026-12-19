@@ -883,13 +883,13 @@ function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()
 
 const QA_DAILY=['今天有什么事，是你没跟任何人说的？','最近一次笑出声，是因为什么？','如果明天不用上班，你最想做什么？','有什么话，你一直想对某个人说？','今天的你，心情是什么颜色？','小时候最喜欢的东西，现在还在吗？','最近在烦什么？说出来轻一点。','如果能给一年前的自己一句话，你说什么？','今天吃到什么好吃的了？','有什么小事，让你觉得今天还不错？'];
 function qaDailyQ(){const d=new Date();const day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return QA_DAILY[day%QA_DAILY.length]}
-function qaDoor(){const now=new Date(),h=now.getHours(),mo=now.getMonth()+1;const dusk=(mo===12||mo<=2)?17:(mo>=5&&mo<=8)?19:18;const line=h<7?'hark 睡了，问题留到明早':h<9?'新的一天，想问 hark 什么？':h<11?'上午好，有什么想问的？':h<14?'日头正高，有什么想问的？':h<dusk?'午后安静，问 hark 点什么？':h<dusk+2?'天色将晚，想问 hark 什么？':h<22?'夜里安静，想问 hark 什么？':'夜深了，还有什么想问的？';
+function qaDoor(){const now=new Date(),h=now.getHours(),mo=now.getMonth()+1;const dusk=(mo===12||mo<=2)?17:(mo>=5&&mo<=8)?19:18;const line=(h>=1&&h<7)?'hark 睡了，问题留到明早':(h>=7&&h<9)?'新的一天，想问 hark 什么？':h<11?'上午好，有什么想问的？':h<14?'日头正高，有什么想问的？':h<dusk?'午后安静，问 hark 点什么？':h<dusk+2?'天色将晚，想问 hark 什么？':h<22?'夜里安静，想问 hark 什么？':'夜深了，还有什么想问的？';
   $('qaStatus').innerHTML=line.replace('hark','<span class="gold">hark</span>');$('qaStatus').onclick=()=>openEchoDm()}
 let echoDm=false;
 async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
   $('dmTitle').textContent='hark';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
-  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+(msgs.length&&msgs[msgs.length-1].role==='user'?'<div class="echo-typing"><span>'+(new Date().getHours()<7?'hark 睡了，明早回你':'hark 正在想')+'</span><i></i><i></i><i></i></div>':'')+'</div>';
+  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+(msgs.length&&msgs[msgs.length-1].role==='user'?'<div class="echo-typing"><span>'+((new Date().getHours()>=1&&new Date().getHours()<7)?'hark 睡了，明早回你':'hark 正在想')+'</span><i></i><i></i><i></i></div>':'')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='none';ec.onclick=async()=>{if(!confirm('清空和 hark 的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
   seenAt.qa=new Date().toISOString();store.set('th_seen_at',seenAt);updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
