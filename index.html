@@ -406,7 +406,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style><style>#fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}</style><style>.sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}</style><style>.qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}</style></head><body>
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}</style><style>#fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}</style><style>.sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}</style><style>.qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}</style><style>.qa-status{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;padding:26px 32px 6px}.qa-daily{display:block;margin:22px auto 0;max-width:82%;background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-radius:18px;padding:16px 20px;color:var(--ink);font-size:15px;line-height:1.7;text-align:left;cursor:pointer}.qa-daily small{display:block;color:#c9b183;font-size:11px;letter-spacing:.2em;margin-bottom:6px}#qaView .qa-list{display:none}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -426,7 +426,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <section id="qaView" style="display:none">
 <div class="qa-head"><div class="qa-ava"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#c9b183" stroke-linecap="round"><circle cx="20" cy="20" r="2.4" fill="#c9b183" stroke="none"><animate attributeName="r" values="2;3;2" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="20" cy="20" r="7" stroke-width="1.4" opacity=".85"><animate attributeName="r" values="5.5;8.5;5.5" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle><circle cx="20" cy="20" r="12" stroke-width="1.2" opacity=".5"><animate attributeName="r" values="10;14;10" dur="2.4s" begin=".4s" repeatCount="indefinite"/></circle><circle cx="20" cy="20" r="17" stroke-width="1" opacity=".25"><animate attributeName="r" values="14.5;18.5;14.5" dur="2.4s" begin=".8s" repeatCount="indefinite"/></circle></svg></div>
 <div class="qa-name">回声</div><div class="qa-sub">AI</div></div>
-<div id="qaThreads"></div>
+<div id="qaStatus" class="qa-status"></div><button type="button" id="qaDaily" class="qa-daily"></button><div id="qaThreads"></div>
 <div class="qa-list" id="qaList"></div>
 </section>
 </main>
@@ -821,7 +821,7 @@ function qaInitLive(){
   if(qaLive||!user)return;qaLive=true;
   sb.channel('treehole-qa').on('postgres_changes',{event:'INSERT',schema:'public',table:'qa_messages'},payload=>{
     const m=payload.new;loadQa();
-    if(m&&m.role==='echo'&&!isEcho()&&tab!=='qa')showNotice('回声回复了你',()=>switchTab('qa'));
+    if(m&&m.role==='echo'&&!isEcho()){if(typeof echoDm!=='undefined'&&echoDm&&$('dmPanel').classList.contains('open'))openEchoDm();else showNotice('回声回复了你',()=>openEchoDm())}
   }).subscribe();
   setInterval(()=>{if(tab==='qa'&&!document.hidden)loadQa()},15000);
 }
@@ -856,7 +856,19 @@ function qaOpenSheet(){
   $('qaText').focus({preventScroll:true});
 }
 function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()}
-$('qaAskBtn').onclick=qaOpenSheet;
+
+const QA_DAILY=['今天有什么事，是你没跟任何人说的？','最近一次笑出声，是因为什么？','如果明天不用上班，你最想做什么？','有什么话，你一直想对某个人说？','今天的你，心情是什么颜色？','小时候最喜欢的东西，现在还在吗？','最近在烦什么？说出来轻一点。','如果能给一年前的自己一句话，你说什么？','今天吃到什么好吃的了？','有什么小事，让你觉得今天还不错？'];
+function qaDailyQ(){const d=new Date();const day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return QA_DAILY[day%QA_DAILY.length]}
+function qaDoor(){const h=new Date().getHours();const st=h<7?'我先睡了，留言我明早看':h<11?'醒了，今天想聊点什么':h<14?'中午好，吃饭了吗':h<18?'下午有点困，陪我聊聊':h<22?'晚上好，今天过得怎么样':'这么晚还没睡，是有心事吗';
+  $('qaStatus').textContent=st;$('qaDaily').innerHTML='<small>今日一问</small>'+esc(qaDailyQ())}
+let echoDm=false;
+async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
+  $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
+  await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
+  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
+  $('dmBody').scrollTop=$('dmBody').scrollHeight;seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
+$('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
+$('qaAskBtn').onclick=()=>openEchoDm();qaDoor();
 $('qaSheetClose').onclick=qaCloseSheet;
 $('qaText').addEventListener('blur',()=>setTimeout(()=>{if($('qaSheet').classList.contains('open')&&document.activeElement!==$('qaText'))qaCloseSheet()},80));
 $('qaSend').addEventListener('pointerdown',e=>e.preventDefault());
@@ -1317,12 +1329,13 @@ async function dmInit(){try{await dmRefreshBadge();
 async function dmRefreshBadge(){try{const{count}=await sb.from('dm_messages').select('id',{count:'exact',head:true}).neq('sender_id',user.id).eq('is_read',false);dmUnread=count||0;setNavBadge('navDm',dmUnread)}catch(e){}}
 async function dmMarkRead(){if(!dmConv)return;try{await sb.from('dm_messages').update({is_read:true}).eq('conversation_id',dmConv.id).neq('sender_id',user.id).eq('is_read',false);dmRefreshBadge()}catch(e){}}
 function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.display='none';$('dmHeadSpace').style.display='';$('dmForm').classList.remove('open')}
-async function openDmList(){hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
+async function openDmList(){echoDm=false;$('dmInput').maxLength=500;$('dmInput').placeholder='发私信…';hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
   try{const data=await fetchAll('dm_conversations','*',q=>q.or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false}));
     const list=(data||[]).filter(c=>c.last_text);
-    $('dmBody').innerHTML=list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
+    const echoRow=`<div class="dm-row"><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183;border:1px solid rgba(201,177,131,.5);background:#171512">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div></div></div>`;
+    $('dmBody').innerHTML=echoRow+(list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
       return `<div class="dm-row"><button class="dm-del" data-delconv="${c.id}">删除</button><div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div></div>`}).join('')
-      :'<div class="pf-empty">还没有私信<br><span style="font-size:13px">点留言或照片上的昵称，就能私信对方</span></div>';
+      :'');const er=$('dmEchoRow');if(er)er.onclick=()=>openEchoDm();
     $('dmBody').querySelectorAll('[data-conv]').forEach(el=>{let sx=null;
       el.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
       el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;
@@ -1343,7 +1356,9 @@ async function openDmThread(otherId,nick){if(otherId===user.id)return;hideNotice
 async function dmLoadThread(){if(!dmConv)return;try{const data=await fetchAll('dm_messages','*',q=>q.eq('conversation_id',dmConv.id).order('created_at',{ascending:true}));
   $('dmBody').innerHTML='<div class="dm-thread">'+((data||[]).map(m=>`<div class="dm-msg${m.sender_id===user.id?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight}catch(e){}}
-$('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.trim();if(!v||!dmConv)return;$('dmInput').value='';
+$('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.trim();if(!v)return;
+  if(echoDm){$('dmInput').value='';try{const{error}=await sb.from('qa_messages').insert({user_id:user.id,nickname:currentNick(),role:'user',content:v});if(error)throw error;await openEchoDm()}catch(err){toast(String(err.message||'').includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败')}return}
+  if(!dmConv)return;$('dmInput').value='';
   try{await sb.from('dm_messages').insert({conversation_id:dmConv.id,sender_id:user.id,nickname:myNick(),content:v});
     const upd={last_text:v,last_at:new Date().toISOString()};upd[dmConv.user_a===user.id?'nick_a':'nick_b']=myNick();
     await sb.from('dm_conversations').update(upd).eq('id',dmConv.id);await dmLoadThread()}catch(err){toast('发送失败')}};
