@@ -1504,7 +1504,10 @@ $('meClear').onclick=async()=>{
 async function renderRecoveryLog(){
   const{data}=await sb.rpc('admin_recovery_log');
   const list=data||[];
-  $('recoveryLog').innerHTML=list.length?list.map(x=>`<div class="review-item"><div class="review-main"><b>${esc(x.event)}</b><div>${esc(x.nickname||'')} ${when(x.created_at)}</div></div></div>`).join(''):'<div class="sub">暂无记录</div>';
+  const item=x=>`<div class="review-item"><div class="review-main"><b>${esc(x.event)}</b><div>${esc(x.nickname||'')} ${when(x.created_at)}</div></div></div>`;
+  const draw=all=>{$('recoveryLog').innerHTML=list.length?(all?list:list.slice(0,5)).map(item).join('')+(list.length>5?`<button class="adm-btn" id="recToggle" style="background:none;color:var(--muted)">${all?'收起':'展开全部（共 '+list.length+' 条）'}</button>`:''):'<div class="sub">暂无记录</div>';
+    const t=$('recToggle');if(t)t.onclick=()=>draw(!all)};
+  draw(false);
   try{const{data:st}=await sb.from('settings').select('value').eq('key','recovery_frozen').single();
     $('freezeRecovery').textContent=st?.value==='1'?'找回已冻结，点此解冻':'冻结找回'}catch(e){}
 }
