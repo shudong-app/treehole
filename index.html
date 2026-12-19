@@ -1447,7 +1447,7 @@ $('meMine').onclick=async()=>{const box=$('meMineList');
     :'<div class="sub">还没有发过帖子</div>'};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
   if(b.style.display==='block')$('mePassInput').focus({preventScroll:true})};
-$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
+$('mePassInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('mePassInput'))$('mePassBox').style.display='none'},80));$('meRecoverInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('meRecoverInput'))$('meRecoverBox').style.display='none'},80));$('mePassSave').addEventListener('pointerdown',e=>e.preventDefault());$('meRecoverBtn').addEventListener('pointerdown',e=>e.preventDefault());$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
   if(v.length<4||v.length>30){toast('暗号要4到30字');return}
   if(/^\d+$/.test(v)||['123456','12345678','111111','000000'].includes(v)){toast('太简单了，换一句');return}
   const{data,error}=await sb.rpc('set_passphrase',{p:v});
