@@ -859,8 +859,8 @@ function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()
 
 const QA_DAILY=['今天有什么事，是你没跟任何人说的？','最近一次笑出声，是因为什么？','如果明天不用上班，你最想做什么？','有什么话，你一直想对某个人说？','今天的你，心情是什么颜色？','小时候最喜欢的东西，现在还在吗？','最近在烦什么？说出来轻一点。','如果能给一年前的自己一句话，你说什么？','今天吃到什么好吃的了？','有什么小事，让你觉得今天还不错？'];
 function qaDailyQ(){const d=new Date();const day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return QA_DAILY[day%QA_DAILY.length]}
-function qaDoor(){const h=new Date().getHours();const g=h<7?'我先睡了，留言我明早看':h<11?'醒了。':h<14?'吃饭了吗。':h<18?'有点困。':h<22?'天快黑了。':'这么晚还没睡，';
-  const line=h<7?g:g+qaDailyQ();$('qaStatus').textContent=line;$('qaStatus').onclick=()=>openEchoDm(line)}
+function qaDoor(){const h=new Date().getHours();const line=h<7?'回声睡了，留言明早回':h<11?'醒了，想问回声什么？':h<14?'中午好，有什么想问回声的？':h<18?'回声在听，想问什么？':h<22?'天快黑了，问回声点什么吧':'这么晚还没睡，问回声点什么吧';
+  $('qaStatus').textContent=line;$('qaStatus').onclick=()=>openEchoDm()}
 let echoDm=false;
 async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
   $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
