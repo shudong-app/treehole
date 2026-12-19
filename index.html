@@ -1428,7 +1428,7 @@ $('annClear').onclick=()=>{$('annInput').value='';$('annPublish').click()};
 /* 我的 + 暗号 */
 let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
-  $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
+  $('mePassState').textContent=hasPass?'已设置 · 修改 ›':'未设置 ›';$('mePassSave').textContent=hasPass?'保存新暗号':'保存暗号'}
 $('navMe').onclick=()=>{document.getElementById('mePanel').classList.add('open');try{hideNotice();$('meNick').value=visitorNick();
   $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';$('meAdminGroup').style.display=isAdmin?'':'none';if(isAdmin)checkBadge();$('meClearCard').style.display=isAdmin?'none':'';$('meClearNote').style.display=isAdmin?'none':'';
   $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
