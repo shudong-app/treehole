@@ -414,7 +414,7 @@ main{height:100svh;box-sizing:border-box}
 #qaView{height:100%;overflow:hidden}</style><style>main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosView{padding-bottom:90px;box-sizing:border-box}</style><style>.panel-full.open{top:var(--vvtop,0px)}</style><style>#dmSheet{z-index:70}</style><style>.echo-typing{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:4px 2px}
 .echo-typing i{width:6px;height:6px;border-radius:50%;background:#c9b183;display:inline-block;animation:echoDot 1.2s infinite}
 .echo-typing i:nth-child(2){animation-delay:.2s}.echo-typing i:nth-child(3){animation-delay:.4s}
-@keyframes echoDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}</style><style>.qa-name{position:relative;display:inline-block}.qa-sub{position:absolute;left:calc(100% - 4px);bottom:2px;font-size:11px;font-weight:300;letter-spacing:.12em;color:var(--muted);opacity:.55}</style></head><body>
+@keyframes echoDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}</style><style>.qa-name{position:relative;display:inline-block}.qa-sub{position:absolute;left:calc(100% - 4px);bottom:2px;font-size:11px;font-weight:300;letter-spacing:.12em;color:var(--muted);opacity:.55}</style><style>#mePassBox,#meRecoverBox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);padding:16vh 28px 0!important;box-sizing:border-box}#mePassBox>*,#meRecoverBox>*{max-width:420px;margin-left:auto;margin-right:auto}#mePassBox>div,#meRecoverBox>div{background:var(--card);border:1px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;padding:18px 18px 4px;margin-bottom:0!important}#mePassBox input,#meRecoverBox input{background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;padding-left:18px;padding-right:18px}#mePassBox button,#meRecoverBox button{border-radius:0 0 18px 18px;margin-top:0}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -1446,8 +1446,8 @@ $('meMine').onclick=async()=>{const box=$('meMineList');
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :'<div class="sub">还没有发过帖子</div>'};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
-  if(b.style.display==='block')setTimeout(()=>$('mePassInput').focus(),80)};
-$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
+  if(b.style.display==='block')$('mePassInput').focus({preventScroll:true})};
+$('mePassBox').onclick=e=>{if(e.target.id==='mePassBox')$('mePassBox').style.display='none'};$('meRecoverBox').onclick=e=>{if(e.target.id==='meRecoverBox')$('meRecoverBox').style.display='none'};$('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
   if(v.length<4||v.length>30){toast('暗号要4到30字');return}
   if(/^\d+$/.test(v)||['123456','12345678','111111','000000'].includes(v)){toast('太简单了，换一句');return}
   const{data,error}=await sb.rpc('set_passphrase',{p:v});
@@ -1455,7 +1455,7 @@ $('mePassSave').onclick=async()=>{const v=$('mePassInput').value.trim();
   $('mePassInput').value='';$('mePassBox').style.display='none';refreshPassState();toast('暗号已设置')};
 
 $('meRecoverRow').onclick=()=>{const b=$('meRecoverBox');b.style.display=b.style.display==='none'?'block':'none';
-  if(b.style.display==='block')setTimeout(()=>$('meRecoverInput').focus(),80)};
+  if(b.style.display==='block')$('meRecoverInput').focus({preventScroll:true})};
 $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(!v)return;
   const{data:r,error}=await sb.rpc('recover_identity',{p:v});
   if(r==='locked'){toast('暗号错太多次，30分钟后再试');return}
