@@ -163,7 +163,10 @@ img,video{max-width:100%}
 .qa-ava{width:64px;height:64px;border-radius:50%;background:#171512;display:flex;align-items:center;justify-content:center}
 .qa-name{margin-top:12px;font-size:17px;font-weight:600;color:var(--ink)}
 .qa-sub{margin-top:4px;font-size:12px;color:var(--muted)}
-.qa-list{padding:14px 16px 160px;display:flex;flex-direction:column;gap:10px}
+#qaView{height:calc(100dvh - 168px);display:flex;flex-direction:column}
+.qa-head{flex:none}
+#qaThreads{flex:none;max-height:36%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.qa-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:flex;flex-direction:column;gap:10px}
 .qa-msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .qa-msg.me{align-self:flex-end;background:var(--raised);color:var(--ink);border-bottom-right-radius:6px}
 .qa-msg.echo{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
@@ -802,7 +805,7 @@ async function loadQa(){
   if(!user)return;
   const{data,error}=await sb.from('qa_messages').select('*').order('created_at',{ascending:true}).limit(1000);
   if(error){toast('加载失败');return}
-  window.qaMsgs=data||[];renderQa();updateTabBadges();
+  const ql=$('qaList'),nearBottom=!ql||ql.scrollHeight-ql.scrollTop-ql.clientHeight<160;window.qaMsgs=data||[];renderQa();updateTabBadges();if(nearBottom&&ql)ql.scrollTop=ql.scrollHeight;
 }
 let qaLive=false;
 function qaInitLive(){
@@ -834,7 +837,7 @@ function renderQa(){
   }
   fitPager();
 }
-$('qaThreads').onclick=e=>{const t=e.target.closest('[data-qa-thread]');if(t){qaThread=t.dataset.qaThread;renderQa();scrollTo(0,document.body.scrollHeight)}};
+$('qaThreads').onclick=e=>{const t=e.target.closest('[data-qa-thread]');if(t){qaThread=t.dataset.qaThread;renderQa();$('qaList').scrollTop=$('qaList').scrollHeight}};
 $('qaInput').addEventListener('pointerdown',e=>{if(document.activeElement!==$('qaInput')){e.preventDefault();$('qaInput').focus({preventScroll:true})}});
 if(window.visualViewport){const qaKb=()=>{const kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);const open=kb>80&&tab==='qa';$('qaForm').style.bottom=open?kb+'px':'';document.querySelector('.bottomnav').style.display=open?'none':''};visualViewport.addEventListener('resize',qaKb);visualViewport.addEventListener('scroll',qaKb)}
 $('qaForm').onsubmit=async e=>{
@@ -846,7 +849,7 @@ $('qaForm').onsubmit=async e=>{
     :{user_id:user.id,nickname:currentNick(),role:'user',content:v};
   const{error}=await sb.from('qa_messages').insert(row);
   if(error){toast(error.message&&error.message.includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败');return}
-  $('qaInput').value='';await loadQa();scrollTo(0,document.body.scrollHeight);
+  $('qaInput').value='';await loadQa();$('qaList').scrollTop=$('qaList').scrollHeight;
 };
 // 跟手分页：三页并排，拖动 1:1 跟随手指，松手按距离+速度吸附
 const pager=document.createElement('div');pager.className='pager';
