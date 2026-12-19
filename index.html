@@ -153,6 +153,22 @@ img,video{max-width:100%}
 .tabs button.on::after{display:none}
 #tabInk{position:absolute;bottom:0;width:16px;height:2px;border-radius:2px;background:var(--accent);left:0;pointer-events:none}
 .pager{overflow:hidden;position:relative}
+.qa-head{display:flex;flex-direction:column;align-items:center;padding:26px 16px 8px;text-align:center}
+.qa-ava{width:64px;height:64px;border-radius:50%;background:#171512;display:flex;align-items:center;justify-content:center}
+.qa-name{margin-top:12px;font-size:17px;font-weight:600;color:var(--ink)}
+.qa-sub{margin-top:4px;font-size:12px;color:var(--muted)}
+.qa-list{padding:14px 16px 90px;display:flex;flex-direction:column;gap:10px}
+.qa-msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.qa-msg.me{align-self:flex-end;background:var(--raised);color:var(--ink);border-bottom-right-radius:6px}
+.qa-msg.echo{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
+.qa-time{font-size:11px;color:var(--muted);margin-top:4px}
+.qa-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 0}
+.qa-form{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:10px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line);align-items:center}
+.qa-form input{flex:1;border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:11px 16px;font-size:16px;outline:none;color:var(--ink)}
+.qa-form button{border:0;background:none;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;padding:8px 4px}
+.qa-thread{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.qa-thread b{color:var(--ink);font-size:15px}
+.qa-thread span{display:block;color:var(--muted);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pager-track{display:flex;align-items:flex-start;will-change:transform}
 .pager-track>*{flex:0 0 100%;min-width:0}
 #photosView{animation:none}
@@ -387,7 +403,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <main>
 <div class="count" id="count" style="display:none"></div>
 <div class="topbar">
-<nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button>
+<nav class="tabs" id="tabs"><button data-tab="posts" class="on">留言板</button><button data-tab="photos">照片墙</button><button data-tab="qa">问答区</button>
 </nav>
 </div>
 <div id="searchBar"><label class="search" id="searchBox"><button type="button" id="searchBtn" aria-label="搜索" style="border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:9px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="search" type="search" placeholder="搜索留言" autocomplete="off" enterkeyhint="search"><button type="button" class="clear" id="searchClear" aria-label="清空">✕</button><button type="button" class="cancel" id="searchCancel">取消</button></label></div>
@@ -395,6 +411,13 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 <section id="list"><div class="empty">…</div></section>
 </div>
 <section id="photosView" style="display:none"><div id="photoGrid" class="grid"></div><div class="empty" id="photoEmpty" style="display:none">暂无照片</div></section>
+<section id="qaView" style="display:none">
+<div class="qa-head"><div class="qa-ava"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#c9b183" stroke-linecap="round"><circle cx="20" cy="20" r="2.4" fill="#c9b183" stroke="none"/><circle cx="20" cy="20" r="7" stroke-width="1.4" opacity=".85"/><circle cx="20" cy="20" r="12" stroke-width="1.2" opacity=".5"/><circle cx="20" cy="20" r="17" stroke-width="1" opacity=".25"/></svg></div>
+<div class="qa-name">回声</div><div class="qa-sub">AI智能回复</div></div>
+<div id="qaThreads"></div>
+<div class="qa-list" id="qaList"></div>
+<form class="qa-form" id="qaForm"><input id="qaInput" maxlength="200" placeholder="问点什么…" autocomplete="off"><button type="submit">发送</button></form>
+</section>
 </main>
 <div id="notice"></div>
 <div class="backdrop" id="backdrop"></div>
@@ -584,14 +607,14 @@ async function init(unlocked){
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openPhoto=c.photo_id;markReplySeen(c.photo_id,photoComments[c.photo_id]||[]);loadPhotos(true)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');setTimeout(()=>{const el=$('post-'+c.message_id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});$('replies-'+c.message_id)?.classList.add('open');markReplySeen(c.message_id,comments[c.message_id]||[]);el.querySelector('.dot')?.remove()}},450)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},loadAnnouncement).subscribe();
-  checkBadge();dmInit();
+  checkBadge();dmInit();loadQa();
 }
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null);
 function hasUnreadReply(ownerId,list,id){if(!user||ownerId!==user.id||!replySeen)return false;const seen=replySeen[id]||'';return list.some(c=>c.user_id!==user.id&&c.created_at>seen)}
 function markReplySeen(id,list){if(!replySeen)replySeen={};replySeen[id]=list.reduce((a,c)=>c.created_at>a?c.created_at:a,'')||new Date().toISOString();store.set('th_reply_seen',replySeen)}
-function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
-function updateTabBadges(){if(!seenAt||!user)return;const counts={posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge()}
+function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(seenAt&&!seenAt.qa){seenAt.qa=new Date().toISOString();store.set('th_seen_at',seenAt)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString(),qa:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
+function updateTabBadges(){if(!seenAt||!user)return;const counts={qa:(window.qaMsgs||[]).filter(m=>m.role==='echo'&&m.created_at>(seenAt.qa||'')).length,posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge()}
 let noticeTimer,noticeAction=null;
 function hideNotice(){$('notice').classList.remove('show');clearTimeout(noticeTimer)}
 function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(hideNotice,6000)}
@@ -766,20 +789,63 @@ async function renderPhotos(){
   const mp=$('morePhoto');if(mp)mp.onclick=()=>{photoLimit+=60;loadPhotos()};
   restoreState(st,'#photoGrid .reply-form','preply');
 }
-// 跟手分页：两页并排，拖动 1:1 跟随手指，松手按距离+速度吸附
+// 问答区
+window.qaMsgs=[];let qaThread=null;
+const isEcho=()=>user&&user.id===ECHO_ID;
+async function loadQa(){
+  if(!user)return;
+  const{data,error}=await sb.from('qa_messages').select('*').order('created_at',{ascending:true}).limit(1000);
+  if(error){toast('加载失败');return}
+  window.qaMsgs=data||[];renderQa();updateTabBadges();
+}
+function qaBubble(m){
+  const mine=isEcho()?m.role==='echo':m.role==='user';
+  return `<div class="qa-msg ${mine?'me':'echo'}">${esc(m.content)}<div class="qa-time">${fmtLast(m.created_at)}</div></div>`;
+}
+function renderQa(){
+  const list=$('qaList'),threads=$('qaThreads');
+  if(isEcho()){
+    $('qaInput').maxLength=500;$('qaInput').placeholder='回复…';
+    const byUser={};
+    window.qaMsgs.forEach(m=>{(byUser[m.user_id]=byUser[m.user_id]||[]).push(m)});
+    const ids=Object.keys(byUser).sort((a,b)=>byUser[b][byUser[b].length-1].created_at.localeCompare(byUser[a][byUser[a].length-1].created_at));
+    threads.innerHTML=ids.map(id=>{const ms=byUser[id],last=ms[ms.length-1];const un=last.role==='user';
+      return `<div class="qa-thread" data-qa-thread="${id}"><b>${esc(ms.find(m=>m.nickname)?.nickname||'访客')}${un?' · 待回复':''}</b><span>${esc(last.content)}</span></div>`}).join('')||'<div class="qa-empty">暂无提问</div>';
+    const cur=qaThread&&byUser[qaThread]?byUser[qaThread]:[];
+    list.innerHTML=cur.map(qaBubble).join('');
+  }else{
+    threads.innerHTML='';
+    list.innerHTML=window.qaMsgs.length?window.qaMsgs.map(qaBubble).join(''):'<div class="qa-empty">问点什么吧</div>';
+  }
+  fitPager();
+}
+$('qaThreads').onclick=e=>{const t=e.target.closest('[data-qa-thread]');if(t){qaThread=t.dataset.qaThread;renderQa();scrollTo(0,document.body.scrollHeight)}};
+$('qaForm').onsubmit=async e=>{
+  e.preventDefault();
+  const v=$('qaInput').value.trim();if(!v)return;
+  if(isEcho()&&!qaThread){toast('先选一个对话');return}
+  const row=isEcho()
+    ?{user_id:qaThread,nickname:'回声',role:'echo',content:v}
+    :{user_id:user.id,nickname:currentNick(),role:'user',content:v};
+  const{error}=await sb.from('qa_messages').insert(row);
+  if(error){toast(error.message&&error.message.includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败');return}
+  $('qaInput').value='';await loadQa();scrollTo(0,document.body.scrollHeight);
+};
+// 跟手分页：三页并排，拖动 1:1 跟随手指，松手按距离+速度吸附
 const pager=document.createElement('div');pager.className='pager';
 const track=document.createElement('div');track.className='pager-track';
 $('postsView').parentNode.insertBefore(pager,$('postsView'));
-track.append($('postsView'),$('photosView'));pager.appendChild(track);
-$('postsView').style.display='';$('photosView').style.display='';
+track.append($('postsView'),$('photosView'),$('qaView'));pager.appendChild(track);
+$('postsView').style.display='';$('photosView').style.display='';$('qaView').style.display='';
 const ink=document.createElement('span');ink.id='tabInk';$('tabs').appendChild(ink);
-const pageIdx={posts:0,photos:1};
-const scrollMem={posts:0,photos:0};
+const pageOrder=['posts','photos','qa'];
+const pageIdx={posts:0,photos:1,qa:2};
+const scrollMem={posts:0,photos:0,qa:0};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pagerBusy=false;
 function inkLeft(name){const b=document.querySelector(`[data-tab="${name}"]`);return b.offsetLeft+b.offsetWidth/2-8}
 function setInk(name,anim){ink.style.transition=anim&&!reduced?'left .38s cubic-bezier(.22,1,.36,1)':'none';ink.style.left=inkLeft(name)+'px'}
-function viewOf(name){return name==='photos'?$('photosView'):$('postsView')}
+function viewOf(name){return name==='photos'?$('photosView'):name==='qa'?$('qaView'):$('postsView')}
 function fitPager(){if(!pagerBusy)pager.style.height=viewOf(tab).offsetHeight+'px'}
 function setTrack(px,anim){track.style.transition=anim&&!reduced?'transform .38s cubic-bezier(.22,1,.36,1)':'none';track.style.transform=`translate3d(${px}px,0,0)`}
 function baseX(){return -pageIdx[tab]*pager.clientWidth}
@@ -789,13 +855,16 @@ function shade(fromName,toName,prog,anim){
   from.style.opacity=1-prog*.45;from.style.transform=`scale(${1-prog*.015})`;
   if(to){to.style.opacity=.55+prog*.45;to.style.transform=`scale(${.985+prog*.015})`}
 }
-function clearShade(){[$('postsView'),$('photosView')].forEach(el=>{el.style.opacity='';el.style.transform='';el.style.transition=''})}
+function clearShade(){[$('postsView'),$('photosView'),$('qaView')].forEach(el=>{el.style.opacity='';el.style.transform='';el.style.transition=''})}
 function switchTab(name){
   if(name===tab||pagerBusy)return;
   const prev=tab;scrollMem[prev]=scrollY;tab=name;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
   if(seenAt){seenAt[prev]=seenAt[name]=new Date().toISOString();store.set('th_seen_at',seenAt)}updateTabBadges();
   if(name==='photos')loadPhotos();
+  if(name==='qa')loadQa();
+  $('fab').style.display=name==='qa'?'none':'';
+  $('searchBar').style.display=name==='qa'?'none':'';
   pagerBusy=true;
   pager.style.transition=reduced?'none':'height .38s cubic-bezier(.22,1,.36,1)';
   pager.style.height=viewOf(name).offsetHeight+'px';
@@ -805,6 +874,7 @@ function switchTab(name){
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)switchTab(b.dataset.tab)};
 new ResizeObserver(()=>fitPager()).observe($('postsView'));
 new ResizeObserver(()=>fitPager()).observe($('photosView'));
+new ResizeObserver(()=>fitPager()).observe($('qaView'));
 addEventListener('resize',()=>{setTrack(baseX(),false);setInk(tab,false);fitPager()});
 requestAnimationFrame(()=>{setTrack(0,false);setInk(tab,false);fitPager()});
 let drag=null,suppressClickUntil=0;
@@ -826,12 +896,12 @@ addEventListener('touchmove',e=>{
   e.preventDefault();
   drag.samples.push({t:performance.now(),x});drag.samples=drag.samples.filter(smp=>performance.now()-smp.t<120);
   const w=pager.clientWidth;
-  const atEdge=(tab==='posts'&&dx>0)||(tab==='photos'&&dx<0);
+  const atEdge=(pageIdx[tab]===0&&dx>0)||(pageIdx[tab]===pageOrder.length-1&&dx<0);
   const eff=atEdge?dx*.32:dx;
   drag.dx=dx;drag.eff=eff;
   setTrack(baseX()+eff,false);
   if(!atEdge){
-    const target=dx<0?'photos':'posts';
+    const target=pageOrder[pageIdx[tab]+(dx<0?1:-1)];
     const prog=Math.min(1,Math.abs(dx)/w);
     shade(tab,target,prog,false);
     ink.style.transition='none';
@@ -848,7 +918,7 @@ function endDrag(){
   const w=pager.clientWidth,prog=Math.abs(d.dx)/w;
   const s0=d.samples[0],s1=d.samples[d.samples.length-1];
   const vel=s1&&s0&&s1.t>s0.t?(s1.x-s0.x)/(s1.t-s0.t):0;
-  const target=d.dx<0?'photos':'posts';
+  const target=pageOrder[Math.min(pageOrder.length-1,Math.max(0,pageIdx[tab]+(d.dx<0?1:-1)))];
   const go=target!==tab&&(prog>.32||(Math.abs(vel)>.45&&prog>.06&&Math.sign(vel)===Math.sign(d.dx)));
   if(go){switchTab(target);return}
   pagerBusy=true;
