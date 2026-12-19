@@ -153,7 +153,7 @@ img,video{max-width:100%}
 .tabs button.on::after{display:none}
 #tabInk{position:absolute;bottom:0;width:16px;height:2px;border-radius:2px;background:var(--accent);left:0;pointer-events:none}
 .pager{overflow:hidden;position:relative}
-.qa-head{display:flex;flex-direction:column;align-items:center;padding:26px 16px 8px;text-align:center}
+.qa-head{display:flex;flex-direction:column;align-items:center;padding:12px 16px 8px;text-align:center}
 .qa-ava svg circle{transform-origin:20px 20px;animation:qaRipple 3.2s ease-in-out infinite}
 .qa-ava svg circle:nth-child(2){animation-delay:0s}
 .qa-ava svg circle:nth-child(3){animation-delay:.45s}
@@ -163,10 +163,10 @@ img,video{max-width:100%}
 .qa-ava{width:64px;height:64px;border-radius:50%;background:#171512;display:flex;align-items:center;justify-content:center}
 .qa-name{margin-top:12px;font-size:17px;font-weight:600;color:var(--ink)}
 .qa-sub{margin-top:4px;font-size:12px;color:var(--muted)}
-#qaView{height:calc(100lvh - 168px);display:flex;flex-direction:column}
+#qaView{height:calc(100lvh - 172px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .qa-head{flex:none}
 #qaThreads{flex:none;max-height:36%;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.qa-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:flex;flex-direction:column;gap:10px}
+.qa-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 2px 20px;display:flex;flex-direction:column;gap:10px}
 .qa-msg{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .qa-msg.me{align-self:flex-end;background:var(--raised);color:var(--ink);border-bottom-right-radius:6px}
 .qa-msg.echo{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
@@ -883,6 +883,7 @@ function switchTab(name){
   if(seenAt){seenAt[prev]=seenAt[name]=new Date().toISOString();store.set('th_seen_at',seenAt)}updateTabBadges();
   if(name==='photos')loadPhotos();
   if(name==='qa')loadQa();
+  document.body.style.overflow=name==='qa'?'hidden':'';
   $('fab').style.display=name==='qa'?'none':'';
   $('searchBar').style.display=name==='qa'?'none':'';
   $('qaForm').style.display=name==='qa'?'flex':'none';
