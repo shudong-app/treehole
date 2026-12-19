@@ -854,6 +854,8 @@ function qaOpenSheet(){
 function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()}
 $('qaForm').addEventListener('click',e=>{e.preventDefault();qaOpenSheet()});
 $('qaSheetClose').onclick=qaCloseSheet;
+$('qaText').addEventListener('blur',()=>setTimeout(()=>{if($('qaSheet').classList.contains('open')&&document.activeElement!==$('qaText'))qaCloseSheet()},80));
+$('qaSend').addEventListener('pointerdown',e=>e.preventDefault());
 $('qaText').addEventListener('input',()=>$('qaChars').textContent=$('qaText').value.length);
 $('qaSend').onclick=async()=>{
   const v=$('qaText').value.trim();if(!v)return;
