@@ -154,6 +154,12 @@ img,video{max-width:100%}
 #tabInk{position:absolute;bottom:0;width:16px;height:2px;border-radius:2px;background:var(--accent);left:0;pointer-events:none}
 .pager{overflow:hidden;position:relative}
 .qa-head{display:flex;flex-direction:column;align-items:center;padding:26px 16px 8px;text-align:center}
+.qa-ava svg circle{transform-origin:20px 20px;animation:qaRipple 3.2s ease-in-out infinite}
+.qa-ava svg circle:nth-child(2){animation-delay:0s}
+.qa-ava svg circle:nth-child(3){animation-delay:.45s}
+.qa-ava svg circle:nth-child(4){animation-delay:.9s}
+@keyframes qaRipple{0%,100%{transform:scale(.82)}50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.qa-ava svg circle{animation:none}}
 .qa-ava{width:64px;height:64px;border-radius:50%;background:#171512;display:flex;align-items:center;justify-content:center}
 .qa-name{margin-top:12px;font-size:17px;font-weight:600;color:var(--ink)}
 .qa-sub{margin-top:4px;font-size:12px;color:var(--muted)}
