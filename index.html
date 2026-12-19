@@ -1574,8 +1574,8 @@ div.querySelector('#passRemindDel').onclick=()=>{try{const r=JSON.parse(localSto
 passRemind.show=false;passRemind.unread=false;renderBell();updateBellBadge()};
 item.onclick=()=>{if(item.classList.contains('swiped')){item.classList.remove('swiped');return}
 try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.read=r.read||[];if(!r.read.includes(passRemind.stage))r.read.push(passRemind.stage);localStorage.setItem('th_pass_remind',JSON.stringify(r))}catch(e){}
-passRemind.unread=false;updateBellBadge();document.getElementById('bellPanel').classList.remove('open');syncBodyLock();
+passRemind.unread=false;updateBellBadge();
 window.__passFromBell=!passRemind.has;document.getElementById('navMe').click();if(!passRemind.has)setTimeout(()=>document.getElementById('mePassRow')?.click(),350)}};
-new MutationObserver(()=>{const b=document.getElementById('mePassBox');if(window.__passFromBell&&b.style.display==='none'){window.__passFromBell=false;const mp=document.getElementById('mePanel'),bp=document.getElementById('bellPanel');mp.style.transition='none';bp.style.transition='none';mp.classList.remove('open');renderBell();bp.classList.add('open');syncBodyLock();requestAnimationFrame(()=>requestAnimationFrame(()=>{mp.style.transition='';bp.style.transition=''}))}}).observe(document.getElementById('mePassBox'),{attributes:true,attributeFilter:['style']});
+new MutationObserver(()=>{const b=document.getElementById('mePassBox');if(window.__passFromBell&&b.style.display==='none'){window.__passFromBell=false;document.getElementById('mePanel').classList.remove('open');renderBell();syncBodyLock()}}).observe(document.getElementById('mePassBox'),{attributes:true,attributeFilter:['style']});
 setInterval(checkPassRemind,60000);setTimeout(checkPassRemind,2500);
 </script></body></html>
