@@ -442,6 +442,11 @@ main{height:100svh;box-sizing:border-box}
 <textarea id="qaText" maxlength="200" placeholder="问点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
 </section>
+<section class="sheet" id="dmSheet">
+<button type="button" id="dmSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
+<textarea id="dmText" maxlength="500" placeholder="发私信…"></textarea>
+<div class="sheet-foot"><span class="chars"><span id="dmChars">0</span>/<span id="dmMax">500</span></span><button class="send" id="dmSend" type="button">发送</button></div>
+</section>
 <div id="notice"></div>
 <div class="backdrop" id="backdrop"></div>
 <section class="sheet" id="sheet">
@@ -468,7 +473,7 @@ main{height:100svh;box-sizing:border-box}
 <section class="panel-full" id="dmPanel">
 <div class="pf-head"><button id="dmBack" aria-label="返回" style="display:none">‹</button><span id="dmHeadSpace" style="min-width:36px"></span><h3 id="dmTitle">私信</h3><button id="echoClear" style="display:none;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 4px">清空</button><button id="dmClose" aria-label="关闭">×</button></div>
 <div class="pf-body" id="dmBody"></div>
-<form class="dm-foot" id="dmForm"><input id="dmInput" maxlength="500" placeholder="发私信…" autocomplete="off"><button type="submit">发送</button></form>
+<form class="dm-foot" id="dmForm"><input id="dmInput" maxlength="500" placeholder="发私信…" autocomplete="off" readonly><button type="submit">发送</button></form>
 </section>
 <section class="panel-full" id="mePanel">
 <div class="pf-head"><span style="min-width:36px"></span><h3>我的</h3><button id="meClose" aria-label="关闭">×</button></div>
@@ -698,7 +703,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px')};
+    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px')};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
@@ -1319,8 +1324,14 @@ let fitRaf=null;
 function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
-$('dmInput').addEventListener('pointerdown',e=>{if(document.activeElement!==$('dmInput')){e.preventDefault();$('dmInput').focus({preventScroll:true})}});$('dmInput').addEventListener('focus',()=>{fitPanels();setTimeout(fitPanels,60);setTimeout(fitPanels,350)});
-$('dmInput').addEventListener('blur',()=>setTimeout(()=>{const pn=$('dmPanel');pn.style.height='';pn.style.setProperty('--vvtop','0px')},80));
+function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').placeholder=$('dmInput').placeholder;$('dmMax').textContent=$('dmInput').maxLength;$('dmChars').textContent=$('dmText').value.length;$('dmSheet').classList.add('open');$('dmText').focus({preventScroll:true})}
+function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
+$('dmInput').addEventListener('click',dmOpenSheet);
+$('dmSheetClose').onclick=dmCloseSheet;
+$('dmText').addEventListener('blur',()=>setTimeout(()=>{if($('dmSheet').classList.contains('open')&&document.activeElement!==$('dmText'))dmCloseSheet()},80));
+$('dmText').addEventListener('input',()=>$('dmChars').textContent=$('dmText').value.length);
+$('dmSend').addEventListener('pointerdown',e=>e.preventDefault());
+$('dmSend').onclick=()=>{const v=$('dmText').value.trim();if(!v)return;$('dmInput').value=v;$('dmText').value='';dmCloseSheet();$('dmForm').requestSubmit()};
 $('navHome').onclick=()=>{if(tab!=='posts')switchTab('posts');viewOf('posts').scrollTo({top:0,behavior:'smooth'});load();loadPhotos(true)};
 $('navBell').onclick=()=>{hideNotice();renderBell();fetchNotifs();$('bellPanel').classList.add('open');syncBodyLock()};
 $('bellClear').onclick=()=>{const read=allNotifs().filter(n=>!n.unread);if(!read.length){toast('没有已读通知');return}dismissNotifs(read.map(n=>n.key));renderBell();updateBellBadge();toast('已清空已读通知')};
