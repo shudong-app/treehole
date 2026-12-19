@@ -649,7 +649,7 @@ let replySeen=store.get('th_reply_seen',null),seenAt=store.get('th_seen_at',null
 function hasUnreadReply(ownerId,list,id){if(!user||ownerId!==user.id||!replySeen)return false;const seen=replySeen[id]||'';return list.some(c=>c.user_id!==user.id&&c.created_at>seen)}
 function markReplySeen(id,list){if(!replySeen)replySeen={};replySeen[id]=list.reduce((a,c)=>c.created_at>a?c.created_at:a,'')||new Date().toISOString();store.set('th_reply_seen',replySeen)}
 function initSeen(){if(!replySeen){replySeen={};messages.forEach(m=>{if(m.user_id===user.id)markReplySeen(m.id,comments[m.id]||[])});store.set('th_reply_seen',replySeen)}if(seenAt&&!seenAt.qa){seenAt.qa=new Date().toISOString();store.set('th_seen_at',seenAt)}if(!seenAt){seenAt={posts:new Date().toISOString(),photos:new Date().toISOString(),qa:new Date().toISOString()};store.set('th_seen_at',seenAt)}}
-function updateTabBadges(){if(!seenAt||!user)return;const counts={qa:(window.qaMsgs||[]).filter(m=>m.role==='echo'&&m.created_at>(seenAt.qa||'')).length,posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=b.dataset.tab===tab?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge();setNavBadge('navDm',(window.__dmUnread||0)+counts.qa)}
+function updateTabBadges(){if(!seenAt||!user)return;const counts={qa:(window.qaMsgs||[]).filter(m=>m.role==='echo'&&m.created_at>(seenAt.qa||'')).length,posts:messages.filter(m=>m.user_id!==user.id&&m.created_at>seenAt.posts).length,photos:photos.filter(x=>x.user_id!==user.id&&x.created_at>seenAt.photos&&x.status==='approved').length};document.querySelectorAll('#tabs button').forEach(b=>{const n=(b.dataset.tab===tab||b.dataset.tab==='qa')?0:counts[b.dataset.tab];let el=b.querySelector('.tab-badge');if(n>0){if(!el){el=document.createElement('span');el.className='tab-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()});updateBellBadge();setNavBadge('navDm',(window.__dmUnread||0)+counts.qa)}
 let noticeTimer,noticeAction=null;
 function hideNotice(){$('notice').classList.remove('show');clearTimeout(noticeTimer)}
 function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(hideNotice,6000)}
@@ -930,7 +930,7 @@ function switchTab(name){
   if(name===tab||pagerBusy)return;
   const prev=tab;scrollMem[prev]=viewOf(prev).scrollTop;tab=name;
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
-  if(seenAt){seenAt[prev]=seenAt[name]=new Date().toISOString();store.set('th_seen_at',seenAt)}updateTabBadges();
+  if(seenAt){const q=seenAt.qa;seenAt[prev]=seenAt[name]=new Date().toISOString();seenAt.qa=q;store.set('th_seen_at',seenAt)}updateTabBadges();
   if(name==='photos')loadPhotos();
   if(name==='qa')loadQa();
   document.body.style.overflow=name==='qa'?'hidden':'';
