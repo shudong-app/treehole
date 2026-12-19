@@ -1425,10 +1425,13 @@ $('annClear').onclick=()=>{$('annInput').value='';$('annPublish').click()};
 let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
-document.addEventListener('click',e=>{if(e.target.closest('#navMe'))$('mePanel').classList.add('open')});$('navMe').onclick=()=>{try{hideNotice();$('meNick').value=visitorNick();
-  ['meIdentityGroup','meIdentityCard'].forEach(id=>$(id).style.display=isAdmin?'none':'')
-  ['meMine','meLiked','meReplied'].forEach(k=>{$(k+'State').textContent='查看 ›';$(k+'List').style.display='none'});['mePassBox','meRecoverBox'].forEach(id=>$(id).style.display='none');
-  $('mePanel').classList.add('open');syncBodyLock();refreshPassState()}catch(e){toast('打开失败:'+e.message)}};
+$('navMe').onclick=()=>{document.getElementById('mePanel').classList.add('open');try{hideNotice();$('meNick').value=visitorNick();
+  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';
+  $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
+  $('meLikedState').textContent='查看 ›';$('meLikedList').style.display='none';
+  $('meRepliedState').textContent='查看 ›';$('meRepliedList').style.display='none';
+  $('mePassBox').style.display='none';$('meRecoverBox').style.display='none';
+  syncBodyLock();refreshPassState()}catch(e){}};
 $('meClose').onclick=()=>{$('mePanel').classList.remove('open');syncBodyLock();$('mePanel').style.height='';$('mePanel').style.top=''};
 panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
