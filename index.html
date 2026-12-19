@@ -481,12 +481,11 @@ main{height:100svh;box-sizing:border-box}
 <section class="panel-full" id="mePanel">
 <div class="pf-head"><span style="min-width:36px"></span><h3>我的</h3><button id="meClose" aria-label="关闭">×</button></div>
 <div class="pf-body">
-<div class="me-group" id="meIdentityGroup">身份</div>
-<div class="me-card" id="meIdentityCard">
+<div id="meIdentityCard"><div class="me-card" style="margin-top:18px">
 <div style="padding:14px 0 16px"><div style="color:var(--muted);font-size:13px;margin-bottom:8px">昵称</div>
 <div class="nick-row"><input class="me-input" id="meNick" maxlength="16" autocomplete="off"><button type="button" id="diceMe" class="dice-btn" aria-label="随机昵称"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg></button></div>
-<button class="me-btn" id="meNickSave">保存昵称</button></div>
-<div class="me-row" id="mePassRow"><b>暗号</b><span id="mePassState">未设置 ›</span></div>
+<button class="me-btn" id="meNickSave">保存昵称</button></div></div>
+<div class="me-card" style="margin-top:14px"><div class="me-row" id="mePassRow"><b>暗号</b><span id="mePassState">未设置 ›</span></div>
 <div id="mePassBox" style="display:none;padding:4px 0 16px">
 <div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">暗号对上，人就回来。</div>
 <input class="me-input" id="mePassName" maxlength="20" placeholder="上句（自己起）" autocomplete="off" style="margin-bottom:10px"><input class="me-input" id="mePassInput" maxlength="30" placeholder="下句（只有你知道）" autocomplete="off">
@@ -496,7 +495,7 @@ main{height:100svh;box-sizing:border-box}
 <div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">对上暗号，帖子、照片、私信就转到这台设备。老暗号没设上句的，上句留空。</div>
 <input class="me-input" id="meRecoverName" maxlength="20" placeholder="上句" autocomplete="off" style="margin-bottom:10px"><input class="me-input" id="meRecoverInput" maxlength="30" placeholder="下句" autocomplete="off">
 <button class="me-btn" id="meRecoverBtn">找回</button></div>
-</div>
+</div></div>
 <div id="meAdminGroup" style="display:none"><div class="me-group">管理</div><div class="me-card">
 <div class="me-row" data-admgo="review"><b>待审核照片</b><span id="mePendingBadge"></span></div>
 <div class="me-row" data-admgo="review"><b>举报处理</b><span id="meReportBadge"></span></div>
@@ -505,8 +504,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-row" data-admgo="maint" data-admscroll="adminNickInput"><b>管理员昵称</b><span>›</span></div>
 <div class="me-row me-danger" id="meAdminLogout"><b>退出管理员</b><span>›</span></div>
 </div></div>
-<div class="me-group">足迹</div>
-<div class="me-card">
+<div class="me-card" style="margin-top:14px">
 <div class="me-row" id="meMine"><b>我的帖子</b><span id="meMineState">查看 ›</span></div>
 <div id="meMineList" style="display:none;padding:8px 0"></div>
 <div class="me-row" id="meLiked"><b>我赞过的</b><span id="meLikedState">查看 ›</span></div>
@@ -517,7 +515,6 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>清除本机身份</b><span>›</span></div>
 </div>
-<div id="meClearNote" style="color:var(--muted);font-size:12px;line-height:1.7;padding:10px 4px 30px">清除后这台设备变成新人，帖子和私信找不回来，除非已设暗号。管理员登录也会退出。</div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1430,7 +1427,7 @@ let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 · 修改 ›':'未设置 ›';$('mePassSave').textContent=hasPass?'保存新暗号':'保存暗号'}
 $('navMe').onclick=()=>{document.getElementById('mePanel').classList.add('open');try{hideNotice();$('meNick').value=visitorNick();
-  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';$('meAdminGroup').style.display=isAdmin?'':'none';if(isAdmin)checkBadge();$('meClearCard').style.display=isAdmin?'none':'';$('meClearNote').style.display=isAdmin?'none':'';
+  $('meIdentityCard').style.display=isAdmin?'none':'';$('meAdminGroup').style.display=isAdmin?'':'none';if(isAdmin)checkBadge();$('meClearCard').style.display=isAdmin?'none':'';
   $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
   $('meLikedState').textContent='查看 ›';$('meLikedList').style.display='none';
   $('meRepliedState').textContent='查看 ›';$('meRepliedList').style.display='none';
