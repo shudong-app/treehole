@@ -866,7 +866,7 @@ async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotic
   $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
   $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
-  $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
+  $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='none';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
   seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
 $('qaAskBtn').onclick=()=>openEchoDm();qaDoor();
@@ -1333,10 +1333,13 @@ function dmShowList(){$('dmTitle').textContent='私信';$('dmBack').style.displa
 async function openDmList(){echoDm=false;$('echoClear').style.display='none';$('dmInput').maxLength=500;$('dmInput').placeholder='发私信…';hideNotice();dmConv=null;dmOther=null;dmShowList();$('dmPanel').classList.add('open');syncBodyLock();$('dmBody').innerHTML='<div class="pf-empty">…</div>';
   try{const data=await fetchAll('dm_conversations','*',q=>q.or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('last_at',{ascending:false}));
     const list=(data||[]).filter(c=>c.last_text);
-    const echoRow=`<div class="dm-row"><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183;border:1px solid rgba(201,177,131,.5);background:#171512">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div></div></div>`;
+    const echoRow=`<div class="dm-row"><button class="dm-del" id="dmEchoClear" style="background:#8a6d3b">清空</button><div class="dm-item" id="dmEchoRow"><div class="dm-ava" style="color:#c9b183;border:1px solid rgba(201,177,131,.5);background:#171512">?</div><div class="di-main"><div class="di-name">回声 <span style="font-size:11px;color:var(--muted)">AI</span></div><div class="di-last">${esc((window.qaMsgs||[]).filter(m=>m.user_id===user.id).slice(-1)[0]?.content||'点我聊聊')}</div></div></div></div>`;
     $('dmBody').innerHTML=echoRow+(list.length?list.map(c=>{const nick=c.user_a===user.id?(c.nick_b||'朋友'):(c.nick_a||'朋友');const other=c.user_a===user.id?c.user_b:c.user_a;
       return `<div class="dm-row"><button class="dm-del" data-delconv="${c.id}">删除</button><div class="dm-item" data-conv="${c.id}" data-other="${other}" data-nick="${esc(nick)}"><div class="dm-ava">${esc(nick.slice(0,1))}</div><div class="di-main"><div class="di-name">${esc(nick)}</div><div class="di-last">${esc(c.last_text||'')}</div></div><time style="font-size:12px;color:var(--muted)">${when(c.last_at)}</time></div></div>`}).join('')
-      :'');const er=$('dmEchoRow');if(er)er.onclick=()=>openEchoDm();
+      :'');const er=$('dmEchoRow');if(er){let sx=null;er.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+      er.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-50)er.classList.add('swiped');else if(dx>50)er.classList.remove('swiped')},{passive:true});
+      er.onclick=()=>{if(er.classList.contains('swiped')){er.classList.remove('swiped');return}openEchoDm()}}
+    const ec2=$('dmEchoClear');if(ec2)ec2.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await loadQa();openDmList()}catch(e){toast('清空失败')}};
     $('dmBody').querySelectorAll('[data-conv]').forEach(el=>{let sx=null;
       el.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
       el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;
