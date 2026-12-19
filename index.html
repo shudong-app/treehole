@@ -163,7 +163,7 @@ img,video{max-width:100%}
 .qa-ava{width:64px;height:64px;border-radius:50%;background:#171512;display:flex;align-items:center;justify-content:center}
 .qa-name{margin-top:12px;font-size:17px;font-weight:600;color:var(--ink)}
 .qa-sub{margin-top:4px;font-size:12px;color:var(--muted)}
-#qaView{height:calc(100svh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#qaView{height:calc(100svh - 132px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .qa-head{flex:none}
 #qaThreads{flex:none;max-height:36%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .qa-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 2px 20px;display:flex;flex-direction:column;gap:10px}
@@ -172,7 +172,9 @@ img,video{max-width:100%}
 .qa-msg.echo{align-self:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:6px}
 .qa-time{font-size:11px;color:var(--muted);margin-top:4px}
 .qa-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 0}
-.qa-form{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:19;display:none;gap:10px;padding:7px 16px;background:var(--bg);border-top:1px solid var(--line);align-items:center}
+#qaAskBtn{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:19;width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92);color:#c9b183;font-size:24px;font-weight:300;cursor:pointer;display:none;align-items:center;justify-content:center;animation:qaAskPulse 2.2s ease-in-out infinite}
+@keyframes qaAskPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,177,131,.35)}50%{box-shadow:0 0 0 12px rgba(201,177,131,0)}}
+.qa-form{display:none!important;position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:19;display:none;gap:10px;padding:7px 16px;background:var(--bg);border-top:1px solid var(--line);align-items:center}
 .qa-form input{flex:1;border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:7px 14px;font-size:15px;line-height:1.35;outline:none;color:var(--ink)}
 .qa-form button{border:0;background:none;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;padding:8px 4px}
 .qa-thread{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -428,6 +430,7 @@ body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate inp
 </section>
 </main>
 <form class="qa-form" id="qaForm"><input id="qaInput" maxlength="200" placeholder="问点什么…" autocomplete="off" readonly><button type="submit">发送</button></form>
+<button type="button" id="qaAskBtn" aria-label="提问">?</button>
 <section class="sheet" id="qaSheet">
 <button type="button" id="qaSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <textarea id="qaText" maxlength="200" placeholder="问点什么…"></textarea>
@@ -689,7 +692,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.setProperty('--kb',kb+'px')};
+    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px')};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
@@ -852,7 +855,7 @@ function qaOpenSheet(){
   setTimeout(()=>$('qaText').focus({preventScroll:true}),60);
 }
 function qaCloseSheet(){$('qaSheet').classList.remove('open');$('qaText').blur()}
-$('qaForm').addEventListener('click',e=>{e.preventDefault();qaOpenSheet()});
+$('qaAskBtn').onclick=qaOpenSheet;
 $('qaSheetClose').onclick=qaCloseSheet;
 $('qaText').addEventListener('blur',()=>setTimeout(()=>{if($('qaSheet').classList.contains('open')&&document.activeElement!==$('qaText'))qaCloseSheet()},80));
 $('qaSend').addEventListener('pointerdown',e=>e.preventDefault());
@@ -902,7 +905,7 @@ function switchTab(name){
   document.body.style.overflow=name==='qa'?'hidden':'';
   $('fab').style.display=name==='qa'?'none':'';
   $('searchBar').style.display=name==='qa'?'none':'';
-  $('qaForm').style.display=name==='qa'?'flex':'none';
+  $('qaAskBtn').style.display=name==='qa'?'flex':'none';
   pagerBusy=true;
   pager.style.transition=reduced?'none':'height .38s cubic-bezier(.22,1,.36,1)';
   pager.style.height=viewOf(name).offsetHeight+'px';
