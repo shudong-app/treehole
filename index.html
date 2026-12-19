@@ -1276,7 +1276,7 @@ async function checkBadge(){
   const[{count:pc},{count:rc}]=await Promise.all([
     sb.from('photos').select('id',{count:'exact',head:true}).eq('status','pending'),
     sb.from('content_reports').select('id',{count:'exact',head:true})]);
-  $('adminBadge').style.display=(pc+rc)>0?'block':'none';const bd=(id,n)=>{const e=$(id);if(e)e.innerHTML=n?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px">${n>99?'99+':n}</span>`:'›'};bd('mePendingBadge',pc||0);bd('meReportBadge',rc||0);setNavBadge('navMe',(pc||0)+(rc||0));
+  $('adminBadge').style.display='none';const bd=(id,n)=>{const e=$(id);if(e)e.innerHTML=n?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px">${n>99?'99+':n}</span>`:'›'};bd('mePendingBadge',pc||0);bd('meReportBadge',rc||0);setNavBadge('navMe',(pc||0)+(rc||0));
 }
 setInterval(checkBadge,60000);
 
