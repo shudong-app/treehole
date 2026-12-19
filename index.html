@@ -497,6 +497,14 @@ main{height:100svh;box-sizing:border-box}
 <input class="me-input" id="meRecoverInput" maxlength="30" placeholder="你的暗号" autocomplete="off">
 <button class="me-btn" id="meRecoverBtn">找回</button></div>
 </div>
+<div id="meAdminGroup" style="display:none"><div class="me-group">管理</div><div class="me-card">
+<div class="me-row" data-admgo="review"><b>待审核照片</b><span id="mePendingBadge"></span></div>
+<div class="me-row" data-admgo="review"><b>举报处理</b><span id="meReportBadge"></span></div>
+<div class="me-row" data-admgo="codes"><b>口令管理</b><span>›</span></div>
+<div class="me-row" data-admgo="maint" data-admscroll="annInput"><b>公告编辑</b><span>›</span></div>
+<div class="me-row" data-admgo="maint" data-admscroll="adminNickInput"><b>管理员昵称</b><span>›</span></div>
+<div class="me-row me-danger" id="meAdminLogout"><b>退出管理员</b><span>›</span></div>
+</div></div>
 <div class="me-group">足迹</div>
 <div class="me-card">
 <div class="me-row" id="meMine"><b>我的帖子</b><span id="meMineState">查看 ›</span></div>
@@ -1268,7 +1276,7 @@ async function checkBadge(){
   const[{count:pc},{count:rc}]=await Promise.all([
     sb.from('photos').select('id',{count:'exact',head:true}).eq('status','pending'),
     sb.from('content_reports').select('id',{count:'exact',head:true})]);
-  $('adminBadge').style.display=(pc+rc)>0?'block':'none';
+  $('adminBadge').style.display=(pc+rc)>0?'block':'none';const bd=(id,n)=>{const e=$(id);if(e)e.innerHTML=n?`<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px">${n>99?'99+':n}</span>`:'›'};bd('mePendingBadge',pc||0);bd('meReportBadge',rc||0);
 }
 setInterval(checkBadge,60000);
 
@@ -1422,7 +1430,7 @@ let hasPass=false;
 async function refreshPassState(){try{const{data}=await sb.rpc('has_passphrase');hasPass=data===true}catch(e){hasPass=false}
   $('mePassState').textContent=hasPass?'已设置 ›':'未设置 ›'}
 $('navMe').onclick=()=>{document.getElementById('mePanel').classList.add('open');try{hideNotice();$('meNick').value=visitorNick();
-  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';$('meClearCard').style.display=isAdmin?'none':'';$('meClearNote').style.display=isAdmin?'none':'';
+  $('meIdentityGroup').style.display=isAdmin?'none':'';$('meIdentityCard').style.display=isAdmin?'none':'';$('meAdminGroup').style.display=isAdmin?'':'none';if(isAdmin)checkBadge();$('meClearCard').style.display=isAdmin?'none':'';$('meClearNote').style.display=isAdmin?'none':'';
   $('meMineState').textContent='查看 ›';$('meMineList').style.display='none';
   $('meLikedState').textContent='查看 ›';$('meLikedList').style.display='none';
   $('meRepliedState').textContent='查看 ›';$('meRepliedList').style.display='none';
@@ -1480,6 +1488,8 @@ $('meReplied').onclick=meList('meRepliedList','meRepliedState',async()=>{
   return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复'})),
     ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复'}))]
     .sort((a,b)=>b.t.localeCompare(a.t))});
+document.querySelectorAll('[data-admgo]').forEach(el=>el.onclick=()=>{admPane=el.dataset.admgo;$('mePanel').classList.remove('open');openPanel();if(el.dataset.admscroll)setTimeout(()=>$(el.dataset.admscroll)?.scrollIntoView({block:'center'}),450)});
+$('meAdminLogout').onclick=()=>$('adminLogout').click();
 $('meClear').onclick=async()=>{
   if(!confirm('清除本机身份？帖子和私信将找不回来，除非已设暗号。'))return;
   if(!confirm('再确认一次，真的清除？'))return;
