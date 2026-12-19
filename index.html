@@ -1550,22 +1550,31 @@ x.shadowBlur=0;
 const g=x.createRadialGradient(260,70,0,260,70,70);g.addColorStop(0,`rgba(240,226,196,${.35*breathe})`);g.addColorStop(1,'rgba(240,226,196,0)');
 x.fillStyle=g;x.beginPath();x.arc(260,70,70,0,7);x.fill();
 requestAnimationFrame(draw)}draw()})()</script><script>
-let passRemindDue=false;
-async function checkPassRemind(){try{if(!user||isAdmin||user.id===ECHO_ID){passRemindDue=false;return}
-const{data}=await sb.rpc('has_passphrase');if(data===true){passRemindDue=false;localStorage.removeItem('th_pass_remind');updateBellBadge();return}
+let passRemind=null;
+async function checkPassRemind(){try{if(!user||isAdmin||user.id===ECHO_ID){passRemind=null;return}
+const{data}=await sb.rpc('has_passphrase');
 let r;try{r=JSON.parse(localStorage.getItem('th_pass_remind')||'null')}catch(e){}
-if(!r||r.uid!==user.id){r={uid:user.id,first:Date.now(),read:[]};localStorage.setItem('th_pass_remind',JSON.stringify(r))}
+if(!r||r.uid!==user.id){r={uid:user.id,first:Date.now(),read:[],del:[]};localStorage.setItem('th_pass_remind',JSON.stringify(r))}
+r.read=r.read||[];r.del=r.del||[];
 const days=(Date.now()-r.first)/864e5;const stage=days>=14?14:days>=3?3:0;
-passRemindDue=!r.read.includes(stage);window.__passStage=stage;updateBellBadge()}catch(e){}}
-function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemindDue?1:0))}
+passRemind={stage,unread:data!==true&&!r.read.includes(stage),show:!r.del.includes(stage),has:data===true};
+updateBellBadge()}catch(e){}}
+function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemind&&passRemind.unread?1:0))}
 const _renderBell=renderBell;
-renderBell=function(){_renderBell();if(!passRemindDue)return;const list=document.getElementById('bellList');
+renderBell=function(){_renderBell();if(!passRemind||!passRemind.show)return;const list=document.getElementById('bellList');
 const empty=list.querySelector('.pf-empty');if(empty)empty.remove();
 const div=document.createElement('div');div.className='notif-row';
-div.innerHTML='<div class="notif-item" id="passRemindItem"><span class="dot" style="margin-top:7px"></span><div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text">欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。</div></div></div>';
+div.innerHTML='<button class="dm-del" id="passRemindDel">删除</button><div class="notif-item'+(passRemind.unread?'':' read')+'" id="passRemindItem">'+(passRemind.unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>')+'<div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text">欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。</div></div></div>';
 list.prepend(div);
-div.onclick=()=>{try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.read.push(window.__passStage||0);localStorage.setItem('th_pass_remind',JSON.stringify(r))}catch(e){}
-passRemindDue=false;updateBellBadge();document.getElementById('bellPanel').classList.remove('open');syncBodyLock();
-document.getElementById('navMe').click();setTimeout(()=>document.getElementById('mePassRow')?.click(),350)}};
+const item=div.querySelector('#passRemindItem');let sx=0,sy=0;
+item.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+item.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<Math.abs(dy))return;
+if(dx<-50)item.classList.add('swiped');else if(dx>50)item.classList.remove('swiped')},{passive:true});
+div.querySelector('#passRemindDel').onclick=()=>{try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.del=r.del||[];r.del.push(passRemind.stage);localStorage.setItem('th_pass_remind',JSON.stringify(r))}catch(e){}
+passRemind.show=false;passRemind.unread=false;renderBell();updateBellBadge()};
+item.onclick=()=>{if(item.classList.contains('swiped')){item.classList.remove('swiped');return}
+try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.read=r.read||[];if(!r.read.includes(passRemind.stage))r.read.push(passRemind.stage);localStorage.setItem('th_pass_remind',JSON.stringify(r))}catch(e){}
+passRemind.unread=false;updateBellBadge();document.getElementById('bellPanel').classList.remove('open');syncBodyLock();
+document.getElementById('navMe').click();if(!passRemind.has)setTimeout(()=>document.getElementById('mePassRow')?.click(),350)}};
 setInterval(checkPassRemind,60000);setTimeout(checkPassRemind,2500);
 </script></body></html>
