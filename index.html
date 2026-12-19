@@ -411,7 +411,10 @@ main{height:100svh;box-sizing:border-box}
 .pager{height:100%}
 .pager-track{height:100%}
 .pager-track>*{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#qaView{height:100%;overflow:hidden}</style><style>main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosView{padding-bottom:90px;box-sizing:border-box}</style><style>.panel-full.open{top:var(--vvtop,0px)}</style><style>#dmSheet{z-index:70}</style></head><body>
+#qaView{height:100%;overflow:hidden}</style><style>main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosView{padding-bottom:90px;box-sizing:border-box}</style><style>.panel-full.open{top:var(--vvtop,0px)}</style><style>#dmSheet{z-index:70}</style><style>.echo-typing{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:4px 2px}
+.echo-typing i{width:6px;height:6px;border-radius:50%;background:#c9b183;display:inline-block;animation:echoDot 1.2s infinite}
+.echo-typing i:nth-child(2){animation-delay:.2s}.echo-typing i:nth-child(3){animation-delay:.4s}
+@keyframes echoDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -875,7 +878,7 @@ let echoDm=false;
 async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
   $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
-  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
+  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+(msgs.length&&msgs[msgs.length-1].role==='user'?'<div class="echo-typing"><span>'+(new Date().getHours()<7?'回声睡了，明早回你':'回声正在想')+'</span><i></i><i></i><i></i></div>':'')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='none';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
   seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
