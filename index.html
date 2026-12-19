@@ -740,12 +740,12 @@ $('form').onsubmit=async e=>{
     return;
   }
   const content=$('content').value.trim();if(!content)return;
-  $('send').disabled=true;
-  const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content,is_admin:isAdmin});
-  $('send').disabled=false;
-  if(error){toast('发布失败，可能太频繁');return}
   if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
-  $('content').value='';$('chars').textContent='0';setOpen(false);toast('已发布');load();
+  $('content').value='';$('chars').textContent='0';setOpen(false);
+  messages=[{id:'tmp'+Date.now(),user_id:user.id,nickname,content,is_hidden:false,created_at:new Date().toISOString(),is_admin:isAdmin},...messages];render();viewOf('posts').scrollTo({top:0});
+  const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content,is_admin:isAdmin});
+  if(error){toast('发布失败，可能太频繁');load();return}
+  load();
 };
 function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const old=t.textContent;t.textContent='确认删除？';t.style.color='#c0564f';setTimeout(()=>{t.dataset.armed='';t.textContent=old;t.style.color=''},3000);return false}
 $('list').onclick=async e=>{
@@ -1380,8 +1380,8 @@ async function dmLoadThread(){if(!dmConv)return;try{const data=await fetchAll('d
   $('dmBody').innerHTML='<div class="dm-thread">'+((data||[]).map(m=>`<div class="dm-msg${m.sender_id===user.id?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight}catch(e){}}
 $('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.trim();if(!v)return;
-  if(echoDm){$('dmInput').value='';try{const{error}=await sb.from('qa_messages').insert({user_id:user.id,nickname:currentNick(),role:'user',content:v});if(error)throw error;await openEchoDm()}catch(err){toast(String(err.message||'').includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败')}return}
-  if(!dmConv)return;$('dmInput').value='';
+  if(echoDm){$('dmInput').value='';window.qaMsgs=[...(window.qaMsgs||[]),{user_id:user.id,nickname:currentNick(),role:'user',content:v,created_at:new Date().toISOString()}];openEchoDm();try{const{error}=await sb.from('qa_messages').insert({user_id:user.id,nickname:currentNick(),role:'user',content:v});if(error)throw error;await loadQa();openEchoDm()}catch(err){await loadQa();openEchoDm();toast(String(err.message||'').includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败')}return}
+  if(!dmConv)return;$('dmInput').value='';const th=document.querySelector('.dm-thread');if(th){th.querySelector('.pf-empty')?.remove();const d=document.createElement('div');d.className='dm-msg me';d.textContent=v;th.appendChild(d);$('dmBody').scrollTop=$('dmBody').scrollHeight}
   try{await sb.from('dm_messages').insert({conversation_id:dmConv.id,sender_id:user.id,nickname:myNick(),content:v});
     const upd={last_text:v,last_at:new Date().toISOString()};upd[dmConv.user_a===user.id?'nick_a':'nick_b']=myNick();
     await sb.from('dm_conversations').update(upd).eq('id',dmConv.id);await dmLoadThread()}catch(err){toast('发送失败')}};
