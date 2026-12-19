@@ -865,8 +865,9 @@ let echoDm=false;
 async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotice();$('dmPanel').classList.add('open');syncBodyLock();
   $('dmTitle').textContent='回声';$('dmBack').style.display='';$('dmHeadSpace').style.display='none';$('dmForm').classList.add('open');$('dmInput').maxLength=200;$('dmInput').placeholder='问点什么…';
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
-  $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
-  $('dmBody').scrollTop=$('dmBody').scrollHeight;seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
+  $('dmBody').innerHTML='<div style="text-align:right;padding:10px 14px 0"><button id="echoClear" style="border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer">清空</button></div><div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
+  $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');if(ec)ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
+  seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
 $('qaAskBtn').onclick=()=>openEchoDm();qaDoor();
 $('qaSheetClose').onclick=qaCloseSheet;
