@@ -1515,12 +1515,17 @@ $('nickname').addEventListener('click',()=>{
 $('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 init();
 </script><script>(function(){const c=document.getElementById('echoWave');if(!c)return;const x=c.getContext('2d');let t=0;
-function draw(){t+=.03;x.clearRect(0,0,520,140);
-for(let k=0;k<5;k++){x.beginPath();const amp=10+k*7,ph=k*.7;
-for(let i=0;i<=520;i+=4){const u=i/520,env=Math.sin(u*Math.PI)**1.5;
-const y=70+Math.sin(u*9+t*2+ph)*amp*env+Math.sin(u*17-t*1.4+ph)*amp*.35*env;
+function draw(){t+=.016;x.clearRect(0,0,520,140);
+const breathe=.75+.25*Math.sin(t*.7);
+for(let k=0;k<9;k++){x.beginPath();const amp=(6+k*4.5)*breathe,ph=k*.45;
+for(let i=0;i<=520;i+=3){const u=i/520,env=Math.sin(u*Math.PI)**1.8;
+const y=70+Math.sin(u*7+t*1.6+ph)*amp*env+Math.sin(u*13-t*1.1+ph*2)*amp*.3*env;
 i===0?x.moveTo(i,y):x.lineTo(i,y)}
-x.strokeStyle=`rgba(201,177,131,${.75-k*.13})`;x.lineWidth=1.4;x.stroke()}
-const g=x.createRadialGradient(260,70,0,260,70,60);g.addColorStop(0,'rgba(232,220,192,.55)');g.addColorStop(1,'rgba(232,220,192,0)');
-x.fillStyle=g;x.beginPath();x.arc(260,70,60,0,7);x.fill();
+const gr=x.createLinearGradient(0,0,520,0),a=.65-k*.06;
+gr.addColorStop(0,'rgba(201,177,131,0)');gr.addColorStop(.25,`rgba(201,177,131,${a})`);
+gr.addColorStop(.5,`rgba(240,226,196,${a+.15})`);gr.addColorStop(.75,`rgba(201,177,131,${a})`);gr.addColorStop(1,'rgba(201,177,131,0)');
+x.strokeStyle=gr;x.lineWidth=k===0?1.8:1.1;x.shadowColor='rgba(201,177,131,.35)';x.shadowBlur=k<3?6:0;x.stroke()}
+x.shadowBlur=0;
+const g=x.createRadialGradient(260,70,0,260,70,70);g.addColorStop(0,`rgba(240,226,196,${.35*breathe})`);g.addColorStop(1,'rgba(240,226,196,0)');
+x.fillStyle=g;x.beginPath();x.arc(260,70,70,0,7);x.fill();
 requestAnimationFrame(draw)}draw()})()</script></body></html>
