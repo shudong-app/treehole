@@ -791,7 +791,7 @@ async function loadPhotos(force=false){
   photoComments={};
   const ids=photos.map(x=>x.id);
   if(ids.length){try{const pcs=await fetchByIds('photo_comments','id,photo_id,user_id,nickname,content,created_at,is_admin','photo_id',ids);pcs.forEach(x=>(photoComments[x.photo_id]??=[]).push(x))}catch(e){}}
-  renderPhotos();updateTabBadges();
+  const sig=JSON.stringify(photos.map(x=>[x.id,x.status,x.caption]))+JSON.stringify(photoComments);if(sig!==window.__photoSig){window.__photoSig=sig;renderPhotos()}updateTabBadges();
 }
 let signed={},signedCache={};
 async function ensureSigned(paths){
