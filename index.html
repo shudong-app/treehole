@@ -634,7 +634,7 @@ async function init(unlocked){
     if(savedCode){const{data}=await sb.rpc('unlock_treehole',{p_code:savedCode});ok=data===true}
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus({preventScroll:true}),80);return}
   }
-  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').style.display=isAdmin?'none':'';$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
+  isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
   sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||''});syncIdentity();render()});
   loadAnnouncement();loadPhotos();
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
@@ -779,7 +779,7 @@ $('list').onsubmit=async e=>{
   btn.disabled=false;
   if(error)toast('回复失败，可能太频繁');else{f.querySelector('input').value='';load()}
 };
-$('adminBtn').onclick=async()=>{
+$('adminBtn').onclick=async()=>{if(isAdmin)return;
   if(isAdmin){openPanel();return}
   $('loginPanel').classList.add('open');setTimeout(()=>$('loginEmail').focus(),80);
 };
