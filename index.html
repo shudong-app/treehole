@@ -511,6 +511,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-row" id="meReplied"><b>我回复过的</b><span id="meRepliedState">查看 ›</span></div>
 <div id="meRepliedList" style="display:none;padding:8px 0"></div>
 </div>
+<section class="panel-full" id="meListPanel"><div class="pf-head"><span style="min-width:36px"></span><h3 id="meListTitle"></h3><button id="meListClose" aria-label="关闭">×</button></div><div class="pf-body" id="meListBody" style="padding:6px 20px 40px"></div></section>
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
@@ -1437,9 +1438,9 @@ panelSwipe('mePanel',()=>$('meClose').click());
 $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
   if(reserved(v)){toast('这个昵称不能用');return}
   localStorage.setItem('treehole_nickname',v);if(!isAdmin)$('nickname').value=v;toast('访客昵称已保存')};
-$('meMine').onclick=async()=>{const box=$('meMineList');
-  if(box.style.display!=='none'){box.style.display='none';$('meMineState').textContent='查看 ›';return}
-  box.style.display='block';$('meMineState').textContent='收起 ›';box.innerHTML='<div class="sub">…</div>';
+function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
+$('meListClose').onclick=()=>{$('meListPanel').classList.remove('open');syncBodyLock()};panelSwipe('meListPanel',()=>$('meListClose').click());
+$('meMine').onclick=async()=>{const box=$('meMineList');openMeList('我的帖子',box);box.innerHTML='<div class="sub">…</div>';
   const[ms,ps]=await Promise.all([
     fetchAll('messages','id,content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
     fetchAll('photos','id,caption,status,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
@@ -1466,9 +1467,7 @@ $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(
   if(r==='frozen'){toast('找回暂时关闭，联系管理员');return}
   if(error||r!=='ok'){toast('暗号上下句不对');return}
   toast('身份已找回');setTimeout(()=>location.reload(),700)};
-function meList(boxId,stateId,loadFn){return async()=>{const box=$(boxId);
-  if(box.style.display!=='none'){box.style.display='none';$(stateId).textContent='查看 ›';return}
-  box.style.display='block';$(stateId).textContent='收起 ›';box.innerHTML='<div class="sub">…</div>';
+function meList(boxId,stateId,loadFn,title){return async()=>{const box=$(boxId);openMeList(title,box);box.innerHTML='<div class="sub">…</div>';
   const items=await loadFn();
   box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :'<div class="sub">还没有</div>'}}
@@ -1477,14 +1476,14 @@ $('meLiked').onclick=meList('meLikedList','meLikedState',async()=>{
   const ids=likes.map(x=>x.message_id);if(!ids.length)return[];
   const ms=await fetchByIds('messages','id,content,nickname,created_at','id',ids,false);
   const byId={};ms.forEach(m=>byId[m.id]=m);
-  return likes.filter(x=>byId[x.message_id]).map(x=>({t:x.created_at||byId[x.message_id].created_at,txt:byId[x.message_id].content,kind:byId[x.message_id].nickname})).sort((a,b)=>b.t.localeCompare(a.t))});
+  return likes.filter(x=>byId[x.message_id]).map(x=>({t:x.created_at||byId[x.message_id].created_at,txt:byId[x.message_id].content,kind:byId[x.message_id].nickname})).sort((a,b)=>b.t.localeCompare(a.t))},'我赞过的');
 $('meReplied').onclick=meList('meRepliedList','meRepliedState',async()=>{
   const[cs,pcs]=await Promise.all([
     fetchAll('comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
     fetchAll('photo_comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
   return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复'})),
     ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复'}))]
-    .sort((a,b)=>b.t.localeCompare(a.t))});
+    .sort((a,b)=>b.t.localeCompare(a.t))},'我回复过的');
 document.querySelectorAll('[data-admgo]').forEach(el=>el.onclick=()=>{admPane=el.dataset.admgo;window.__admFromMe=true;$('mePanel').classList.remove('open');syncBodyLock();openPanel();if(el.dataset.admscroll)setTimeout(()=>$(el.dataset.admscroll)?.scrollIntoView({block:'center'}),450)});
 $('meAdminLogout').onclick=()=>$('adminLogout').click();
 $('meClear').onclick=async()=>{
