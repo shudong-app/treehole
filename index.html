@@ -880,7 +880,7 @@ async function openEchoDm(prompt){echoDm=true;dmConv=null;dmOther=null;hideNotic
   await loadQa();const msgs=(window.qaMsgs||[]).filter(m=>m.user_id===user.id);
   $('dmBody').innerHTML='<div class="dm-thread">'+(prompt?'<div class="pf-empty" style="padding:18px">'+esc(prompt)+'</div>':'')+(msgs.map(m=>`<div class="dm-msg${m.role==='user'?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+(msgs.length&&msgs[msgs.length-1].role==='user'?'<div class="echo-typing"><span>'+(new Date().getHours()<7?'回声睡了，明早回你':'回声正在想')+'</span><i></i><i></i><i></i></div>':'')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight;const ec=$('echoClear');ec.style.display='none';ec.onclick=async()=>{if(!confirm('清空和回声的对话？'))return;try{const{error}=await sb.from('qa_messages').delete().eq('user_id',user.id);if(error)throw error;await openEchoDm()}catch(e){toast('清空失败')}};
-  seenAt.qa=Date.now();localStorage.setItem('treehole_seen',JSON.stringify(seenAt));updateTabBadges()}
+  seenAt.qa=new Date().toISOString();store.set('th_seen_at',seenAt);updateTabBadges()}
 $('qaDaily').onclick=()=>openEchoDm(qaDailyQ());
 $('qaAskBtn').onclick=()=>openEchoDm();qaDoor();setInterval(qaDoor,600000);
 $('qaSheetClose').onclick=qaCloseSheet;
