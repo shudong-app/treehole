@@ -594,7 +594,7 @@ main{height:100svh;box-sizing:border-box}
 const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_publishable_7NH5m5XEgcsJ67KMvoqAIg_49hZypwT';
 const $=id=>document.getElementById(id);
 const ECHO_ID='c44a26a7-be34-4856-bc1d-054321d736b4';
-const reserved=n=>/管理员|树洞主|官方|admin/i.test(n)||(['回声','hark','树洞'].includes(String(n).trim().toLowerCase())&&user?.id!==ECHO_ID);
+const reserved=n=>{const v=String(n).trim().toLowerCase();if(v==='树洞')return !isAdmin;return /管理员|树洞主|官方|admin/i.test(n)||(['回声','hark'].includes(v)&&user?.id!==ECHO_ID)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function fetchAll(table,cols,filter){let out=[],from=0;while(true){let q=sb.from(table).select(cols);if(filter)q=filter(q);const{data,error}=await q.range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
