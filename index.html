@@ -598,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v28</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v29</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -819,6 +819,7 @@ $('form').onsubmit=async e=>{
       path=user.id+'/'+Date.now()+'.'+ext;
       const up=await sb.storage.from('photos').upload(path,blob,{contentType:isVideo?pendingFile.type:'image/jpeg'});
       if(up.error)throw up.error;
+      if(!isVideo){try{const tb=await compress(pendingFile,640,.75);await sb.storage.from('photos').upload(thumbPath(path),tb,{contentType:'image/jpeg'})}catch(e){}}
       const caption=$('caption').value.trim();
       const row={user_id:user.id,nickname,path,status:isAdmin?'approved':'pending',is_admin:isAdmin};
       let ins=await sb.from('photos').insert(caption?{...row,caption}:row);
@@ -897,11 +898,11 @@ setInterval(()=>{if(photos.length&&Object.values(signedCache).some(v=>v.exp-Date
 async function renderPhotos(){
   const st=captureState('#photoGrid','#photoGrid .reply-form','preply');
   const visible=photos.filter(x=>(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id));
-  if(visible.length)await ensureSigned(visible.map(x=>x.path));
+  if(visible.length)await ensureSigned(visible.map(x=>isVid(x)?x.path:thumbPath(x.path)));
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p><button class="fold-btn" data-fold="${x.id}" style="display:none">展开</button>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
@@ -1095,7 +1096,7 @@ $('photoGrid').onclick=async e=>{const fb=e.target.closest('[data-fold]');if(fb)
   const dp=e.target.closest('[data-delphoto]');
   if(dp){if(!armDelete(dp))return;
     const x=photos.find(p=>p.id===dp.dataset.delphoto);
-    if(x){const{error:rmErr}=await sb.storage.from('photos').remove([x.path]);if(rmErr){toast('删除失败');return}}
+    if(x){const{error:rmErr}=await sb.storage.from('photos').remove([x.path,thumbPath(x.path)]);if(rmErr){toast('删除失败');return}}
     await sb.from('photos').delete().eq('id',dp.dataset.delphoto);
     toast('已删除');loadPhotos(true);return}
   const ap=e.target.closest('[data-approve]'),rj=e.target.closest('[data-reject]');
@@ -1146,12 +1147,13 @@ $('photoFile').onchange=()=>{
   $('caption').style.display='block';
   $('send').textContent=isAdmin?'发布':'提交审核';setOpen(true);
 };
-async function compress(file){
+function thumbPath(path){return path.replace(/\.jpg$/,'_t.jpg')}
+async function compress(file,max=1600,q=.82){
   let bmp;try{bmp=await createImageBitmap(file)}catch(e){if(['image/jpeg','image/png','image/webp'].includes(file.type))return file;throw new Error('badformat')}
-  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const scale=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*scale);cv.height=Math.round(bmp.height*scale);
   cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
-  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));if(!blob)throw new Error('badformat');return blob;
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));if(!blob)throw new Error('badformat');return blob;
 }
 
 let gateBusy=false;
@@ -1295,7 +1297,7 @@ $('cleanOrphans').onclick=async()=>{
   if(error){toast('查询失败');return}
   if(!data.length){toast('没有孤儿文件');return}
   if(!confirm(`发现 ${data.length} 个无记录文件，删除？`))return;
-  const{error:e2}=await sb.storage.from('photos').remove(data.map(x=>x.path));
+  const{error:e2}=await sb.storage.from('photos').remove(data.flatMap(x=>[x.path,thumbPath(x.path)]));
   toast(e2?'清理失败':`已清理 ${data.length} 个`);openPanel();
 };
 $('goReview').onclick=()=>{$('admPage').classList.remove('open');$('mePanel').classList.remove('open');syncBodyLock();document.querySelector('[data-tab="photos"]').click()};
@@ -1572,7 +1574,7 @@ $('detailBody').onclick=async e=>{
     else if(t.dataset.ddel){if(armDelete(t)){await sb.from('messages').delete().eq('id',t.dataset.ddel);closeDetail();load()}}
     else if(t.dataset.dhide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.dhide);load()}
     else if(t.dataset.dcdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.dcdel);await sb.from('photo_comments').delete().eq('id',t.dataset.dcdel);load();loadPhotos(true)}}
-    else if(t.dataset.ddelphoto){if(armDelete(t)){const x=photos.find(p=>p.id===t.dataset.ddelphoto);if(x)await sb.storage.from('photos').remove([x.path]);await sb.from('photos').delete().eq('id',t.dataset.ddelphoto);toast('已删除');closeDetail();loadPhotos(true)}}
+    else if(t.dataset.ddelphoto){if(armDelete(t)){const x=photos.find(p=>p.id===t.dataset.ddelphoto);if(x)await sb.storage.from('photos').remove([x.path,thumbPath(x.path)]);await sb.from('photos').delete().eq('id',t.dataset.ddelphoto);toast('已删除');closeDetail();loadPhotos(true)}}
     else if(t.dataset.dapprove||t.dataset.dreject){const id=t.dataset.dapprove||t.dataset.dreject;await sb.from('photos').update({status:t.dataset.dapprove?'approved':'rejected'}).eq('id',id);toast(t.dataset.dapprove?'已通过':'已拒绝');loadPhotos(true)}
     else if(t.dataset.dreport){const[type,id]=t.dataset.dreport.split(':');const reason=prompt('举报原因','其他');if(!reason)return;
       const{error}=await sb.from('content_reports').insert({target_type:type,target_id:id,reporter_user_id:user.id,reason});
