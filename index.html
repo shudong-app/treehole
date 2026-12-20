@@ -1183,7 +1183,7 @@ $('reportList').onclick=async e=>{
 $('closePanel').onclick=()=>{$('adminPanel').classList.remove('open');if(window.__admFromMe){window.__admFromMe=false;$('mePanel').classList.add('open')}syncBodyLock()};
 $('adminPanel').onclick=e=>{if(e.target.id==='adminPanel')$('closePanel').click()};
 $('saveAdminNick').onclick=async()=>{
-  const v=$('adminNickInput').value.trim();if(!v)return;
+  const v=$('adminNickInput').value.trim();if(!v)return;if(reserved(v)){toast('这个昵称不能用');return}
   const{error}=await sb.from('settings').upsert({key:'admin_nickname',value:v});
   if(error){toast('保存失败');return}
   adminNick=v;syncIdentity();toast('管理员昵称已保存');
