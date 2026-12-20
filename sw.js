@@ -1,5 +1,5 @@
-const C='treehole-v4',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png'])).then(()=>self.skipWaiting()))});
+const C='treehole-v5',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
@@ -21,7 +21,9 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>fetch(e.request)));
     return;
   }
+  if(e.request.url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js')){e.respondWith(caches.open(C).then(async cache=>{const hit=await cache.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok)cache.put(e.request,r.clone());return r}));return}
   if(u.origin!==location.origin)return;
+  if(u.pathname.endsWith('gate-bg.webp')||u.pathname.endsWith('gate-title.webp')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));return}
   // 网络优先，但最多等 3 秒：国内网络慢/卡住时先用缓存打开，不再卡在进入动画；
   // 网络回来后仍更新缓存，下次打开就是新版。无缓存时继续等网络。
   const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
