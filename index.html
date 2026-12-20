@@ -427,7 +427,7 @@ main{height:100svh;box-sizing:border-box}
 #content,#dmText,#qaText{border:0!important}#dmText,#qaText{margin-top:54px}.sheet textarea{height:calc(100dvh - var(--kb,0px) - 215px);min-height:120px}
 .dm-foot input{background:transparent!important;border:0!important;border-bottom:1px solid #262626!important;border-radius:0!important;padding:11px 2px!important}
 .dm-msg{background:#101010!important;color:var(--ink)!important}.dm-msg.me{background:rgba(201,177,131,.16)!important;border:1px solid rgba(201,177,131,.28);color:var(--ink)!important}.qa-msg.me{color:var(--ink)!important}
-#detailPanel{z-index:58}#detailPanel.open,#dmPanel.open{transform:none!important}
+#detailPanel{z-index:58}#detailPanel.open,#dmPanel.open{transform:none!important;transition:height .32s cubic-bezier(.22,1,.36,1),top .32s cubic-bezier(.22,1,.36,1)}
 .dm-foot{align-items:flex-end!important}.dm-foot textarea{flex:1;border:0!important;border-radius:0!important;outline:0;resize:none;background:transparent!important;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;max-height:96px;padding:8px 2px}.dm-foot textarea::placeholder{color:#6f6a61}#dmSendBtn{flex:none;color:#c9b183}#dmSendBtn:disabled{color:#57534b}#dmPanel{z-index:62}
 #detailBody{flex:1;min-height:0;padding:6px 22px 24px;overflow-y:auto;overscroll-behavior:contain}
 #detailPanel.kb-open .dt-replies,#detailPanel.kb-open .dt-actions{display:none}
@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v44</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v45</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1605,7 +1605,7 @@ function closeDetail(){
 }
 $('detailBack').onclick=closeDetail;
 function detailGrow(){const t=$('detailInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('detailSend').disabled=!t.value.trim()}
-$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
+$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
   e.preventDefault();if(!detail)return;
