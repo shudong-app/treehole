@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v57</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v58</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1153,6 +1153,7 @@ function endDrag(){
 addEventListener('touchend',endDrag,{passive:true});
 addEventListener('touchcancel',endDrag,{passive:true});
 $('photoGrid').onclick=async e=>{const fb=e.target.closest('[data-fold]');if(fb){const pp=fb.previousElementSibling;const f=pp.classList.toggle('fold');fb.textContent=f?'展开':'收起';return}
+  const pl=e.target.closest('[data-plike]');if(pl){if(pl.disabled)return;pl.disabled=true;const id=pl.dataset.plike,ex=(photoLikes[id]||[]).find(x=>x.user_id===user.id);if(ex)photoLikes[id]=photoLikes[id].filter(x=>x.user_id!==user.id);else(photoLikes[id]=photoLikes[id]||[]).push({user_id:user.id});renderPhotos();const{error}=ex?await sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):await sb.from('photo_likes').insert({photo_id:id,user_id:user.id});if(error){toast('点赞失败');loadPhotos(true)}return}
   const pc=e.target.closest('[data-pcomments]');
   if(pc){openDetail('photo',pc.dataset.pcomments,true);return}
   const pd=e.target.closest('[data-pcdel]');
