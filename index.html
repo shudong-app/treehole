@@ -611,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v36</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v37</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -791,9 +791,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-voic
   voiceAudio=new Audio(signed[path]);voicePlayingPath=path;
   voiceAudio.onended=()=>{voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false)};
   voiceAudio.play().catch(()=>toast('播放失败'));render();if(detail)renderDetail(false)});
-function resetVoice(){pendingVoice=null;$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('content').style.display='';document.querySelector('.chars').style.visibility=''}
+function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').style.opacity='';$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('content').style.display='';document.querySelector('.chars').style.visibility=''}
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice()}else{box.style.display='block';$('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';$('caption').style.display='block';$('caption').placeholder='配一句话…（可选）'}return}
+  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice();$('caption').style.display='none';$('caption').value='';$('content').focus({preventScroll:true})}else{box.style.display='block';$('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';$('caption').style.display='block';$('caption').placeholder='配一句话…（可选）';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
   if(!e.target.closest('#recBtn'))return;
   if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -802,7 +802,7 @@ document.addEventListener('click',async e=>{
     mediaRec.ondataavailable=ev=>{if(ev.data.size)recChunks.push(ev.data)};
     mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);
       const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
-      const blob=new Blob(recChunks,{type:mime});pendingVoice={blob,dur,mime};
+      const blob=new Blob(recChunks,{type:mime});pendingVoice={blob,dur,mime};$('send').disabled=false;
       $('voicePreview').src=URL.createObjectURL(blob);$('voicePreview').style.display='block';
       $('recBtn').textContent='重录';$('recBtn').classList.remove('rec');$('recTime').textContent=dur+'秒'};
     mediaRec.start();$('recBtn').textContent='停止';$('recBtn').classList.add('rec');$('voicePreview').style.display='none';
@@ -830,7 +830,7 @@ const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
   if(open){window.scrollTo(0,0);document.body.style.position='fixed';document.body.style.top='0';document.body.style.left='0';document.body.style.right='0'}
-  else{document.body.style.position='';document.body.style.top='';sheet.style.setProperty('--kb','0px')}
+  else{document.body.style.position='';document.body.style.top='';sheet.style.setProperty('--kb','0px');if(typeof resetVoice==='function'&&$('voiceBox').style.display==='block'){resetVoice();$('caption').style.display='none';$('caption').value=''}}
   if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus({preventScroll:true})}else{$('content').blur();$('caption').blur()}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
