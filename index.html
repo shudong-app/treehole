@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN" data-theme="dark" style="background:#070605"><head><meta charset="utf-8"><style>html,body{background:#070605;color-scheme:dark}</style>
+<!doctype html><html lang="zh-CN" data-theme="dark" style="background:#070605"><head><meta charset="utf-8"><style>html,body{background:#070605;color-scheme:dark}#gateBg{opacity:0;transition:opacity 1.6s cubic-bezier(.22,.61,.36,1)}body.gate-ready #gateBg{opacity:1}.gate h2{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease .35s,transform 1.2s cubic-bezier(.22,.61,.36,1) .35s}.gate form{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease .7s,transform 1.2s cubic-bezier(.22,.61,.36,1) .7s}body.gate-ready .gate h2,body.gate-ready .gate form{opacity:1;transform:none}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>树洞</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1588,4 +1588,4 @@ try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.read=r.read||[]
 passRemind.unread=false;updateBellBadge();document.getElementById('bellPanel').classList.remove('open');document.getElementById('navMe').click()}};
 new MutationObserver(()=>{const b=document.getElementById('mePassBox');if(window.__passFromBell&&b.style.display==='none'){window.__passFromBell=false;document.getElementById('mePanel').classList.remove('open');renderBell();syncBodyLock()}}).observe(document.getElementById('mePassBox'),{attributes:true,attributeFilter:['style']});
 setInterval(checkPassRemind,60000);setTimeout(checkPassRemind,2500);
-</script></body></html>
+</script><script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,1200)})()</script></body></html>
