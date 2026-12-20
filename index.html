@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v47</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v48</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1487,7 +1487,7 @@ function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').
 function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
 function dmGrow(){const t=$('dmInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('dmSendBtn').disabled=!t.value.trim()}
 $('dmInput').addEventListener('input',dmGrow);
-$('dmInput').addEventListener('pointerdown',()=>{const k=localStorage.getItem('th_kb');if(k)$('dmPanel').style.setProperty('--kb',k+'px')});$('dmInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('dmPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
+$('dmInput').addEventListener('pointerdown',()=>{const k=localStorage.getItem('th_kb')||336;$('dmForm').style.transition='none';$('dmPanel').style.setProperty('--kb',k+'px');setTimeout(()=>$('dmForm').style.transition='',450)});$('dmInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('dmPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('dmSheetClose').onclick=dmCloseSheet;
 $('dmText').addEventListener('blur',()=>setTimeout(()=>{if($('dmSheet').classList.contains('open')&&document.activeElement!==$('dmText'))dmCloseSheet()},80));
 $('dmText').addEventListener('input',()=>$('dmChars').textContent=$('dmText').value.length);
@@ -1605,7 +1605,7 @@ function closeDetail(){
 }
 $('detailBack').onclick=closeDetail;
 function detailGrow(){const t=$('detailInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('detailSend').disabled=!t.value.trim()}
-$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;const k=localStorage.getItem('th_kb');if(k)$('detailPanel').style.setProperty('--kb',k+'px')});$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
+$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;const k=localStorage.getItem('th_kb')||336;$('detailFoot').style.transition='none';$('detailPanel').style.setProperty('--kb',k+'px');setTimeout(()=>$('detailFoot').style.transition='',450)});$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
   e.preventDefault();if(!detail)return;
