@@ -442,12 +442,12 @@ main{height:100svh;box-sizing:border-box}
 .dt-actions .sp{flex:1}
 .dt-reply{padding:16px 0;border-bottom:1px solid #161616}
 .dt-reply .dt-rmeta{display:flex;align-items:baseline;gap:8px}
-.dt-reply{padding:18px 0}.dt-reply b{font-size:13px;font-weight:600}.dt-reply p{margin-top:10px}.dt-reply .dt-rdel{margin-left:auto;padding:0}.voice-bar{display:flex;align-items:center;gap:12px;margin-top:14px;background:none;border:0;padding:6px 0;cursor:pointer;color:#f0e8d8;text-align:left;width:100%}
-.voice-play{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid rgba(201,177,131,.6);color:#c9b183;display:flex;align-items:center;justify-content:center;font-size:13px}
-.voice-wave{display:flex;align-items:center;gap:2.5px;flex:1;height:30px}
-.voice-wave i{width:3px;border-radius:2px;background:#4a463f;flex:none}
-.voice-bar.playing .voice-wave i{background:#c9b183}
-.voice-meta{color:#7d776d;font-size:12px;flex:none}
+.dt-reply{padding:18px 0}.dt-reply b{font-size:13px;font-weight:600}.dt-reply p{margin-top:10px}.dt-reply .dt-rdel{margin-left:auto;padding:0}.voice-bar{display:flex;align-items:center;gap:6px;margin-top:8px;background:none;border:0;padding:0;cursor:pointer;color:#f0e8d8;text-align:left;width:100%}
+.voice-play{width:44px;height:44px;flex:none;margin-left:-12px;color:#c9b183;display:flex;align-items:center;justify-content:center;font-size:15px}
+.voice-line{flex:1;height:1px;background:#262626;position:relative}
+.voice-line i{position:absolute;left:0;top:0;height:1px;width:0;background:#c9b183;display:block;transition:width .25s linear}
+.voice-meta{color:#8a8378;font-size:12px;flex:none;font-variant-numeric:tabular-nums;margin-left:10px}
+.voice-left{display:block;font-size:11px;color:#5c564c;letter-spacing:.08em;margin-top:2px}
 #voiceBox{display:none;padding:26px 0 10px;text-align:center}
 #recBtn{width:74px;height:74px;border-radius:50%;border:1px solid rgba(201,177,131,.7);background:none;color:#c9b183;font-size:13px;cursor:pointer}
 #recBtn.rec{color:#e08a7a;border-color:#e08a7a;animation:admTreeBreath 1.6s ease-in-out infinite}
@@ -611,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v39</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v40</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -782,13 +782,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-colo
 let pendingVoice=null,mediaRec=null,recChunks=[],recStart=0,recTimer=null,voiceAudio=null,voicePlayingPath=null;
 function voiceExpired(m){return m.audio_path&&!m.is_admin&&(Date.now()-new Date(m.created_at).getTime()>24*3600*1000)}
 function voiceLeft(m){if(m.is_admin)return'永久';const ms=24*3600*1000-(Date.now()-new Date(m.created_at).getTime());if(ms<=0)return'已消失';const h=Math.floor(ms/3600000);return h>=1?h+'小时后消失':Math.max(1,Math.floor(ms/60000))+'分钟后消失'}
-function voiceBar(m){let bars='';let h=0;for(const ch of m.id)h=(h*31+ch.charCodeAt(0))>>>0;for(let i=0;i<28;i++){h=(h*1103515245+12345)>>>0;bars+=`<i style="height:${6+(h%22)}px"></i>`}
-  return `<button class="voice-bar${voicePlayingPath===m.audio_path?' playing':''}" data-voice="${m.audio_path}"><span class="voice-play">${voicePlayingPath===m.audio_path?'❚❚':'▶'}</span><span class="voice-wave">${bars}</span><span class="voice-meta">${m.audio_dur||0}″ · ${voiceLeft(m)}</span></button>`}
+function voiceBar(m){const playing=voicePlayingPath===m.audio_path;
+  return `<button class="voice-bar" data-voice="${m.audio_path}"><span class="voice-play">${playing?'❚❚':'▶'}</span><span class="voice-line"><i data-vprog="${m.audio_path}"></i></span><span class="voice-meta" data-vtime="${m.audio_path}">0:${String(m.audio_dur||0).padStart(2,'0')}</span></button><span class="voice-left">${voiceLeft(m)}</span>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-voice]');if(!b)return;e.stopPropagation();const path=b.dataset.voice;
   if(voiceAudio&&voicePlayingPath===path){voiceAudio.pause();voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false);return}
   if(voiceAudio)voiceAudio.pause();
   await ensureSigned([path]);if(!signed[path]){toast('录音加载失败');return}
   voiceAudio=new Audio(signed[path]);voicePlayingPath=path;
+  voiceAudio.ontimeupdate=()=>{const pct=voiceAudio.duration?voiceAudio.currentTime/voiceAudio.duration*100:0;document.querySelectorAll('[data-vprog]').forEach(el=>{if(el.dataset.vprog===path)el.style.width=pct+'%'});document.querySelectorAll('[data-vtime]').forEach(el=>{if(el.dataset.vtime===path)el.textContent='0:'+String(Math.floor(voiceAudio.currentTime)).padStart(2,'0')})};
   voiceAudio.onended=()=>{voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false)};
   voiceAudio.play().catch(()=>toast('播放失败'));render();if(detail)renderDetail(false)});
 function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').style.opacity='';$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('content').style.display='';document.querySelector('.chars').style.visibility=''}
