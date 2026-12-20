@@ -442,7 +442,19 @@ main{height:100svh;box-sizing:border-box}
 .dt-actions .sp{flex:1}
 .dt-reply{padding:16px 0;border-bottom:1px solid #161616}
 .dt-reply .dt-rmeta{display:flex;align-items:baseline;gap:8px}
-.dt-reply{padding:18px 0}.dt-reply b{font-size:13px;font-weight:600}.dt-reply p{margin-top:10px}.dt-reply .dt-rdel{margin-left:auto;padding:0}.color-dots{display:flex;gap:10px;flex-wrap:wrap;padding:14px 0 2px}.color-dots button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.color-dots button.on{border-color:#f0e8d8;transform:scale(1.12)}
+.dt-reply{padding:18px 0}.dt-reply b{font-size:13px;font-weight:600}.dt-reply p{margin-top:10px}.dt-reply .dt-rdel{margin-left:auto;padding:0}.voice-bar{display:flex;align-items:center;gap:12px;margin-top:14px;background:none;border:0;padding:6px 0;cursor:pointer;color:#f0e8d8;text-align:left;width:100%}
+.voice-play{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid rgba(201,177,131,.6);color:#c9b183;display:flex;align-items:center;justify-content:center;font-size:13px}
+.voice-wave{display:flex;align-items:center;gap:2.5px;flex:1;height:30px}
+.voice-wave i{width:3px;border-radius:2px;background:#4a463f;flex:none}
+.voice-bar.playing .voice-wave i{background:#c9b183}
+.voice-meta{color:#7d776d;font-size:12px;flex:none}
+#voiceBox{display:none;padding:26px 0 10px;text-align:center}
+#recBtn{width:74px;height:74px;border-radius:50%;border:1px solid rgba(201,177,131,.7);background:none;color:#c9b183;font-size:13px;cursor:pointer}
+#recBtn.rec{color:#e08a7a;border-color:#e08a7a;animation:admTreeBreath 1.6s ease-in-out infinite}
+#recTime{color:#7d776d;font-size:13px;margin-top:14px;letter-spacing:.1em}
+#voicePreview{width:100%;margin-top:16px}
+.mic-btn{border:0;background:none;color:#c9b183;cursor:pointer;padding:6px;display:flex}
+.color-dots{display:flex;gap:10px;flex-wrap:wrap;padding:14px 0 2px}.color-dots button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.color-dots button.on{border-color:#f0e8d8;transform:scale(1.12)}
 .dt-reply time{color:#7d776d;font-size:11px}
 .dt-reply p{margin:6px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .dt-reply .dt-rdel{border:0;background:none;color:#7d776d;font-size:12px;cursor:pointer;padding:4px 0 0}
@@ -518,7 +530,7 @@ main{height:100svh;box-sizing:border-box}
 <section class="sheet" id="qaSheet">
 <button type="button" id="qaSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <textarea id="qaText" maxlength="200" placeholder="问点什么…"></textarea>
-<div class="sheet-foot"><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
+<div class="sheet-foot"><button type="button" class="mic-btn" id="micBtn" aria-label="留声"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
 </section>
 <section class="sheet" id="dmSheet">
 <button type="button" id="dmSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
@@ -532,6 +544,7 @@ main{height:100svh;box-sizing:border-box}
 <form id="form">
 <img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div class="nick-row"><input type="text" id="nickname" maxlength="16" placeholder="昵称（可改）" autocomplete="off"><span id="identityTag" style="flex:none;color:var(--muted);font-size:12px"></span></div>
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
+<div id="voiceBox"><button type="button" id="recBtn">录音</button><div id="recTime">最长60秒</div><audio id="voicePreview" controls style="display:none"></audio></div>
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
 <div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
 </form>
@@ -598,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v32</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v33</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -736,8 +749,9 @@ let noticeTimer,noticeAction=null;
 function hideNotice(){$('notice').classList.remove('show');clearTimeout(noticeTimer)}
 function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(hideNotice,6000)}
 $('notice').onclick=e=>{$('notice').classList.remove('show');if(!e.target.classList.contains('nx')&&noticeAction)noticeAction()};
-let __colorsLoaded=false;
+let __colorsLoaded=false,__voiceCleaned=false;
 async function load(fast){if(!__colorsLoaded){__colorsLoaded=true;loadNickColors().then(()=>{render();renderPhotos()})}
+  if(!__voiceCleaned){__voiceCleaned=true;sb.rpc('cleanup_expired_voice').then(async({data})=>{const paths=(data||[]).map(r=>r.path).filter(Boolean);if(paths.length){await sb.storage.from('photos').remove(paths).catch(()=>{});load()}}).catch(()=>{})}
   const q=$('search').value.trim();
   let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin').order('created_at',{ascending:false});
   if(sort==='mine')query=query.eq('user_id',user.id);
@@ -765,16 +779,45 @@ async function loadNickColors(){try{const{data}=await sb.from('visitor_profiles'
 function renderColorDots(){document.querySelectorAll('[data-colordots]').forEach(box=>{box.innerHTML=NICK_COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" class="${user&&nickColor(user.id)===c?'on':''}" aria-label="颜色"></button>`).join('')})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-color]');if(!b||!user)return;const c=b.dataset.color;nickColorMap[user.id]=c;renderColorDots();render();renderPhotos();if(detail)renderDetail(false);
   const{error}=await sb.from('visitor_profiles').upsert({user_id:user.id,color:c});if(error)toast('颜色保存失败')});
+let pendingVoice=null,mediaRec=null,recChunks=[],recStart=0,recTimer=null,voiceAudio=null,voicePlayingPath=null;
+function voiceExpired(m){return m.audio_path&&!m.is_admin&&(Date.now()-new Date(m.created_at).getTime()>24*3600*1000)}
+function voiceLeft(m){if(m.is_admin)return'永久';const ms=24*3600*1000-(Date.now()-new Date(m.created_at).getTime());if(ms<=0)return'已消失';const h=Math.floor(ms/3600000);return h>=1?h+'小时后消失':Math.max(1,Math.floor(ms/60000))+'分钟后消失'}
+function voiceBar(m){let bars='';let h=0;for(const ch of m.id)h=(h*31+ch.charCodeAt(0))>>>0;for(let i=0;i<28;i++){h=(h*1103515245+12345)>>>0;bars+=`<i style="height:${6+(h%22)}px"></i>`}
+  return `<button class="voice-bar${voicePlayingPath===m.audio_path?' playing':''}" data-voice="${m.audio_path}"><span class="voice-play">${voicePlayingPath===m.audio_path?'❚❚':'▶'}</span><span class="voice-wave">${bars}</span><span class="voice-meta">${m.audio_dur||0}″ · ${voiceLeft(m)}</span></button>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-voice]');if(!b)return;e.stopPropagation();const path=b.dataset.voice;
+  if(voiceAudio&&voicePlayingPath===path){voiceAudio.pause();voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false);return}
+  if(voiceAudio)voiceAudio.pause();
+  await ensureSigned([path]);if(!signed[path]){toast('录音加载失败');return}
+  voiceAudio=new Audio(signed[path]);voicePlayingPath=path;
+  voiceAudio.onended=()=>{voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false)};
+  voiceAudio.play().catch(()=>toast('播放失败'));render();if(detail)renderDetail(false)});
+function resetVoice(){pendingVoice=null;$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('content').style.display='';document.querySelector('.chars').style.visibility=''}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice()}else{box.style.display='block';$('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';$('caption').style.display='block';$('caption').placeholder='配一句话…（可选）'}return}
+  if(!e.target.closest('#recBtn'))return;
+  if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'audio/webm';
+    mediaRec=new MediaRecorder(stream,{mimeType:mime});recChunks=[];recStart=Date.now();
+    mediaRec.ondataavailable=ev=>{if(ev.data.size)recChunks.push(ev.data)};
+    mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);
+      const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
+      const blob=new Blob(recChunks,{type:mime});pendingVoice={blob,dur,mime};
+      $('voicePreview').src=URL.createObjectURL(blob);$('voicePreview').style.display='block';
+      $('recBtn').textContent='重录';$('recBtn').classList.remove('rec');$('recTime').textContent=dur+'秒'};
+    mediaRec.start();$('recBtn').textContent='停止';$('recBtn').classList.add('rec');$('voicePreview').style.display='none';
+    recTimer=setInterval(()=>{const sec=Math.floor((Date.now()-recStart)/1000);$('recTime').textContent=sec+'秒';if(sec>=60&&mediaRec.state==='recording')mediaRec.stop()},250);
+  }catch(err){toast('需要麦克风权限，在浏览器设置里允许')}});
 function applyFolds(root,expanded){root.querySelectorAll('.content,.caption').forEach(el=>{const btn=el.nextElementSibling;if(!btn||!btn.classList.contains('fold-btn'))return;const lh=parseFloat(getComputedStyle(el).lineHeight)||28;if(el.scrollHeight>lh*5.5){btn.style.display='';if(expanded&&expanded.includes(btn.dataset.fold)){btn.textContent='收起'}else{el.classList.add('fold');btn.textContent='展开'}}else{btn.style.display='none'}})}
 function render(){
   const q=$('search').value.trim();
   const st=captureState('#list','#list .reply-form','reply');
-  let list=messages.filter(m=>(isAdmin||!m.is_hidden)&&(sort!=='mine'||m.user_id===user.id));
+  let list=messages.filter(m=>!voiceExpired(m)&&(isAdmin||!m.is_hidden)&&(sort!=='mine'||m.user_id===user.id));
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
-    <p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>
+    ${m.audio_path?voiceBar(m):''}${m.content&&m.content!=='留声'?`<p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>`:''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
     ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
@@ -809,6 +852,23 @@ $('form').onsubmit=async e=>{
   e.preventDefault();
   const nickname=currentNick();
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
+  if(pendingVoice){
+    $('send').disabled=true;$('send').textContent='发布中…';
+    let path=null;
+    try{
+      const ext=pendingVoice.mime==='audio/mp4'?'m4a':'webm';
+      path=user.id+'/voice_'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('photos').upload(path,pendingVoice.blob,{contentType:pendingVoice.mime});
+      if(up.error)throw up.error;
+      const caption=$('caption').value.trim();
+      const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content:caption||'留声',is_admin:isAdmin,audio_path:path,audio_dur:pendingVoice.dur});
+      if(error)throw error;
+      if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
+      resetVoice();$('caption').style.display='none';$('caption').value='';setOpen(false);toast('已发布，24小时后消失');load();
+    }catch(err){if(path)await sb.storage.from('photos').remove([path]).catch(()=>{});
+      toast(err&&String(err.message).includes('voice_limit')?'今天的留声已达上限':'发布失败')}
+    $('send').disabled=false;$('send').textContent='发布';return;
+  }
   if(pendingFile){
     $('send').disabled=true;$('send').textContent='上传中…';
     let path=null;
@@ -851,7 +911,7 @@ $('list').onclick=async e=>{
       render();const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
         :await sb.from('message_likes').insert({message_id:id,user_id:user.id});
       if(error)load()}
-    else if(t.dataset.del){if(armDelete(t)){await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
+    else if(t.dataset.del){if(armDelete(t)){const m=messages.find(x=>x.id===t.dataset.del);if(m&&m.audio_path)await sb.storage.from('photos').remove([m.audio_path]).catch(()=>{});await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
     else if(t.dataset.cdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.cdel);load()}}
     else if(t.dataset.hide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.hide);load()}
     else if(t.dataset.report){const[type,id]=t.dataset.report.split(':');
@@ -1508,7 +1568,7 @@ function renderDetail(toBottom){
     if(!m){closeDetail();return}
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(m.created_at)}</span></div>
-    <p class="dt-content">${esc(m.content)}</p>
+    ${m.audio_path?voiceBar(m):''}${m.content&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}
     <div class="dt-actions"><button data-dlike="${m.id}" class="${liked?'liked':''}">${heartSvg(liked)}${lk.length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${isAdmin?`<button data-dhide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}${mine||isAdmin?`<button data-ddel="${m.id}">删除</button>`:`<button data-dreport="message:${m.id}">举报</button>`}</div>
     ${dtReplies(cs)}`;
   }else{
@@ -1571,7 +1631,7 @@ $('detailBody').onclick=async e=>{
       const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
         :await sb.from('message_likes').insert({message_id:id,user_id:user.id});
       if(error)load()}
-    else if(t.dataset.ddel){if(armDelete(t)){await sb.from('messages').delete().eq('id',t.dataset.ddel);closeDetail();load()}}
+    else if(t.dataset.ddel){if(armDelete(t)){const m=messages.find(x=>x.id===t.dataset.ddel);if(m&&m.audio_path)await sb.storage.from('photos').remove([m.audio_path]).catch(()=>{});await sb.from('messages').delete().eq('id',t.dataset.ddel);closeDetail();load()}}
     else if(t.dataset.dhide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.dhide);load()}
     else if(t.dataset.dcdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.dcdel);await sb.from('photo_comments').delete().eq('id',t.dataset.dcdel);load();loadPhotos(true)}}
     else if(t.dataset.ddelphoto){if(armDelete(t)){const x=photos.find(p=>p.id===t.dataset.ddelphoto);if(x)await sb.storage.from('photos').remove([x.path,thumbPath(x.path)]);await sb.from('photos').delete().eq('id',t.dataset.ddelphoto);toast('已删除');closeDetail();loadPhotos(true)}}
