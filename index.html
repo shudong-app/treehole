@@ -611,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v38</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v39</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -753,7 +753,7 @@ let __colorsLoaded=false,__voiceCleaned=false;
 async function load(fast){if(!__colorsLoaded){__colorsLoaded=true;loadNickColors().then(()=>{render();renderPhotos()})}
   if(!__voiceCleaned){__voiceCleaned=true;sb.rpc('cleanup_expired_voice').then(async({data})=>{const paths=(data||[]).map(r=>r.path).filter(Boolean);if(paths.length){await sb.storage.from('photos').remove(paths).catch(()=>{});load()}}).catch(()=>{})}
   const q=$('search').value.trim();
-  let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin').order('created_at',{ascending:false});
+  let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin,audio_path,audio_dur').order('created_at',{ascending:false});
   if(sort==='mine')query=query.eq('user_id',user.id);
   if(q){const like='%'+q.replace(/[%_\\]/g,'\\$&')+'%';const pat='"'+like.replace(/"/g,'\\"')+'"';query=query.or(`content.ilike.${pat},nickname.ilike.${pat}`).limit(msgLimit)}
   else query=query.limit(msgLimit);
