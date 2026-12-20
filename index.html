@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v51</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v52</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -911,6 +911,7 @@ $('list').onclick=async e=>{
   if(t.dataset.toggle){openDetail('post',t.dataset.toggle,true);return}
   if(t.dataset.fold){const p=t.previousElementSibling;const folded=p.classList.toggle('fold');t.textContent=folded?'展开':'收起';return}
   try{
+    if(t.dataset.plike){if(t.disabled)return;t.disabled=true;const id=t.dataset.plike,ex=(photoLikes[id]||[]).find(x=>x.user_id===user.id);if(ex)photoLikes[id]=photoLikes[id].filter(x=>x.user_id!==user.id);else(photoLikes[id]=photoLikes[id]||[]).push({user_id:user.id});renderPhotos();const{error}=ex?await sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):await sb.from('photo_likes').insert({photo_id:id,user_id:user.id});if(error){toast('点赞失败');loadPhotos(true)}return}
     if(t.dataset.like){if(t.disabled)return;t.disabled=true;const id=t.dataset.like,ex=(likes[id]||[]).find(x=>x.user_id===user.id);
       if(ex)likes[id]=likes[id].filter(x=>x.user_id!==user.id);else(likes[id]=likes[id]||[]).push({user_id:user.id});
       render();const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
@@ -938,7 +939,7 @@ $('adminBtn').onclick=async()=>{if(isAdmin)return;
   $('loginPanel').classList.add('open');setTimeout(()=>$('loginEmail').focus(),80);
 };
 let tab='posts',pendingFile=null;
-let photosLoaded=false,photosLoadedSort=null,photosLoadedLimit=0;
+let photoLikes={};let photosLoaded=false,photosLoadedSort=null,photosLoadedLimit=0;
 async function loadPhotos(force=false){
   if(!force&&photosLoaded&&photosLoadedSort===sort&&photosLoadedLimit>=photoLimit)return;
   let query=sb.from('photos').select('id,user_id,nickname,path,status,created_at,is_admin,caption').order('created_at',{ascending:false}).limit(photoLimit);
@@ -948,8 +949,8 @@ async function loadPhotos(force=false){
   photos=error?[]:(data||[]);if(!error){photosLoaded=true;photosLoadedSort=sort;photosLoadedLimit=photoLimit}
   photoComments={};
   const ids=photos.map(x=>x.id);
-  if(ids.length){try{const pcs=await fetchByIds('photo_comments','id,photo_id,user_id,nickname,content,created_at,is_admin','photo_id',ids);pcs.forEach(x=>(photoComments[x.photo_id]??=[]).push(x))}catch(e){}}
-  const sig=JSON.stringify(photos.map(x=>[x.id,x.status,x.caption]))+JSON.stringify(photoComments);if(sig!==window.__photoSig){window.__photoSig=sig;renderPhotos()}updateTabBadges();
+  if(ids.length){try{const pcs=await fetchByIds('photo_comments','id,photo_id,user_id,nickname,content,created_at,is_admin','photo_id',ids);pcs.forEach(x=>(photoComments[x.photo_id]??=[]).push(x));const pls=await fetchByIds('photo_likes','photo_id,user_id','photo_id',ids,false).catch(()=>[]);photoLikes={};pls.forEach(x=>(photoLikes[x.photo_id]??=[]).push(x))}catch(e){}}
+  const sig=JSON.stringify(photos.map(x=>[x.id,x.status,x.caption]))+JSON.stringify(photoComments)+JSON.stringify(photoLikes);if(sig!==window.__photoSig){window.__photoSig=sig;renderPhotos()}updateTabBadges();
 }
 let signed={},signedCache={};
 async function ensureSigned(paths){
@@ -970,7 +971,7 @@ async function renderPhotos(){
   $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
-    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button>${isAdmin||x.user_id===user.id?`<button class="no" data-delphoto="${x.id}" style="margin-left:auto">删除</button>`:''}</div></div>`).join('');
+    <div class="actions" style="margin-top:12px"><button data-plike="${x.id}" class="${(photoLikes[x.id]||[]).some(l=>l.user_id===user.id)?'liked':''}" aria-label="点赞" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="${(photoLikes[x.id]||[]).some(l=>l.user_id===user.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${(photoLikes[x.id]||[]).length||''}</button><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button>${isAdmin||x.user_id===user.id?`<button class="no" data-delphoto="${x.id}" style="margin-left:auto">删除</button>`:''}</div></div>`).join('');
   const mp=$('morePhoto');if(mp)mp.onclick=()=>{photoLimit+=60;loadPhotos()};
   applyFolds($('photoGrid'),st.folded);restoreState(st,'#photoGrid .reply-form','preply');if(detail&&detail.type==='photo')renderDetail(false);
 }
@@ -1582,7 +1583,7 @@ function renderDetail(toBottom){
     <figure class="dt-fig" data-dphoto="${x.id}">${vid?`<video controls playsinline preload="metadata" src="${signed[x.path]||''}"></video>`:`<img src="${signed[x.path]||''}" alt="">`}</figure>
     ${x.caption?`<p class="dt-content">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review" style="margin-top:14px"><button class="ok" data-dapprove="${x.id}">通过</button><button class="no" data-dreject="${x.id}">拒绝</button></div>`:''}
-    <div class="dt-actions"><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${mine||isAdmin?`<button data-ddelphoto="${x.id}">删除</button>`:''}</div>
+    <div class="dt-actions"><button data-dplike="${x.id}" class="${(photoLikes[x.id]||[]).some(l=>l.user_id===user.id)?'liked':''}">${heartSvg((photoLikes[x.id]||[]).some(l=>l.user_id===user.id))}${(photoLikes[x.id]||[]).length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${mine||isAdmin?`<button data-ddelphoto="${x.id}">删除</button>`:''}</div>
     <div class="dt-replies">${dtReplies(cs)}</div>`;
   }
   body.scrollTop=toBottom?body.scrollHeight:keep;
@@ -1634,6 +1635,7 @@ $('detailBody').onclick=async e=>{
       const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
         :await sb.from('message_likes').insert({message_id:id,user_id:user.id});
       if(error)load()}
+    else if(t.dataset.dplike){const id=t.dataset.dplike,ex=(photoLikes[id]||[]).find(x=>x.user_id===user.id);if(ex)photoLikes[id]=photoLikes[id].filter(x=>x.user_id!==user.id);else(photoLikes[id]=photoLikes[id]||[]).push({user_id:user.id});renderPhotos();renderDetail(false);const{error}=ex?await sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):await sb.from('photo_likes').insert({photo_id:id,user_id:user.id});if(error)loadPhotos(true)}
     else if(t.dataset.ddel){if(armDelete(t)){const m=messages.find(x=>x.id===t.dataset.ddel);if(m&&m.audio_path)await sb.storage.from('photos').remove([m.audio_path]).catch(()=>{});await sb.from('messages').delete().eq('id',t.dataset.ddel);closeDetail();load()}}
     else if(t.dataset.dhide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.dhide);load()}
     else if(t.dataset.dcdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.dcdel);await sb.from('photo_comments').delete().eq('id',t.dataset.dcdel);load();loadPhotos(true)}}
