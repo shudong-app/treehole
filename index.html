@@ -396,7 +396,7 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .panel-card button[style*="background:var(--ink)"]{background:var(--primary)!important;color:var(--on-primary)!important}
 #sheetClose{color:var(--muted)!important}
 .dice-btn{border-color:var(--line);color:var(--muted)}
-</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:100lvh;bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(100lvh*.20)}.gate form{margin-top:calc(100lvh*.09)}#splash{padding-top:calc(100lvh*.22)}.gate h2{position:absolute;top:calc(100lvh*.024);left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;font-weight:400;letter-spacing:.55em;text-indent:0;color:#f2ede3;text-shadow:0 0 18px rgba(255,205,130,.45),0 0 44px rgba(255,190,100,.22)}
+html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;background:var(--bg)}.pf-body{overscroll-behavior:contain}</style><style>.sheet-foot{bottom:calc(18px + env(safe-area-inset-bottom) + var(--kb,0px));transition:bottom .25s ease}</style><style>.gate,#splash{height:100lvh;bottom:auto}.gate{overflow:hidden;touch-action:none;padding-top:calc(100lvh*.20)}.gate form{margin-top:calc(100lvh*.09)}#splash{padding-top:calc(100lvh*.22)}.gate h2{position:absolute;top:calc(100lvh*.024);left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;font-weight:400;letter-spacing:.55em;text-indent:0;color:#f2ede3;text-shadow:0 0 18px rgba(255,205,130,.45),0 0 44px rgba(255,190,100,.22)}
 #gateForm{position:absolute;inset:0;margin:0;width:auto}
 #gateCode{position:absolute;top:calc(100lvh*.36);left:50%;width:min(48vw,200px);transform:translate(-50%,6px)}
 .gate.asking #gateCode{transform:translate(-50%,0)}
@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v54</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v55</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1481,7 +1481,7 @@ function renderBell(){const list=allNotifs();
 function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
-function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel'||pn.id==='dmPanel')return;pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
+function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel'||pn.id==='dmPanel')return;pn.style.height=vv.height+'px';pn.style.top=vv.offsetTop+'px'});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
 function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').placeholder=$('dmInput').placeholder;$('dmMax').textContent=$('dmInput').maxLength;$('dmChars').textContent=$('dmText').value.length;$('dmSheet').classList.add('open');$('dmText').focus({preventScroll:true})}
