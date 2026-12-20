@@ -598,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v27</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v28</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -889,7 +889,7 @@ let signed={},signedCache={};
 async function ensureSigned(paths){
   const now=Date.now();const need=paths.filter(pth=>!signedCache[pth]||signedCache[pth].exp-now<300000);
   for(let i=0;i<need.length;i+=100){const chunk=need.slice(i,i+100);const{data}=await sb.storage.from('photos').createSignedUrls(chunk,3600);(data||[]).forEach((d,j)=>{if(d.signedUrl)signedCache[chunk[j]]={url:d.signedUrl,exp:now+3600000}})}
-  signed={};paths.forEach(pth=>signed[pth]=signedCache[pth]?.url||'');
+  paths.forEach(pth=>signed[pth]=signedCache[pth]?.url||'');
 }
 window.refreshSigned=async(path,el)=>{delete signedCache[path];await ensureSigned([path]);if(signed[path])el.src=signed[path]};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&photos.length&&Object.values(signedCache).some(v=>v.exp-Date.now()<600000))renderPhotos()});
@@ -1526,6 +1526,7 @@ function openDetail(type,id,focus){
   detail={type,id};
   if(type==='post')markReplySeen(id,comments[id]||[]);else markReplySeen(id,photoComments[id]||[]);
   renderDetail(false);
+  if(type==='photo'){const x=photos.find(p=>p.id===id);if(x)ensureSigned([x.path]).then(()=>{if(detail&&detail.id===id)renderDetail(false)})}
   $('detailBody').scrollTop=0;
   $('detailPanel').classList.add('open');syncBodyLock();fitPanels();
   if(focus)setTimeout(()=>$('detailInput').focus({preventScroll:true}),60);
