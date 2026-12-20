@@ -530,7 +530,7 @@ main{height:100svh;box-sizing:border-box}
 <section class="sheet" id="qaSheet">
 <button type="button" id="qaSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <textarea id="qaText" maxlength="200" placeholder="问点什么…"></textarea>
-<div class="sheet-foot"><button type="button" class="mic-btn" id="micBtn" aria-label="留声"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
+<div class="sheet-foot"><span class="chars"><span id="qaChars">0</span>/200</span><button class="send" id="qaSend" type="button">发送</button></div>
 </section>
 <section class="sheet" id="dmSheet">
 <button type="button" id="dmSheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
@@ -546,7 +546,7 @@ main{height:100svh;box-sizing:border-box}
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
 <div id="voiceBox"><button type="button" id="recBtn">录音</button><div id="recTime">最长60秒</div><audio id="voicePreview" controls style="display:none"></audio></div>
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
-<div class="sheet-foot"><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
+<div class="sheet-foot"><button type="button" class="mic-btn" id="micBtn" aria-label="留声"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
 </form>
 </section>
 <nav class="bottomnav">
@@ -611,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v33</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v34</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
