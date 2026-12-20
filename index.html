@@ -442,7 +442,7 @@ main{height:100svh;box-sizing:border-box}
 .dt-actions .sp{flex:1}
 .dt-reply{padding:16px 0;border-bottom:1px solid #161616}
 .dt-reply .dt-rmeta{display:flex;align-items:baseline;gap:8px}
-.dt-reply b{font-size:14px;font-weight:600}
+.dt-reply{padding:18px 0}.dt-reply b{font-size:13px;font-weight:600}.dt-reply p{margin-top:10px}.dt-reply .dt-rdel{margin-left:auto;padding:0}.color-dots{display:flex;gap:10px;flex-wrap:wrap;padding:14px 0 2px}.color-dots button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.color-dots button.on{border-color:#f0e8d8;transform:scale(1.12)}
 .dt-reply time{color:#7d776d;font-size:11px}
 .dt-reply p{margin:6px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .dt-reply .dt-rdel{border:0;background:none;color:#7d776d;font-size:12px;cursor:pointer;padding:4px 0 0}
@@ -563,7 +563,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="pf-body">
 <div id="meIdentityCard"><div class="me-card" style="margin-top:18px">
 <div style="padding:14px 0 16px"><div class="nick-row"><input class="me-input" id="meNick" maxlength="16" autocomplete="off"><button type="button" id="diceMe" class="dice-btn" aria-label="随机昵称"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg></button></div>
-<button class="me-btn" id="meNickSave">保存昵称</button></div></div>
+<div class="color-dots" data-colordots></div><button class="me-btn" id="meNickSave">保存昵称</button></div></div>
 <div class="me-card" style="margin-top:14px"><div class="me-row" id="mePassRow"><b>暗号</b><span id="mePassState">未设置 ›</span></div>
 <div id="mePassBox" style="display:none;padding:4px 0 16px">
 <div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:10px">暗号对上，人就回来。</div>
@@ -598,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v26</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v27</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -642,7 +642,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="adm-sub" style="margin-top:0">进入概览</div><div class="adm-hint" id="usageOverview" style="margin:0 0 14px">-</div><div class="adm-sub" style="margin-top:0">存储空间</div>
 <div class="storage-bar"><i id="storageFill" style="width:0%"></i></div>
 <div class="adm-hint" id="storageText" style="margin-top:2px"></div></div><div id="admNickSec">
-<div class="adm-sub" style="margin-top:0">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">管理员铭牌</div>
+<div class="adm-sub" style="margin-top:0">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">昵称颜色</div><div class="color-dots" data-colordots></div><div class="adm-sub">管理员铭牌</div>
 <div class="add-code"><input id="badgeInput" maxlength="6" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div></div><div id="admAnnSec">
 <div class="adm-sub" style="margin-top:0">公告</div>
@@ -736,7 +736,8 @@ let noticeTimer,noticeAction=null;
 function hideNotice(){$('notice').classList.remove('show');clearTimeout(noticeTimer)}
 function showNotice(text,action){const n=$('notice');n.innerHTML=esc(text)+'<span class="nx">✕</span>';n.classList.add('show');noticeAction=action;clearTimeout(noticeTimer);noticeTimer=setTimeout(hideNotice,6000)}
 $('notice').onclick=e=>{$('notice').classList.remove('show');if(!e.target.classList.contains('nx')&&noticeAction)noticeAction()};
-async function load(fast){
+let __colorsLoaded=false;
+async function load(fast){if(!__colorsLoaded){__colorsLoaded=true;loadNickColors().then(()=>{render();renderPhotos()})}
   const q=$('search').value.trim();
   let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin').order('created_at',{ascending:false});
   if(sort==='mine')query=query.eq('user_id',user.id);
@@ -757,6 +758,13 @@ async function load(fast){
   if(fast){initSeen();render();updateTabBadges();fetchExtra();return}
   await fetchExtra();
 }
+const NICK_COLORS=['#c9b183','#8fb4c7','#9db98a','#c98a6b','#b39dc7','#a8a29e','#7fb5b0','#c7a17a','#94a3c7','#c78ba7','#a3c78b','#c7b458'];
+let nickColorMap={};
+function nickColor(uid){if(!uid)return'';if(nickColorMap[uid])return nickColorMap[uid];let h=0;for(const ch of uid)h=(h*31+ch.charCodeAt(0))>>>0;return NICK_COLORS[h%NICK_COLORS.length]}
+async function loadNickColors(){try{const{data}=await sb.from('visitor_profiles').select('user_id,color');(data||[]).forEach(r=>{if(r.color)nickColorMap[r.user_id]=r.color});renderColorDots()}catch(e){}}
+function renderColorDots(){document.querySelectorAll('[data-colordots]').forEach(box=>{box.innerHTML=NICK_COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" class="${user&&nickColor(user.id)===c?'on':''}" aria-label="颜色"></button>`).join('')})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-color]');if(!b||!user)return;const c=b.dataset.color;nickColorMap[user.id]=c;renderColorDots();render();renderPhotos();if(detail)renderDetail(false);
+  const{error}=await sb.from('visitor_profiles').upsert({user_id:user.id,color:c});if(error)toast('颜色保存失败')});
 function applyFolds(root,expanded){root.querySelectorAll('.content,.caption').forEach(el=>{const btn=el.nextElementSibling;if(!btn||!btn.classList.contains('fold-btn'))return;const lh=parseFloat(getComputedStyle(el).lineHeight)||28;if(el.scrollHeight>lh*5.5){btn.style.display='';if(expanded&&expanded.includes(btn.dataset.fold)){btn.textContent='收起'}else{el.classList.add('fold');btn.textContent='展开'}}else{btn.style.display='none'}})}
 function render(){
   const q=$('search').value.trim();
@@ -765,7 +773,7 @@ function render(){
   $('count').textContent=list.length?list.length+' 条':'';
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
+    return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
     <p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
@@ -893,7 +901,7 @@ async function renderPhotos(){
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p><button class="fold-btn" data-fold="${x.id}" style="display:none">展开</button>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
@@ -1489,7 +1497,7 @@ function panelSwipe(panelId,onSwipe){const pn=$(panelId);let sx=null,sy=null,dx=
 let detail=null;
 const heartSvg=f=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>`;
 const replySvg=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>`;
-function dtReplies(cs){return cs.map(c=>`<div class="dt-reply"><div class="dt-rmeta"><b${c.user_id===user.id?'':` data-dm="${c.user_id}" data-nick="${esc(c.nickname)}"`}>${esc(c.nickname)}</b>${c.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<time>${when(c.created_at)}</time></div><p>${esc(c.content)}</p>${c.user_id===user.id||isAdmin?`<button class="dt-rdel" data-dcdel="${c.id}">删除</button>`:`<button class="dt-rdel" data-dreport="${detail.type==='post'?'comment':'photo_comment'}:${c.id}">举报</button>`}</div>`).join('')}
+function dtReplies(cs){return cs.map(c=>`<div class="dt-reply"><div class="dt-rmeta"><b style="color:${nickColor(c.user_id)}"${c.user_id===user.id?'':` data-dm="${c.user_id}" data-nick="${esc(c.nickname)}"`}>${esc(c.nickname)}</b>${c.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<time>${when(c.created_at)}</time>${c.user_id===user.id||isAdmin?`<button class="dt-rdel" data-dcdel="${c.id}">删除</button>`:`<button class="dt-rdel" data-dreport="${detail.type==='post'?'comment':'photo_comment'}:${c.id}">举报</button>`}</div><p>${esc(c.content)}</p></div>`).join('')}
 function renderDetail(toBottom){
   if(!detail)return;
   const body=$('detailBody');const keep=body.scrollTop;
@@ -1497,7 +1505,7 @@ function renderDetail(toBottom){
     const m=messages.find(x=>x.id===detail.id);
     if(!m){closeDetail();return}
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
-    body.innerHTML=`<div class="dt-meta"><span class="dt-name"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(m.created_at)}</span></div>
+    body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(m.created_at)}</span></div>
     <p class="dt-content">${esc(m.content)}</p>
     <div class="dt-actions"><button data-dlike="${m.id}" class="${liked?'liked':''}">${heartSvg(liked)}${lk.length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${isAdmin?`<button data-dhide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}${mine||isAdmin?`<button data-ddel="${m.id}">删除</button>`:`<button data-dreport="message:${m.id}">举报</button>`}</div>
     ${dtReplies(cs)}`;
@@ -1505,7 +1513,7 @@ function renderDetail(toBottom){
     const x=photos.find(p=>p.id===detail.id);
     if(!x){closeDetail();return}
     const cs=photoComments[x.id]||[],mine=x.user_id===user.id,vid=/\.(mp4|webm|mov)$/i.test(x.path);
-    body.innerHTML=`<div class="dt-meta"><span class="dt-name"${mine?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}</span>${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(x.created_at)}</span></div>
+    body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${nickColor(x.user_id)}"${mine?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}</span>${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(x.created_at)}</span></div>
     <figure class="dt-fig" data-dphoto="${x.id}">${vid?`<video controls playsinline preload="metadata" src="${signed[x.path]||''}"></video>`:`<img src="${signed[x.path]||''}" alt="">`}</figure>
     ${x.caption?`<p class="dt-content">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review" style="margin-top:14px"><button class="ok" data-dapprove="${x.id}">通过</button><button class="no" data-dreject="${x.id}">拒绝</button></div>`:''}
