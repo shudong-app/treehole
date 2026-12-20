@@ -427,7 +427,8 @@ main{height:100svh;box-sizing:border-box}
 #content,#dmText,#qaText{border:0!important}#dmText,#qaText{margin-top:54px}.sheet textarea{height:calc(100dvh - var(--kb,0px) - 215px);min-height:120px}
 .dm-foot input{background:transparent!important;border:0!important;border-bottom:1px solid #262626!important;border-radius:0!important;padding:11px 2px!important}
 .dm-msg{background:#101010!important;color:var(--ink)!important}.dm-msg.me{background:rgba(201,177,131,.16)!important;border:1px solid rgba(201,177,131,.28);color:var(--ink)!important}.qa-msg.me{color:var(--ink)!important}
-#detailPanel{z-index:58}#detailPanel.open{height:calc(100dvh - var(--kb,0px))!important;top:0!important;transform:none!important}#dmPanel{z-index:62}
+#detailPanel{z-index:58}#detailPanel.open,#dmPanel.open{height:calc(100dvh - var(--kb,0px))!important;top:0!important;transform:none!important}
+.dm-foot{align-items:flex-end!important}.dm-foot textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;max-height:96px;padding:8px 2px}.dm-foot textarea::placeholder{color:#6f6a61}#dmSendBtn{flex:none;color:#c9b183}#dmSendBtn:disabled{color:#57534b}#dmPanel{z-index:62}
 #detailBody{padding:6px 22px 24px;overflow-y:auto;overscroll-behavior:contain}
 .dt-meta{display:flex;align-items:baseline;gap:10px}
 .dt-name{font-size:15px;font-weight:600}
@@ -550,7 +551,7 @@ main{height:100svh;box-sizing:border-box}
 <section class="panel-full" id="dmPanel">
 <div class="pf-head"><button id="dmBack" aria-label="返回" style="display:none">‹</button><span id="dmHeadSpace" style="min-width:36px"></span><h3 id="dmTitle">私信</h3><button id="echoClear" style="display:none;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 4px">清空</button><button id="dmClose" aria-label="关闭">×</button></div>
 <div class="pf-body" id="dmBody"></div>
-<form class="dm-foot" id="dmForm"><input id="dmInput" maxlength="500" placeholder="发私信…" autocomplete="off" readonly></form>
+<form class="dm-foot" id="dmForm"><textarea id="dmInput" maxlength="500" rows="1" placeholder="发私信…"></textarea><button id="dmSendBtn" type="submit" disabled>发送</button></form>
 </section>
 <section class="panel-full" id="detailPanel">
 <div class="pf-head"><button id="detailBack" aria-label="返回">‹</button><h3></h3><span style="min-width:36px"></span></div>
@@ -597,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v24</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v25</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -788,7 +789,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px')};
+    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px')};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
@@ -1405,12 +1406,14 @@ function renderBell(){const list=allNotifs();
 function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
-function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel')return;pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
+function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel'||pn.id==='dmPanel')return;pn.style.height=vv.height+'px';pn.style.setProperty('--vvtop',vv.offsetTop+'px')});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
 function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').placeholder=$('dmInput').placeholder;$('dmMax').textContent=$('dmInput').maxLength;$('dmChars').textContent=$('dmText').value.length;$('dmSheet').classList.add('open');$('dmText').focus({preventScroll:true})}
 function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
-$('dmInput').addEventListener('click',dmOpenSheet);
+function dmGrow(){const t=$('dmInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('dmSendBtn').disabled=!t.value.trim()}
+$('dmInput').addEventListener('input',dmGrow);
+$('dmInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('dmPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('dmSheetClose').onclick=dmCloseSheet;
 $('dmText').addEventListener('blur',()=>setTimeout(()=>{if($('dmSheet').classList.contains('open')&&document.activeElement!==$('dmText'))dmCloseSheet()},80));
 $('dmText').addEventListener('input',()=>$('dmChars').textContent=$('dmText').value.length);
@@ -1461,8 +1464,8 @@ async function dmLoadThread(){if(!dmConv)return;try{const data=await fetchAll('d
   $('dmBody').innerHTML='<div class="dm-thread">'+((data||[]).map(m=>`<div class="dm-msg${m.sender_id===user.id?' me':''}">${esc(m.content)}</div>`).join('')||'<div class="pf-empty">打个招呼吧</div>')+'</div>';
   $('dmBody').scrollTop=$('dmBody').scrollHeight}catch(e){}}
 $('dmForm').onsubmit=async e=>{e.preventDefault();const v=$('dmInput').value.trim();if(!v)return;
-  if(echoDm){$('dmInput').value='';window.qaMsgs=[...(window.qaMsgs||[]),{user_id:user.id,nickname:currentNick(),role:'user',content:v,created_at:new Date().toISOString()}];openEchoDm();try{const{error}=await sb.from('qa_messages').insert({user_id:user.id,nickname:currentNick(),role:'user',content:v});if(error)throw error;await loadQa();openEchoDm()}catch(err){await loadQa();openEchoDm();toast(String(err.message||'').includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败')}return}
-  if(!dmConv)return;$('dmInput').value='';const th=document.querySelector('.dm-thread');if(th){th.querySelector('.pf-empty')?.remove();const d=document.createElement('div');d.className='dm-msg me';d.textContent=v;th.appendChild(d);$('dmBody').scrollTop=$('dmBody').scrollHeight}
+  if(echoDm){$('dmInput').value='';dmGrow();window.qaMsgs=[...(window.qaMsgs||[]),{user_id:user.id,nickname:currentNick(),role:'user',content:v,created_at:new Date().toISOString()}];openEchoDm();try{const{error}=await sb.from('qa_messages').insert({user_id:user.id,nickname:currentNick(),role:'user',content:v});if(error)throw error;await loadQa();openEchoDm()}catch(err){await loadQa();openEchoDm();toast(String(err.message||'').includes('qa_daily_limit')?'今天问得够多了，明天再来':'发送失败')}return}
+  if(!dmConv)return;$('dmInput').value='';dmGrow();const th=document.querySelector('.dm-thread');if(th){th.querySelector('.pf-empty')?.remove();const d=document.createElement('div');d.className='dm-msg me';d.textContent=v;th.appendChild(d);$('dmBody').scrollTop=$('dmBody').scrollHeight}
   try{await sb.from('dm_messages').insert({conversation_id:dmConv.id,sender_id:user.id,nickname:myNick(),content:v});
     const upd={last_text:v,last_at:new Date().toISOString()};upd[dmConv.user_a===user.id?'nick_a':'nick_b']=myNick();
     await sb.from('dm_conversations').update(upd).eq('id',dmConv.id);await dmLoadThread()}catch(err){toast('发送失败')}};
