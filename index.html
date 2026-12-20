@@ -1556,10 +1556,8 @@ i===0?x.moveTo(i,y):x.lineTo(i,y)}
 const gr=x.createLinearGradient(0,0,520,0),a=.65-k*.06;
 gr.addColorStop(0,'rgba(201,177,131,0)');gr.addColorStop(.25,`rgba(201,177,131,${a})`);
 gr.addColorStop(.5,`rgba(240,226,196,${a+.15})`);gr.addColorStop(.75,`rgba(201,177,131,${a})`);gr.addColorStop(1,'rgba(201,177,131,0)');
-x.strokeStyle=gr;x.lineWidth=k===0?1.8:1.1;x.shadowColor='rgba(201,177,131,.18)';x.shadowBlur=k<3?3:0;x.stroke()}
+x.strokeStyle=gr;x.lineWidth=k===0?1.8:1.1;x.shadowBlur=0;x.stroke()}
 x.shadowBlur=0;
-const g=x.createRadialGradient(260,70,0,260,70,42);g.addColorStop(0,`rgba(240,226,196,${.14*breathe})`);g.addColorStop(1,'rgba(240,226,196,0)');
-x.fillStyle=g;x.beginPath();x.arc(260,70,42,0,7);x.fill();
 requestAnimationFrame(draw)}draw()})()</script><script>
 let passRemind=null,passRemindText='欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。',passRemindOn=true;
 async function loadPassRemindCfg(){try{const{data}=await sb.from('settings').select('key,value').in('key',['pass_remind_text','pass_remind_on']);(data||[]).forEach(r=>{if(r.key==='pass_remind_text'&&r.value)passRemindText=r.value;if(r.key==='pass_remind_on')passRemindOn=r.value!=='0'});const inp=document.getElementById('passRemindInput');if(inp&&document.activeElement!==inp)inp.value=passRemindText;const t=document.getElementById('passRemindToggle');if(t)t.textContent=passRemindOn?'开':'关'}catch(e){}}
