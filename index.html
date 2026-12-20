@@ -439,7 +439,8 @@ main{height:100svh;box-sizing:border-box}
 .dt-content{margin:14px 0 0;font-size:17px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .dt-fig{margin:14px 0 0;border-radius:14px;overflow:hidden;background:#101010}
 .dt-fig img,.dt-fig video{width:100%;display:block;max-height:68dvh;object-fit:contain}
-.dt-actions{display:flex;align-items:center;gap:28px;margin-top:18px;padding:14px 0;border-top:1px solid #1d1d1d;border-bottom:1px solid #1d1d1d}
+.dt-actions{display:flex;align-items:center;gap:28px;margin-top:18px;padding:14px 0;border-bottom:1px solid #262626}
+.dt-reply{padding-left:18px}.dt-reply p{font-size:15px;color:#d8d2c6}
 .dt-actions button{border:0;background:none;color:#7d776d;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 0}
 .dt-actions button.liked{color:var(--red)}
 .dt-actions .sp{flex:1}
@@ -614,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v50</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v51</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -968,10 +969,8 @@ async function renderPhotos(){
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
-    ${x.caption?`<p class="caption">${esc(x.caption)}</p><button class="fold-btn" data-fold="${x.id}" style="display:none">展开</button>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
-    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button></div>
-    ${isAdmin||x.user_id===user.id?`<div class="review"><button class="no" data-delphoto="${x.id}">删除</button></div>`:''}</div>`).join('');
+    <div class="actions" style="margin-top:12px"><button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${(photoComments[x.id]||[]).length||''}${hasUnreadReply(x.user_id,photoComments[x.id]||[],x.id)?'<span class="dot"></span>':''}</button>${isAdmin||x.user_id===user.id?`<button class="no" data-delphoto="${x.id}" style="margin-left:auto">删除</button>`:''}</div></div>`).join('');
   const mp=$('morePhoto');if(mp)mp.onclick=()=>{photoLimit+=60;loadPhotos()};
   applyFolds($('photoGrid'),st.folded);restoreState(st,'#photoGrid .reply-form','preply');if(detail&&detail.type==='photo')renderDetail(false);
 }
