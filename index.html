@@ -572,7 +572,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div></div><div id="admAnnSec">
 <div class="adm-sub" style="margin-top:0">公告</div>
 <textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
-<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div><div class="adm-sub">系统通知</div><textarea id="noticeInput" maxlength="500" placeholder="发到所有人通知列表"></textarea><div class="add-row"><button id="noticeSend" type="button">发送</button></div></div><div id="admPassSec">
+<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div><div class="adm-sub">系统通知</div><textarea id="noticeInput" maxlength="500" placeholder="发到通知列表"></textarea><div class="add-row"><button id="noticeTemp" type="button">临时</button><button id="noticePerm" type="button">永久</button><button id="noticeSend" type="button">发送</button></div><div id="permNoticeList"></div></div><div id="admPassSec">
 <div class="adm-sub" style="margin-top:0">暗号 <span id="passCount" style="color:var(--muted);font-weight:400"></span></div>
 <div id="passList"></div>
 <button class="adm-btn" id="freezeRecovery">冻结找回</button>
@@ -1572,11 +1572,17 @@ passRemind={stage,unread:data!==true&&!r.read.includes(stage),show:!r.del.includ
 updateBellBadge()}catch(e){}}
 let sysNotices=[];
 function noticeState(){try{return JSON.parse(localStorage.getItem('th_notices')||'{"read":[],"del":[]}')}catch(e){return{read:[],del:[]}}}
-async function loadNotices(){try{const{data}=await sb.from('system_notices').select('id,content,created_at').order('created_at',{ascending:false}).limit(50);sysNotices=data||[];updateBellBadge();if(document.getElementById('bellPanel').classList.contains('open'))renderBell()}catch(e){}}
+async function loadNotices(){try{const{data}=await sb.from('system_notices').select('id,content,created_at,permanent').order('created_at',{ascending:false}).limit(50);sysNotices=(data||[]).filter(n=>n.permanent||Date.now()-new Date(n.created_at)<30*864e5);updateBellBadge();renderPermNotices();if(isAdmin)sb.from('system_notices').delete().eq('permanent',false).lt('created_at',new Date(Date.now()-30*864e5).toISOString()).then(()=>{});if(document.getElementById('bellPanel').classList.contains('open'))renderBell()}catch(e){}}
+function renderPermNotices(){const box=document.getElementById('permNoticeList');if(!box)return;box.innerHTML='';sysNotices.filter(n=>n.permanent).forEach(n=>{const d=document.createElement('div');d.className='adm-hint';d.style.display='flex';d.style.justifyContent='space-between';d.style.gap='10px';const s=document.createElement('span');s.textContent='永久 · '+n.content;const b=document.createElement('button');b.textContent='删除';b.onclick=async()=>{const{error}=await sb.from('system_notices').delete().eq('id',n.id);if(error)toast('删除失败');else{toast('已删除');loadNotices()}};d.append(s,b);box.appendChild(d)})}
+let noticePermanent=false;
+function paintNoticeKind(){document.getElementById('noticeTemp').style.opacity=noticePermanent?.45:1;document.getElementById('noticePerm').style.opacity=noticePermanent?1:.45}
+document.getElementById('noticeTemp').onclick=()=>{noticePermanent=false;paintNoticeKind()};
+document.getElementById('noticePerm').onclick=()=>{noticePermanent=true;paintNoticeKind()};
+paintNoticeKind();
 function unreadNotices(){const s=noticeState();return sysNotices.filter(n=>!s.read.includes(n.id)&&!s.del.includes(n.id)).length}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemind&&passRemind.unread?1:0)+unreadNotices())}
 setInterval(loadNotices,60000);setTimeout(loadNotices,3000);
-document.getElementById('noticeSend').onclick=async()=>{const v=document.getElementById('noticeInput').value.trim();if(!v)return;const{error}=await sb.from('system_notices').insert({content:v});if(error)toast('发送失败');else{document.getElementById('noticeInput').value='';toast('系统通知已发送');loadNotices()}};
+document.getElementById('noticeSend').onclick=async()=>{const v=document.getElementById('noticeInput').value.trim();if(!v)return;const{error}=await sb.from('system_notices').insert({content:v,permanent:noticePermanent});if(error)toast('发送失败');else{document.getElementById('noticeInput').value='';toast('系统通知已发送');loadNotices()}};
 const _renderBell=renderBell;
 renderBell=function(){_renderBell();const list0=document.getElementById('bellList');const ns=noticeState();
 sysNotices.filter(n=>!ns.del.includes(n.id)).slice().reverse().forEach(n=>{const empty=list0.querySelector('.pf-empty');if(empty)empty.remove();
