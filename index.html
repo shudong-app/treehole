@@ -572,7 +572,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div></div><div id="admAnnSec">
 <div class="adm-sub" style="margin-top:0">公告</div>
 <textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
-<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div></div><div id="admPassSec">
+<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div><div class="adm-sub">系统通知</div><textarea id="noticeInput" maxlength="500" placeholder="发到所有人通知列表"></textarea><div class="add-row"><button id="noticeSend" type="button">发送</button></div></div><div id="admPassSec">
 <div class="adm-sub" style="margin-top:0">暗号 <span id="passCount" style="color:var(--muted);font-weight:400"></span></div>
 <div id="passList"></div>
 <button class="adm-btn" id="freezeRecovery">冻结找回</button>
@@ -1570,9 +1570,25 @@ r.read=r.read||[];r.del=r.del||[];
 const days=(Date.now()-r.first)/864e5;const stage=days>=14?14:days>=3?3:0;
 passRemind={stage,unread:data!==true&&!r.read.includes(stage),show:!r.del.includes(stage)&&!(data===true&&!r.read.includes(stage)),has:data===true};
 updateBellBadge()}catch(e){}}
-function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemind&&passRemind.unread?1:0))}
+let sysNotices=[];
+function noticeState(){try{return JSON.parse(localStorage.getItem('th_notices')||'{"read":[],"del":[]}')}catch(e){return{read:[],del:[]}}}
+async function loadNotices(){try{const{data}=await sb.from('system_notices').select('id,content,created_at').order('created_at',{ascending:false}).limit(50);sysNotices=data||[];updateBellBadge();if(document.getElementById('bellPanel').classList.contains('open'))renderBell()}catch(e){}}
+function unreadNotices(){const s=noticeState();return sysNotices.filter(n=>!s.read.includes(n.id)&&!s.del.includes(n.id)).length}
+function updateBellBadge(){setNavBadge('navBell',unreadReplies().length+(passRemind&&passRemind.unread?1:0)+unreadNotices())}
+setInterval(loadNotices,60000);setTimeout(loadNotices,3000);
+document.getElementById('noticeSend').onclick=async()=>{const v=document.getElementById('noticeInput').value.trim();if(!v)return;const{error}=await sb.from('system_notices').insert({content:v});if(error)toast('发送失败');else{document.getElementById('noticeInput').value='';toast('系统通知已发送');loadNotices()}};
 const _renderBell=renderBell;
-renderBell=function(){_renderBell();if(!passRemind||!passRemind.show)return;const list=document.getElementById('bellList');
+renderBell=function(){_renderBell();const list0=document.getElementById('bellList');const ns=noticeState();
+sysNotices.filter(n=>!ns.del.includes(n.id)).slice().reverse().forEach(n=>{const empty=list0.querySelector('.pf-empty');if(empty)empty.remove();
+const unread=!ns.read.includes(n.id);const div=document.createElement('div');div.className='notif-row';
+div.innerHTML='<button class="dm-del">删除</button><div class="notif-item'+(unread?'':' read')+'">'+(unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>')+'<div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text"></div></div></div>';
+div.querySelector('.ni-text').textContent=n.content;list0.prepend(div);
+const item=div.querySelector('.notif-item');let sx=0,sy=0;
+item.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+item.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<Math.abs(dy))return;if(dx<-50)item.classList.add('swiped');else if(dx>50)item.classList.remove('swiped')},{passive:true});
+div.querySelector('.dm-del').onclick=()=>{const s=noticeState();s.del.push(n.id);localStorage.setItem('th_notices',JSON.stringify(s));renderBell();updateBellBadge()};
+item.onclick=()=>{if(item.classList.contains('swiped')){item.classList.remove('swiped');return}const s=noticeState();if(!s.read.includes(n.id))s.read.push(n.id);localStorage.setItem('th_notices',JSON.stringify(s));renderBell();updateBellBadge()}});
+if(!passRemind||!passRemind.show)return;const list=document.getElementById('bellList');
 const empty=list.querySelector('.pf-empty');if(empty)empty.remove();
 const div=document.createElement('div');div.className='notif-row';
 div.innerHTML='<button class="dm-del" id="passRemindDel">删除</button><div class="notif-item'+(passRemind.unread?'':' read')+'" id="passRemindItem">'+(passRemind.unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>')+'<div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text">欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。</div></div></div>';
