@@ -405,8 +405,8 @@ button[style*="#f1f2ef"]{background:var(--raised)!important;color:var(--ink)!imp
 .gate.has-code button{animation:arrowBreath 1.6s ease-in-out infinite}
 @keyframes arrowBreath{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.38)}}
 .gate h2 img{display:block;width:min(29vw,120px);height:auto;mix-blend-mode:screen}
-.gate h2 img{animation:titleBreath 4.8s ease-in-out infinite}
-@keyframes titleBreath{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.18)}}
+.gate h2 img{animation:titleBreath 5.6s ease-in-out infinite}
+@keyframes titleBreath{0%,100%{filter:brightness(.82);opacity:.82;transform:scale(1)}50%{filter:brightness(1.28);opacity:1;transform:scale(1.025)}}
 .title-silk{animation:dustIn 1.8s ease both;position:absolute;left:50%;top:50%;width:220%;height:118%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .title-silk circle{fill:#ffe6b8;opacity:0;filter:drop-shadow(0 0 2px rgba(255,210,140,.7));animation:titleDust var(--dur,4s) ease-in-out infinite}
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
