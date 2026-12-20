@@ -598,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v29</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v30</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -898,11 +898,11 @@ setInterval(()=>{if(photos.length&&Object.values(signedCache).some(v=>v.exp-Date
 async function renderPhotos(){
   const st=captureState('#photoGrid','#photoGrid .reply-form','preply');
   const visible=photos.filter(x=>(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id));
-  if(visible.length)await ensureSigned(visible.map(x=>isVid(x)?x.path:thumbPath(x.path)));
+  if(visible.length)await ensureSigned(visible.flatMap(x=>isVid(x)?[x.path]:[thumbPath(x.path),x.path]));
   $('photoEmpty').style.display=visible.length?'none':'block';
   if(isAdmin){const n=photos.filter(x=>x.status==='pending').length;$('photoEmpty').textContent=n?`有 ${n} 张待审核`:'暂无照片';$('photoEmpty').style.display=n&&!visible.length?'block':$('photoEmpty').style.display}
   const isVid=x=>/\.(mp4|webm|mov)$/i.test(x.path);
-  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
+  $('photoGrid').innerHTML=visible.map(x=>`<div class="cell"><div class="meta"><b style="color:${nickColor(x.user_id)}"${x.user_id===user.id?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</b><span>${when(x.created_at)}</span></div><figure data-photo="${x.id}">${isVid(x)?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)" style="width:100%;display:block"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}
     ${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
     ${x.caption?`<p class="caption">${esc(x.caption)}</p><button class="fold-btn" data-fold="${x.id}" style="display:none">展开</button>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
