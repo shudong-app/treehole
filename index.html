@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v52</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v53</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1245,7 +1245,7 @@ function renderCodes(){
   $('codeCount').textContent=codesCache.length?`共 ${codesCache.length} 个`:'';
   $('codeList').innerHTML=list.length?list.map(c=>{const u=usageCache[c.code];const stale=u&&(Date.now()-new Date(u.last)>30*864e5);
     const usage=u?`最后进入 ${fmtLast(u.last)} · ${u.devices} 台设备${u.ip&&!stale?' · IP '+esc(u.ip):''}`:'从未使用';
-    return `<div class="code-item"${stale||!u?' style="opacity:.55"':''}><div class="code-main"><div class="code-value">${esc(c.code)}</div><div class="code-label">${esc(c.label||'未备注')}</div><div class="code-sub">${usage}${c.created_at?' · 建于 '+new Date(c.created_at).toLocaleDateString():''}</div></div><button class="copy" data-copy="${esc(c.code)}">复制</button><button class="del" data-delcode="${c.id}">删除</button></div>`}).join('')
+    return `<div class="code-item"${stale||!u?' style="opacity:.55"':''}><div class="code-main"><div class="code-value">${esc(c.code)}</div><div class="code-label">${esc(c.label||'未备注')}${c.frozen?' · 已冻结':''}</div><div class="code-sub">${usage}${c.created_at?' · 建于 '+new Date(c.created_at).toLocaleDateString():''}</div></div><button class="copy" data-copy="${esc(c.code)}">复制</button><button class="copy" data-freeze="${c.id}" data-v="${c.frozen?0:1}">${c.frozen?'解冻':'冻结'}</button><button class="del" data-delcode="${c.id}">删除</button></div>`}).join('')
     :`<div class="sub">${q?'没有找到这个口令':'还没有口令，在上面添加一个'}</div>`;
 }
 $('codeSearch').addEventListener('input',renderCodes);
@@ -1307,6 +1307,7 @@ async function openPanel(){
 $('codeList').onclick=async e=>{
   const cp=e.target.closest('[data-copy]');
   if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast('口令已复制')}catch(err){toast(cp.dataset.copy)}return}
+  const fz=e.target.closest('[data-freeze]');if(fz){const v=fz.dataset.v==='1';if(v&&!confirm('冻结这个口令？用它的人立刻进不来，已在里面的人也看不到内容。'))return;const{error}=await sb.from('passcodes').update({frozen:v}).eq('id',fz.dataset.freeze);toast(error?'操作失败':v?'已冻结':'已解冻');openPanel();return}
   const b=e.target.closest('[data-delcode]');if(!b)return;
   const c=codesCache.find(x=>x.id===b.dataset.delcode);
   if(!confirm(`删除口令「${c?.label||c?.code||''}」？用它进来的人下次打不开。`))return;
