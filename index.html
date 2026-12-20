@@ -598,7 +598,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v31</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v32</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1622,14 +1622,18 @@ $('meNickSave').onclick=()=>{const v=$('meNick').value.trim();if(!v)return;
   localStorage.setItem('treehole_nickname',v);if(!isAdmin)$('nickname').value=v;toast('访客昵称已保存')};
 function openMeList(title,box){document.body.appendChild($('meListPanel'));$('meListTitle').textContent=title;[...$('meListBody').children].forEach(c=>$('admPark').appendChild(c));$('meListBody').appendChild(box);box.style.display='block';$('meListPanel').classList.add('open');syncBodyLock()}
 $('meListClose').onclick=()=>{$('meListPanel').classList.remove('open');syncBodyLock()};panelSwipe('meListPanel',()=>$('meListClose').click());
+$('meListBody').addEventListener('click',async e=>{const el=e.target.closest('[data-goto]');if(!el)return;const[type,id]=el.dataset.goto.split(':');
+  if(type==='post'&&!messages.some(m=>m.id===id)){const{data}=await sb.from('messages').select('*').eq('id',id).maybeSingle();if(data)messages.push(data)}
+  if(type==='photo'&&!photos.some(x=>x.id===id)){const{data}=await sb.from('photos').select('*').eq('id',id).maybeSingle();if(data)photos.push(data)}
+  $('meListPanel').classList.remove('open');$('mePanel').classList.remove('open');syncBodyLock();openDetail(type,id)});
 $('meMine').onclick=async()=>{const box=$('meMineList');openMeList('我的帖子',box);box.innerHTML='<div class="sub">…</div>';
   const[ms,ps]=await Promise.all([
     fetchAll('messages','id,content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
     fetchAll('photos','id,caption,status,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
-  const items=[...(ms||[]).map(m=>({t:m.created_at,txt:m.content,kind:'留言'})),
-    ...(ps||[]).map(x=>({t:x.created_at,txt:(x.caption||'照片')+(x.status==='pending'?'（待审核）':x.status==='rejected'?'（已拒绝）':''),kind:'照片墙'}))]
+  const items=[...(ms||[]).map(m=>({t:m.created_at,txt:m.content,kind:'留言',goto:'post:'+m.id})),
+    ...(ps||[]).map(x=>({t:x.created_at,txt:(x.caption||'照片')+(x.status==='pending'?'（待审核）':x.status==='rejected'?'（已拒绝）':''),kind:'照片墙',goto:'photo:'+x.id}))]
     .sort((a,b)=>b.t.localeCompare(a.t));
-  box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
+  box.innerHTML=items.length?items.map(x=>`<div class="review-item" data-goto="${x.goto}" style="cursor:pointer"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :''};
 $('mePassRow').onclick=()=>{const b=$('mePassBox');b.style.display=b.style.display==='none'?'block':'none';
   if(b.style.display==='block')$('mePassName').focus({preventScroll:true})};
@@ -1651,20 +1655,20 @@ $('meRecoverBtn').onclick=async()=>{const v=$('meRecoverInput').value.trim();if(
   toast('身份已找回');setTimeout(()=>location.reload(),700)};
 function meList(boxId,stateId,loadFn,title){return async()=>{const box=$(boxId);openMeList(title,box);box.innerHTML='<div class="sub">…</div>';
   const items=await loadFn();
-  box.innerHTML=items.length?items.map(x=>`<div class="review-item"><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
+  box.innerHTML=items.length?items.map(x=>`<div class="review-item"${x.goto?` data-goto="${x.goto}" style="cursor:pointer"`:''}><div class="review-main"><div>${esc(x.txt)}</div><div style="color:var(--muted);font-size:12px">${x.kind} · ${when(x.t)}</div></div></div>`).join('')
     :''}}
 $('meLiked').onclick=meList('meLikedList','meLikedState',async()=>{
   let likes;try{likes=await fetchAll('message_likes','message_id,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))}catch(e){likes=await fetchAll('message_likes','message_id',q=>q.eq('user_id',user.id))}
   const ids=likes.map(x=>x.message_id);if(!ids.length)return[];
   const ms=await fetchByIds('messages','id,content,nickname,created_at','id',ids,false);
   const byId={};ms.forEach(m=>byId[m.id]=m);
-  return likes.filter(x=>byId[x.message_id]).map(x=>({t:x.created_at||byId[x.message_id].created_at,txt:byId[x.message_id].content,kind:byId[x.message_id].nickname})).sort((a,b)=>b.t.localeCompare(a.t))},'我赞过的');
+  return likes.filter(x=>byId[x.message_id]).map(x=>({t:x.created_at||byId[x.message_id].created_at,txt:byId[x.message_id].content,kind:byId[x.message_id].nickname,goto:'post:'+x.message_id})).sort((a,b)=>b.t.localeCompare(a.t))},'我赞过的');
 $('meReplied').onclick=meList('meRepliedList','meRepliedState',async()=>{
   const[cs,pcs]=await Promise.all([
-    fetchAll('comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
-    fetchAll('photo_comments','content,created_at',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
-  return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复'})),
-    ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复'}))]
+    fetchAll('comments','content,created_at,message_id',q=>q.eq('user_id',user.id).order('created_at',{ascending:false})),
+    fetchAll('photo_comments','content,created_at,photo_id',q=>q.eq('user_id',user.id).order('created_at',{ascending:false}))]);
+  return[...(cs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'留言回复',goto:'post:'+c.message_id})),
+    ...(pcs||[]).map(c=>({t:c.created_at,txt:c.content,kind:'照片回复',goto:'photo:'+c.photo_id}))]
     .sort((a,b)=>b.t.localeCompare(a.t))},'我回复过的');
 function openAdmPage(title,node){document.body.appendChild($('admPage'));const body=$('admPageBody');[...body.children].forEach(c=>$('admPark').appendChild(c));$('admPageTitle').textContent=title;node.style.display='block';body.appendChild(node);body.scrollTop=0;$('admPage').classList.add('open');syncBodyLock();openPanel()}
 $('admPageClose').onclick=()=>{$('admPage').classList.remove('open');syncBodyLock()};panelSwipe('admPage',()=>$('admPageClose').click());
