@@ -572,7 +572,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div></div><div id="admAnnSec">
 <div class="adm-sub" style="margin-top:0">公告</div>
 <textarea id="annInput" maxlength="500" placeholder="公告内容"></textarea>
-<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div><div class="adm-sub">系统通知</div><textarea id="noticeInput" maxlength="500" placeholder="发到通知列表"></textarea><div class="add-row"><button id="noticeTemp" type="button">临时</button><button id="noticePerm" type="button">永久</button><button id="noticeSend" type="button">发送</button></div><div id="permNoticeList"></div></div><div id="admPassSec">
+<div class="add-row"><button id="annClear" type="button">清空</button><button id="annPublish" type="button">发布</button></div><div class="adm-sub">系统通知</div><textarea id="noticeInput" maxlength="500" placeholder="发到通知列表"></textarea><div class="add-row"><button id="noticeTemp" type="button">临时</button><button id="noticePerm" type="button">永久</button><button id="noticeSend" type="button">发送</button></div><div id="permNoticeList"></div><div class="adm-sub">暗号提醒</div><textarea id="passRemindInput" maxlength="200" placeholder="暗号提醒文案"></textarea><div class="add-row"><button id="passRemindToggle" type="button">开</button><button id="passRemindSave" type="button">保存</button></div></div><div id="admPassSec">
 <div class="adm-sub" style="margin-top:0">暗号 <span id="passCount" style="color:var(--muted);font-weight:400"></span></div>
 <div id="passList"></div>
 <button class="adm-btn" id="freezeRecovery">冻结找回</button>
@@ -1561,8 +1561,12 @@ x.shadowBlur=0;
 const g=x.createRadialGradient(260,70,0,260,70,42);g.addColorStop(0,`rgba(240,226,196,${.14*breathe})`);g.addColorStop(1,'rgba(240,226,196,0)');
 x.fillStyle=g;x.beginPath();x.arc(260,70,42,0,7);x.fill();
 requestAnimationFrame(draw)}draw()})()</script><script>
-let passRemind=null;
-async function checkPassRemind(){try{if(!user||isAdmin||user.id===ECHO_ID){passRemind=null;return}
+let passRemind=null,passRemindText='欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。',passRemindOn=true;
+async function loadPassRemindCfg(){try{const{data}=await sb.from('settings').select('key,value').in('key',['pass_remind_text','pass_remind_on']);(data||[]).forEach(r=>{if(r.key==='pass_remind_text'&&r.value)passRemindText=r.value;if(r.key==='pass_remind_on')passRemindOn=r.value!=='0'});const inp=document.getElementById('passRemindInput');if(inp&&document.activeElement!==inp)inp.value=passRemindText;const t=document.getElementById('passRemindToggle');if(t)t.textContent=passRemindOn?'开':'关'}catch(e){}}
+document.getElementById('passRemindToggle').onclick=()=>{passRemindOn=!passRemindOn;document.getElementById('passRemindToggle').textContent=passRemindOn?'开':'关'};
+document.getElementById('passRemindSave').onclick=async()=>{const v=document.getElementById('passRemindInput').value.trim();const{error}=await sb.from('settings').upsert([{key:'pass_remind_text',value:v},{key:'pass_remind_on',value:passRemindOn?'1':'0'}]);if(error)toast('保存失败');else{toast('已保存');loadPassRemindCfg();checkPassRemind()}};
+loadPassRemindCfg();
+async function checkPassRemind(){try{await loadPassRemindCfg();if(!passRemindOn||!user||isAdmin||user.id===ECHO_ID){passRemind=null;updateBellBadge();return}
 const{data}=await sb.rpc('has_passphrase');
 let r;try{r=JSON.parse(localStorage.getItem('th_pass_remind')||'null')}catch(e){}
 if(!r||r.uid!==user.id){r={uid:user.id,first:Date.now(),read:[],del:[]};localStorage.setItem('th_pass_remind',JSON.stringify(r))}
@@ -1597,7 +1601,8 @@ item.onclick=()=>{if(item.classList.contains('swiped')){item.classList.remove('s
 if(!passRemind||!passRemind.show)return;const list=document.getElementById('bellList');
 const empty=list.querySelector('.pf-empty');if(empty)empty.remove();
 const div=document.createElement('div');div.className='notif-row';
-div.innerHTML='<button class="dm-del" id="passRemindDel">删除</button><div class="notif-item'+(passRemind.unread?'':' read')+'" id="passRemindItem">'+(passRemind.unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>')+'<div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text">欢迎来树洞。设一句暗号，换手机时能把帖子、私信找回来。</div></div></div>';
+div.innerHTML='<button class="dm-del" id="passRemindDel">删除</button><div class="notif-item'+(passRemind.unread?'':' read')+'" id="passRemindItem">'+(passRemind.unread?'<span class="dot" style="margin-top:7px"></span>':'<span style="width:8px;flex:none"></span>')+'<div class="ni-main"><div class="ni-top"><b>树洞</b></div><div class="ni-text" id="passRemindText"></div></div></div>';
+div.querySelector('#passRemindText').textContent=passRemindText;
 list.prepend(div);
 const item=div.querySelector('#passRemindItem');let sx=0,sy=0;
 item.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
