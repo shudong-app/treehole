@@ -611,7 +611,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v40</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v41</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -818,7 +818,7 @@ function render(){
   $('list').innerHTML=(list.length?list.map(m=>{
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
-    ${m.audio_path?voiceBar(m):''}${m.content&&m.content!=='留声'?`<p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>`:''}
+    ${m.content&&m.content!=='留声'?`<p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>`:''}${m.audio_path?voiceBar(m):''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
     ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
@@ -1569,7 +1569,7 @@ function renderDetail(toBottom){
     if(!m){closeDetail();return}
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(m.created_at)}</span></div>
-    ${m.audio_path?voiceBar(m):''}${m.content&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}
+    ${m.content&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}${m.audio_path?voiceBar(m):''}
     <div class="dt-actions"><button data-dlike="${m.id}" class="${liked?'liked':''}">${heartSvg(liked)}${lk.length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${isAdmin?`<button data-dhide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}${mine||isAdmin?`<button data-ddel="${m.id}">删除</button>`:`<button data-dreport="message:${m.id}">举报</button>`}</div>
     ${dtReplies(cs)}`;
   }else{
