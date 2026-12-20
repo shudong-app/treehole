@@ -315,7 +315,7 @@ body.searching #searchBar{display:block}
 .dm-msg{max-width:76%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.5;word-break:break-word;align-self:flex-start;background:#f1f2ef;border-bottom-left-radius:6px}
 .dm-msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
 @media(prefers-color-scheme:dark){.dm-msg{background:#232823}.dm-msg.me{background:var(--accent)}}
-.dm-foot{flex:none;display:none;gap:10px;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
+.dm-foot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;transition:bottom .32s cubic-bezier(.22,1,.36,1);display:none;gap:10px;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
 .dm-foot.open{display:flex}
 .dm-foot input{flex:1;border:0;background:#f1f2ef;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;color:var(--ink)}
 @media(prefers-color-scheme:dark){.dm-foot input{background:#232823}}
@@ -429,7 +429,7 @@ main{height:100svh;box-sizing:border-box}
 .dm-msg{background:#101010!important;color:var(--ink)!important}.dm-msg.me{background:rgba(201,177,131,.16)!important;border:1px solid rgba(201,177,131,.28);color:var(--ink)!important}.qa-msg.me{color:var(--ink)!important}
 #detailPanel{z-index:58}#detailPanel.open,#dmPanel.open{transform:none!important}
 .dm-foot{align-items:flex-end!important}.dm-foot textarea{flex:1;border:0!important;border-radius:0!important;outline:0;resize:none;background:transparent!important;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;max-height:96px;padding:8px 2px}.dm-foot textarea::placeholder{color:#6f6a61}#dmSendBtn{flex:none;color:#c9b183}#dmSendBtn:disabled{color:#57534b}#dmPanel{z-index:62}
-#detailBody{flex:1;min-height:0;padding:6px 22px 24px;overflow-y:auto;overscroll-behavior:contain}
+#dmBody{padding-bottom:96px}#detailBody{flex:1;min-height:0;padding:6px 22px 96px;overflow-y:auto;overscroll-behavior:contain}
 #detailPanel.kb-open .dt-replies,#detailPanel.kb-open .dt-actions{display:none}
 #detailPanel.kb-open .dt-content{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 #detailPanel.kb-open .dt-fig img,#detailPanel.kb-open .dt-fig video{max-height:30dvh}
@@ -461,7 +461,7 @@ main{height:100svh;box-sizing:border-box}
 .dt-reply time{color:#7d776d;font-size:11px}
 .dt-reply p{margin:6px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .dt-reply .dt-rdel{border:0;background:none;color:#7d776d;font-size:12px;cursor:pointer;padding:4px 0 0}
-#detailFoot{display:flex;align-items:flex-end;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d1d1d;background:#000}
+#detailFoot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;display:flex;align-items:flex-end;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d1d1d;background:#000;transition:bottom .32s cubic-bezier(.22,1,.36,1)}
 #detailInput{flex:1;border:0!important;border-radius:0!important;outline:0;resize:none;background:transparent!important;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;max-height:96px;padding:8px 2px}
 #detailInput::placeholder{color:#6f6a61}
 #detailSend{flex:none;border:0;background:none;color:#c9b183;font-size:15px;font-weight:600;cursor:pointer;padding:8px 2px}
@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v46</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v47</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -844,7 +844,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');$('detailPanel').style.top=vv.offsetTop+'px';$('dmPanel').style.top=vv.offsetTop+'px';$('detailPanel').style.height=vv.height+'px';$('dmPanel').style.height=vv.height+'px'};
+    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb)};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
@@ -1487,7 +1487,7 @@ function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').
 function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
 function dmGrow(){const t=$('dmInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('dmSendBtn').disabled=!t.value.trim()}
 $('dmInput').addEventListener('input',dmGrow);
-$('dmInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('dmPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
+$('dmInput').addEventListener('pointerdown',()=>{const k=localStorage.getItem('th_kb');if(k)$('dmPanel').style.setProperty('--kb',k+'px')});$('dmInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('dmPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('dmSheetClose').onclick=dmCloseSheet;
 $('dmText').addEventListener('blur',()=>setTimeout(()=>{if($('dmSheet').classList.contains('open')&&document.activeElement!==$('dmText'))dmCloseSheet()},80));
 $('dmText').addEventListener('input',()=>$('dmChars').textContent=$('dmText').value.length);
@@ -1605,7 +1605,7 @@ function closeDetail(){
 }
 $('detailBack').onclick=closeDetail;
 function detailGrow(){const t=$('detailInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('detailSend').disabled=!t.value.trim()}
-$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;window.scrollTo(0,0)});$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
+$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;const k=localStorage.getItem('th_kb');if(k)$('detailPanel').style.setProperty('--kb',k+'px')});$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));$('detailInput').addEventListener('focus',()=>{[0,120,300,550].forEach(ms=>setTimeout(()=>{const vv=window.visualViewport;if(vv)$('detailPanel').style.setProperty('--kb',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px')},ms))});
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
   e.preventDefault();if(!detail)return;
