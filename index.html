@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v69</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v70</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2391,8 +2391,8 @@ async function groupNotify(){
   });
   await item('通知点击直达',async function(){
     $('navBell').click();await wait(900);
-    var el=document.querySelector('#bellList .notif-item.read')||document.querySelector('#bellList .notif-item');
-    if(!el){$('bellClose').click();await wait(300);return['–','当前无通知，跳过']}
+    var el=document.querySelector('#bellList [data-notif].read')||document.querySelector('#bellList [data-notif]');
+    if(!el){var sysN=document.querySelectorAll('#bellList .notif-item').length;$('bellClose').click();await wait(300);return['–',sysN?'只有系统通知（点击只标已读，不跳详情），跳过':'当前无通知，跳过']}
     el.click();await wait(1100);
     var open=$('detailPanel').classList.contains('open');
     if(open){closeDetail();await wait(400)}
