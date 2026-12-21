@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v77</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v78</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -737,7 +737,7 @@ async function init(unlocked){
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
   sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||''});syncIdentity();render()});
   loadAnnouncement();loadPhotos();
-  await load(true);$('gate').classList.remove('open');try{history.replaceState({thInside:1},'');history.pushState({thInside:1},'')}catch(e){}document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
+  await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
   let loadT,photoT;const soonLoad=()=>{clearTimeout(loadT);loadT=setTimeout(load,150)};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},150)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openDetail('photo',c.photo_id)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');openDetail('post',c.message_id)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
@@ -2781,26 +2781,10 @@ if(/[?&]selftest=1/.test(location.search)){
       var idx=stack.indexOf(pair[0]);
       if(open&&idx<0){
         stack.push(pair[0]);
-        if(!suppress){try{history.pushState({thPanel:pair[0]},'')}catch(e){}}
       }else if(!open&&idx>=0){
         stack.splice(idx,1);
-        if(!suppress&&history.state&&history.state.thPanel===pair[0]){
-          try{history.replaceState({thInside:1},'')}catch(e){}
-        }
       }
     }).observe(n,{attributes:true,attributeFilter:['class']});
-  });
-  window.addEventListener('popstate',function(){
-    if(suppress)return;
-    // 关掉最上层仍打开的面板
-    for(var i=stack.length-1;i>=0;i--){
-      if(isOpen(stack[i])){
-        suppress=true;
-        closePanel(stack[i]);
-        setTimeout(function(){suppress=false},120);
-        return;
-      }
-    }
   });
 })();
 </script>
