@@ -601,6 +601,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-row" data-admgo="admPassSec" data-admtitle="暗号监督"><b>暗号监督</b><span>›</span></div>
 <div class="me-row" data-admgo="admOverviewSec" data-admtitle="概览与存储"><b>概览与存储</b><span>›</span></div>
 <div class="me-row" data-admgo="admBackupSec" data-admtitle="备份与清理"><b>备份与清理</b><span>›</span></div>
+<div class="me-row" id="meSelftest"><b>自检</b><span>›</span></div>
 <div class="me-row me-danger" id="meAdminLogout"><b>退出管理员</b><span>›</span></div>
 </div></div>
 <div class="me-card" style="margin-top:14px">
@@ -615,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v62</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v63</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1882,7 +1883,7 @@ head.appendChild(el('b','font-size:19px;letter-spacing:.1em','树洞自检'));
 var close=el('button','border:0;background:none;color:#c9b183;font-size:22px;padding:6px 10px','×');
 close.onclick=function(){if(!running)panel.style.display='none'};
 head.appendChild(close);panel.appendChild(head);
-panel.appendChild(el('p','color:#8d8577;font-size:13px;margin:0 0 14px','快速约1分钟，全面约3–5分钟（要按提示点输入框、做手势）。测试数据带自检标记，测完自动清理。'));
+panel.appendChild(el('p','color:#8d8577;font-size:13px;margin:0 0 14px','快速约1分钟（只读，不留数据）；全面约3–5分钟，仅管理员，测试数据带自检标记并自动清理。'));
 promptEl=el('p','color:#e8c98a;min-height:26px;margin:0 0 12px','');
 panel.appendChild(promptEl);
 btnRow=el('div','margin-bottom:14px');
@@ -1908,10 +1909,12 @@ document.body.appendChild(panel);
 function show(){if(!panel)build();panel.style.display='block';refreshModeBtns()}
 function hide(){if(panel)panel.style.display='none'}
 function refreshModeBtns(){
-if(!btnRow)return;
-btnRow.querySelectorAll('button').forEach(function(b){
-if(b.dataset.mode==='admin'){var adm=(typeof isAdmin!=='undefined'&&isAdmin);b.style.display=adm?'block':'none'}
-});
+  if(!btnRow)return;
+  var adm=(typeof isAdmin!=='undefined'&&isAdmin);
+  btnRow.querySelectorAll('button').forEach(function(b){
+    if(b.dataset.mode==='quick'){b.style.display='block';b.textContent=adm?'快速自检':'快速自检（只读）'}
+    else b.style.display=adm?'block':'none';
+  });
 }
 function group(name){results.push({group:name});render()}
 function line(mark,name,detail,ms){results.push({mark:mark,name:name,detail:detail||'',ms:ms});render()}
@@ -2419,6 +2422,7 @@ async function groupAdmin(){
 async function run(m){
   if(running)return;
   if(typeof user==='undefined'||!user){promptEl.textContent='还没进站，先输口令进入树洞再自检。';return}
+  if(m!=='quick'&&!(typeof isAdmin!=='undefined'&&isAdmin)){promptEl.textContent='全面自检仅管理员可跑，访客请用快速自检（只读）。';return}
   running=true;mode=m;results=[];measured={};
   marker='自检·'+Math.random().toString(36).slice(2,7);
   btnRow.style.display='none';copyBtn.style.display='none';copyBtn.textContent='复制报告';
@@ -2436,19 +2440,15 @@ async function run(m){
       });
       await groupNavQuick();
       await groupKeyboard(false);
-      await item('照片点赞',async function(){
+      await item('照片图片加载',async function(){
         var pb=document.querySelector('[data-tab="photos"]');if(pb)pb.click();await wait(900);
-        var btn=document.querySelector('[data-plike]');
-        if(!btn)return['–','照片墙暂无照片，跳过'];
-        var was=btn.classList.contains('liked'),id=btn.dataset.plike;
-        btn.click();await wait(1300);
-        var mid=document.querySelector('[data-plike="'+id+'"]');
-        var toggled=mid&&mid.classList.contains('liked')!==was;
-        if(mid)mid.click();await wait(1300);
-        var end=document.querySelector('[data-plike="'+id+'"]');
-        var restored=end&&end.classList.contains('liked')===was;
+        await waitFor(function(){return document.querySelector('#photoGrid img[src^="http"]')?true:null},6000);
+        var imgs=[].slice.call(document.querySelectorAll('#photoGrid img')).filter(function(im){return im.src.indexOf('http')===0}).slice(0,8);
         var hb=document.querySelector('[data-tab="posts"]');if(hb)hb.click();await wait(500);
-        return[toggled&&restored?'✓':'✗',toggled?(restored?'点上并已取消恢复':'点上了但没恢复，请手动取消'):'点了没反应'];
+        if(!imgs.length)return['–','照片墙暂无照片，跳过'];
+        await waitFor(function(){return imgs.every(function(im){return im.complete})?true:null},6000);
+        var broken=imgs.filter(function(im){return im.complete&&im.naturalWidth===0}).length;
+        return[broken?'✗':'✓','抽查'+imgs.length+'张 破图'+broken];
       });
     }else{
       await groupData();
@@ -2491,7 +2491,9 @@ async function groupNavQuick(){
     return[ok?'✓':'✗','照片→问答→留言'+(ok?'均已切换':'有标签没切过去')];
   });
 }
-/* 入口一：长按版本号 */
+/* 入口零：管理员清单「自检」行 */
+var admRow=$('meSelftest');if(admRow)admRow.onclick=function(){show()};
+/* 入口一：长按版本号（访客只读快速版） */
 var verEl=$('appVer');
 if(verEl){
   verEl.style.webkitTouchCallout='none';verEl.style.webkitUserSelect='none';verEl.style.userSelect='none';
