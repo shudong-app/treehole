@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v107</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v108</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2886,7 +2886,7 @@ fab.addEventListener('click',function(e){if(isRadio()){e.stopImmediatePropagatio
 </script><style>
 #radioBox{padding:20vh 28px 0!important}
 #radioBox>*{display:none!important}
-#radioBox>#radioCanvas,#radioBox>#radioCanvas2,#radioBox>#radioPlay{display:block!important}
+#radioBox>#radioCanvas,#radioBox>#radioCanvas2,#radioBox>#radioPlay,#radioBox>#radioChanName{display:block!important}
 #radioPlay{margin:64px auto 0!important;box-shadow:0 0 30px rgba(232,201,138,.10)}
 #photoGrid{display:none!important}
 </style>
@@ -3129,5 +3129,50 @@ if(cv){var ctx=cv.getContext('2d');var play=document.getElementById('radioPlay')
  }
  drawNew();
 }
+})();
+</script><style>
+#radioBox{padding-top:24vh!important}
+#radioPlay{margin-top:17vh!important;transition:opacity .6s}
+#radioChanName{color:#f3ead9;font-size:17px;letter-spacing:10px;text-indent:10px;text-align:center;margin-top:26px;opacity:0;transition:opacity .8s;min-height:24px}
+</style>
+<script>
+(function(){
+var box=document.getElementById('radioBox'),cv=document.getElementById('radioCanvas2'),play=document.getElementById('radioPlay');
+var nameEl=document.createElement('div');nameEl.id='radioChanName';
+if(cv&&cv.parentNode)cv.parentNode.insertBefore(nameEl,cv.nextSibling);
+var hideTimer=null;
+function playing(){return play&&play.textContent.indexOf('❚')>-1}
+function showName(hold){
+ nameEl.style.opacity='1';clearTimeout(hideTimer);
+ if(!hold)hideTimer=setTimeout(function(){if(playing())nameEl.style.opacity='0'},3000);
+}
+window.__radioShowName=showName;
+// 切台时更新名字并浮现；列表标记当前频道
+var origPlay=window.__radioPlayUrl;
+window.__radioPlayUrl=function(name,sub,url){
+ window.__curRadioUrl=url;window.__curRadioName=name;
+ nameEl.textContent=name.split('').join(' ');showName(false);
+ document.querySelectorAll('#radioList>div').forEach(function(r){
+  var b=r.children[0];if(!b)return;
+  var on=b.textContent.replace('● ','')===name;
+  b.style.color=on?'#e8c98a':(b.dataset.mine?'#a99f8d':'#f3ead9');
+  if(on&&b.textContent.indexOf('●')<0)b.textContent='● '+b.textContent;
+  if(!on)b.textContent=b.textContent.replace('● ','');
+ });
+ if(origPlay)origPlay(name,sub,url);
+};
+// 点波形浮现名字
+if(cv)cv.addEventListener('click',function(){showName(false)});
+// 播放键状态：播放中变淡、暂停名字常驻
+setInterval(function(){
+ if(!play)return;
+ if(playing()){play.style.opacity='.55'}
+ else{play.style.opacity='1';if(nameEl.textContent)nameEl.style.opacity='1'}
+},400);
+// 耳机面板内滑动不带动外层标签页
+var sheet=document.getElementById('radioSheet');
+if(sheet){['touchstart','touchmove','touchend'].forEach(function(ev){
+ sheet.addEventListener(ev,function(e){e.stopPropagation()},{passive:true});
+})}
 })();
 </script></body></html>
