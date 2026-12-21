@@ -505,7 +505,7 @@ main{height:100svh;box-sizing:border-box}
 .reply-form input{border-bottom:1px solid #222!important;border-radius:0!important}
 #photoGrid figure{background:#101010!important}
 .toast,#notice{background:#111!important;border:1px solid #262626!important;box-shadow:none!important}
-</style></head><body>
+</style><style>#sheet{height:100lvh}#sheet textarea{height:calc(100lvh - 215px);min-height:120px}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v66</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v67</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -850,6 +850,13 @@ if(window.visualViewport){
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
+['content','caption'].forEach(id=>$(id).addEventListener('pointerdown',e=>{
+  if(document.activeElement!==$(id)){e.preventDefault();$(id).focus({preventScroll:true})}
+  const k=localStorage.getItem('th_kb')||336;
+  const foot=document.querySelector('#sheet .sheet-foot');
+  if(foot){foot.style.transition='none';setTimeout(()=>foot.style.transition='',450)}
+  sheet.style.setProperty('--kb',k+'px');
+}));
 $('content').addEventListener('blur',()=>{
   setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile&&$('voiceBox').style.display!=='block'){setOpen(false)}},0);
 });
