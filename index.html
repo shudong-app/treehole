@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v93</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v94</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -940,7 +940,6 @@ $('form').onsubmit=async e=>{
     let ins=await sb.from('messages').insert(row);
     if(ins.error&&!row.content){row.content=' ';ins=await sb.from('messages').insert(row)}
     if(ins.error)throw ins.error;committed=true;
-    if(photoPath){const prow={user_id:user.id,nickname,path:photoPath,status:'approved',is_admin:isAdmin};try{await sb.from('photos').insert(content?{...prow,caption:content.slice(0,100)}:prow)}catch(e){}}
     if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
     $('content').value='';$('chars').textContent='0';clearPending();resetVoice();setOpen(false);
     toast(audioPath&&!isAdmin?'已发布，留声24小时后消失':'已发布');
