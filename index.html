@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v87</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v88</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -949,7 +949,7 @@ function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const o
 $('list').onclick=async e=>{
   const t=e.target.closest('button');
   if(!t){if(e.target.closest('[data-dm]'))return;const art=e.target.closest('.post');if(art)openDetail('post',art.id.slice(5));return}
-  if(t.dataset.toggle){openDetail('post',t.dataset.toggle,true);return}
+  if(t.dataset.toggle){openDetail('post',t.dataset.toggle);return}
   if(t.dataset.fold){const p=t.previousElementSibling;const folded=p.classList.toggle('fold');t.textContent=folded?'展开':'收起';return}
   try{
     if(t.dataset.plike){if(t.disabled)return;t.disabled=true;const id=t.dataset.plike,ex=(photoLikes[id]||[]).find(x=>x.user_id===user.id);if(ex)photoLikes[id]=photoLikes[id].filter(x=>x.user_id!==user.id);else(photoLikes[id]=photoLikes[id]||[]).push({user_id:user.id});renderPhotos();const{error}=ex?await sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):await sb.from('photo_likes').insert({photo_id:id,user_id:user.id});if(error){toast('点赞失败');loadPhotos(true)}return}
@@ -1196,7 +1196,7 @@ addEventListener('touchcancel',endDrag,{passive:true});
 $('photoGrid').onclick=async e=>{const fb=e.target.closest('[data-fold]');if(fb){const pp=fb.previousElementSibling;const f=pp.classList.toggle('fold');fb.textContent=f?'展开':'收起';return}
   const pl=e.target.closest('[data-plike]');if(pl){if(pl.disabled)return;pl.disabled=true;const id=pl.dataset.plike,ex=(photoLikes[id]||[]).find(x=>x.user_id===user.id);if(ex)photoLikes[id]=photoLikes[id].filter(x=>x.user_id!==user.id);else(photoLikes[id]=photoLikes[id]||[]).push({user_id:user.id});renderPhotos();const{error}=ex?await sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):await sb.from('photo_likes').insert({photo_id:id,user_id:user.id});if(error){toast('点赞失败');loadPhotos(true)}return}
   const pc=e.target.closest('[data-pcomments]');
-  if(pc){openDetail('photo',pc.dataset.pcomments,true);return}
+  if(pc){openDetail('photo',pc.dataset.pcomments);return}
   const pd=e.target.closest('[data-pcdel]');
   if(pd){if(!armDelete(pd))return;await sb.from('photo_comments').delete().eq('id',pd.dataset.pcdel);loadPhotos(true);return}
   const dp=e.target.closest('[data-delphoto]');
