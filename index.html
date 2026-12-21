@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v74</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v75</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2755,6 +2755,55 @@ if(/[?&]selftest=1/.test(location.search)){
     if(!gate||!gate.classList.contains('open')){clearInterval(iv);show()}
   },600);
 }
+})();
+</script>
+
+<script>
+// 面板栈: 打开记入浏览器历史, Safari边缘返回/返回键关最上层面板
+(function(){
+  var panels=[
+    ['sheet','sheetClose'],['bellPanel','bellClose'],['dmPanel','dmClose'],
+    ['detailPanel',null],['mePanel','meClose'],['meListPanel','meListClose'],['admPage','admPageClose']
+  ];
+  var stack=[],suppress=false;
+  function el(id){return document.getElementById(id)}
+  function isOpen(id){var n=el(id);return !!(n&&n.classList.contains('open'))}
+  function closePanel(id){
+    var pair=panels.filter(function(x){return x[0]===id})[0];
+    if(pair&&pair[1]&&el(pair[1])){el(pair[1]).click();return}
+    var n=el(id);if(n)n.classList.remove('open');
+  }
+  window.__panelStack=function(){return stack.slice()};
+  panels.forEach(function(pair){
+    var n=el(pair[0]);if(!n)return;
+    new MutationObserver(function(){
+      var open=n.classList.contains('open');
+      var idx=stack.indexOf(pair[0]);
+      if(open&&idx<0){
+        stack.push(pair[0]);
+        if(!suppress){try{history.pushState({thPanel:pair[0]},'')}catch(e){}}
+      }else if(!open&&idx>=0){
+        stack.splice(idx,1);
+        if(!suppress&&history.state&&history.state.thPanel===pair[0]){
+          suppress=true;
+          try{history.back()}catch(e){}
+          setTimeout(function(){suppress=false},80);
+        }
+      }
+    }).observe(n,{attributes:true,attributeFilter:['class']});
+  });
+  window.addEventListener('popstate',function(){
+    if(suppress)return;
+    // 关掉最上层仍打开的面板
+    for(var i=stack.length-1;i>=0;i--){
+      if(isOpen(stack[i])){
+        suppress=true;
+        closePanel(stack[i]);
+        setTimeout(function(){suppress=false},120);
+        return;
+      }
+    }
+  });
 })();
 </script>
 </body></html>
