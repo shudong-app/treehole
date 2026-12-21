@@ -505,7 +505,7 @@ main{height:100svh;box-sizing:border-box}
 .reply-form input{border-bottom:1px solid #222!important;border-radius:0!important}
 #photoGrid figure{background:#101010!important}
 .toast,#notice{background:#111!important;border:1px solid #262626!important;box-shadow:none!important}
-</style><style>#sheet{height:100lvh}#sheet textarea{height:calc(100lvh - 215px);min-height:120px}</style></head><body>
+</style><style>#sheet{height:100lvh}#sheet textarea{height:calc(100lvh - 215px);min-height:120px}#sheet .sheet-foot{position:fixed;left:0;right:0;z-index:41}</style></head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
 <button class="ann-btn" id="annBtn" aria-label="公告"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v3l4 .5V10.5L3 11z"/><path d="M7 10.5L19 5v13l-12-3.5"/><path d="M9 15v4a2 2 0 0 0 4 0v-3"/></svg><span class="dot" id="annDot" style="display:none"></span></button>
@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v67</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v68</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -834,7 +834,9 @@ function render(){
 let st;$('search').oninput=()=>{clearTimeout(st);msgLimit=100;st=setTimeout(load,300)};
 const sheet=$('sheet'),backdrop=$('backdrop'),fab=$('fab');
 function setOpen(open){
+  if(!open)sheet.style.transform='';
   sheet.classList.toggle('open',open);backdrop.classList.toggle('open',open);fab.classList.toggle('open',open);
+  if(open)setTimeout(()=>{if(sheet.classList.contains('open'))sheet.style.transform='none'},380);
   if(open){window.scrollTo(0,0);document.body.style.position='fixed';document.body.style.top='0';document.body.style.left='0';document.body.style.right='0'}
   else{document.body.style.position='';document.body.style.top='';sheet.style.setProperty('--kb','0px');if(typeof resetVoice==='function'&&$('voiceBox').style.display==='block'){resetVoice();$('caption').style.display='none';$('caption').value=''}}
   if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus({preventScroll:true})}else{$('content').blur();$('caption').blur()}
@@ -1972,7 +1974,7 @@ var recovered=await waitFor(function(){return kbNow()<=10?true:null},4000);
 show();
 var ok=kb>100&&titleOk&&footOk;
 var ir=inp?rect(inp):null;
-  line(ok?'✓':'✗',label,'键盘高'+kb+(hr?' 标题top '+hr.top+'(应≈'+vvTop+',开键盘前'+before+')':'')+(fr?' 输入区'+fr.top+'~'+fr.bottom+'(可视'+vvTop+'~'+vvBottom+')':'')+(ir?' 输入框'+ir.top+'~'+ir.bottom:'')+(kb<=100?' 键盘没弹起':'')+(recovered?' 收键盘已恢复':' 收键盘未恢复'));
+  line(ok?'✓':'✗',label,'键盘高'+kb+(hr?' 标题top '+hr.top+'(应≈'+vvTop+',开键盘前'+before+')':'')+(fr?' 输入区'+fr.top+'~'+fr.bottom+'(可视'+vvTop+'~'+vvBottom+')':'')+(ir?' 输入框'+ir.top+'~'+ir.bottom:'')+(label==='发帖键盘'?' 面板top'+Math.round($('sheet').getBoundingClientRect().top)+' vv偏移'+vvTop+' 滚'+Math.round(window.scrollY):'')+(kb<=100?' 键盘没弹起':'')+(recovered?' 收键盘已恢复':' 收键盘未恢复'));
 await wait(400);
 }
 async function gestureStep(label,instruction,setup,detect,teardown){
