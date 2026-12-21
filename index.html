@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v101</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v102</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2836,6 +2836,48 @@ CHS.forEach(function(c,i){var btn=document.createElement('button');btn.type='but
 var playBtn=document.getElementById('radioPlay'),state=document.getElementById('radioState');
 function play(){state.textContent='连接中…';audio.src=CHS[cur].url;audio.play().then(function(){state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing')}).catch(function(){state.textContent='这个频道连不上，换一个试试';playBtn.textContent='▶';wave.classList.remove('playing')})}
 playBtn.onclick=function(){if(audio.paused)play();else{audio.pause();audio.removeAttribute('src');audio.load();state.textContent='已暂停';playBtn.textContent='▶';wave.classList.remove('playing')}};
-audio.addEventListener('error',function(){if(!audio.paused||audio.src){state.textContent='这个频道连不上，换一个试试';playBtn.textContent='▶';wave.classList.remove('playing')}});
+window.__radioPlayUrl=function(name,sub,url){document.getElementById('radioName').textContent=name;document.getElementById('radioSub').textContent=sub;state.textContent='连接中…';audio.src=url;audio.play().then(function(){state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing')}).catch(function(){state.textContent='这个频道连不上，换一个试试'})};audio.addEventListener('error',function(){if(!audio.paused||audio.src){state.textContent='这个频道连不上，换一个试试';playBtn.textContent='▶';wave.classList.remove('playing')}});
+})();
+</script><script>
+(function(){
+var fab=document.getElementById('fab');if(!fab)return;
+var HEAD='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></svg>';
+function isRadio(){var b=document.querySelector('[data-tab="photos"]');return b&&b.classList.contains('on')}
+setInterval(function(){var want=isRadio()?HEAD:'+';if(fab.innerHTML!==want)fab.innerHTML=want},300);
+// 电台列表面板
+var sheet=document.createElement('div');sheet.id='radioSheet';
+sheet.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:75;background:#0d0c0a;border-top:1px solid #262626;border-radius:20px 20px 0 0;padding:22px 24px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.22,1,.36,1);max-height:72dvh;overflow-y:auto';
+sheet.innerHTML='<div style="font-size:12px;letter-spacing:.3em;color:#7d776d;text-align:center">选 择 电 台</div><div id="radioList" style="margin-top:18px"></div>'
++'<div style="margin-top:22px;border-top:1px solid #1d1d1d;padding-top:18px"><div style="font-size:12px;color:#7d776d;letter-spacing:.2em">添加我的电台</div>'
++'<input id="rcName" placeholder="名字，如：深夜爵士" style="width:100%;box-sizing:border-box;margin-top:12px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:15px;outline:none">'
++'<input id="rcUrl" placeholder="直播流地址 https://…" style="width:100%;box-sizing:border-box;margin-top:6px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:15px;outline:none">'
++'<div id="rcMsg" style="font-size:12px;color:#a99f8d;margin-top:10px;min-height:16px"></div>'
++'<button id="rcAdd" type="button" style="margin-top:8px;width:100%;padding:13px 0;border-radius:999px;border:1px solid #5c554b;background:transparent;color:#e8c98a;font-size:14px;cursor:pointer">试播并保存</button></div>';
+document.body.appendChild(sheet);
+var mask=document.createElement('div');mask.style.cssText='position:fixed;inset:0;z-index:74;background:rgba(0,0,0,.55);display:none';document.body.appendChild(mask);
+function openSheet(){renderList();mask.style.display='block';requestAnimationFrame(function(){sheet.style.transform='translateY(0)'})}
+function closeSheet(){sheet.style.transform='translateY(105%)';setTimeout(function(){mask.style.display='none'},320)}
+mask.onclick=closeSheet;
+function mine(){try{return JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){return[]}}
+function renderList(){
+ var list=document.getElementById('radioList');list.innerHTML='';
+ var presets=[['爵士','Radio Swiss Jazz'],['氛围','SomaFM Groove Salad'],['深空','SomaFM Deep Space One']];
+ presets.forEach(function(c,i){var row=document.createElement('button');row.type='button';row.style.cssText='display:flex;justify-content:space-between;width:100%;background:transparent;border:0;border-bottom:1px solid #1d1d1d;color:#f3ead9;padding:15px 2px;font-size:15px;cursor:pointer;text-align:left';
+  row.innerHTML='<span>'+c[0]+'</span><span style="color:#7d776d;font-size:12px">'+c[1]+'</span>';
+  row.onclick=function(){var ch=document.querySelectorAll('.radio-ch')[i];if(ch)ch.click();closeSheet()};list.appendChild(row)});
+ mine().forEach(function(c,i){var row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d1d;padding:15px 2px';
+  row.innerHTML='<button type="button" style="background:transparent;border:0;color:#f3ead9;font-size:15px;cursor:pointer;padding:0">'+c.name+'</button><button type="button" style="background:transparent;border:0;color:#7d776d;font-size:12px;cursor:pointer">删除</button>';
+  row.children[0].onclick=function(){window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'我的频道',c.url);closeSheet()};
+  row.children[1].onclick=function(){var m=mine();m.splice(i,1);localStorage.setItem('th_radio_mine',JSON.stringify(m));renderList()};
+  list.appendChild(row)});
+}
+document.getElementById('rcAdd').onclick=function(){
+ var name=document.getElementById('rcName').value.trim(),url=document.getElementById('rcUrl').value.trim(),msg=document.getElementById('rcMsg');
+ if(!name||!/^https:\/\//.test(url)){msg.textContent='名字和 https 地址都要填';return}
+ msg.textContent='试播中…';var t=new Audio();t.src=url;
+ t.play().then(function(){t.pause();var m=mine();m.push({name:name,url:url});localStorage.setItem('th_radio_mine',JSON.stringify(m));msg.textContent='已保存到我的频道';document.getElementById('rcName').value='';document.getElementById('rcUrl').value='';renderList()})
+ .catch(function(){msg.textContent='这个地址播不出来，换一个试试'});
+};
+fab.addEventListener('click',function(e){if(isRadio()){e.stopImmediatePropagation();e.preventDefault();openSheet()}},true);
 })();
 </script></body></html>
