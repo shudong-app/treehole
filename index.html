@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v80</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v81</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -857,7 +857,6 @@ if(window.visualViewport){
       const sig=Math.round(vv.height)+'|'+Math.round(kb);
       if(sig!==fit._sig){fit._sig=sig;
         sheet.style.height=vv.height+'px';sheet.style.top=vv.offsetTop+'px';
-        ['content','caption'].forEach(id=>{const ta=$(id);if(ta)ta.style.height=Math.max(90,vv.height-185)+'px'});
         const foot=document.querySelector('#sheet .sheet-foot');
         if(foot){foot.style.top=(vv.offsetTop+vv.height-58)+'px';foot.style.bottom='auto'}
       }
@@ -880,10 +879,18 @@ if(window.visualViewport){
       },ms));
     });
   };
+  window.__taGuard=function(ta,reserve){if(!ta||ta.__guarded)return;ta.__guarded=true;
+    ta.addEventListener('touchmove',e=>{if(ta.scrollHeight<=ta.clientHeight+2)e.preventDefault()},{passive:false});
+    const apply=()=>{const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      if(document.activeElement===ta&&kb>100)ta.style.height=Math.max(80,vv.height-reserve)+'px';else if(document.activeElement!==ta)ta.style.height=''};
+    ta.addEventListener('focus',()=>[0,150,350].forEach(ms=>setTimeout(apply,ms)));
+    ta.addEventListener('blur',()=>setTimeout(apply,60));
+    visualViewport.addEventListener('resize',apply)};
+  window.__grow=function(t,btn){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';if(btn)btn.disabled=!t.value.trim()};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
-['content','caption'].forEach(id=>window.__kbAttach&&window.__kbAttach($(id),sheet,document.querySelector('#sheet .sheet-foot')));
+['content','caption'].forEach(id=>window.__kbAttach&&window.__kbAttach($(id),sheet,document.querySelector('#sheet .sheet-foot')));['content','caption'].forEach(id=>window.__taGuard&&window.__taGuard($(id),185));window.__taGuard&&window.__taGuard($('qaText'),160);window.__taGuard&&window.__taGuard($('dmText'),160);
 $('content').addEventListener('blur',()=>{
   setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile&&$('voiceBox').style.display!=='block'){setOpen(false)}},0);
 });
@@ -1524,7 +1531,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);vi
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
 function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').placeholder=$('dmInput').placeholder;$('dmMax').textContent=$('dmInput').maxLength;$('dmChars').textContent=$('dmText').value.length;$('dmSheet').classList.add('open');$('dmText').focus({preventScroll:true})}
 function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
-function dmGrow(){const t=$('dmInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('dmSendBtn').disabled=!t.value.trim()}
+function dmGrow(){window.__grow?window.__grow($('dmInput'),$('dmSendBtn')):0}
 $('dmInput').addEventListener('input',dmGrow);
 window.__kbAttach&&window.__kbAttach($('dmInput'),$('dmPanel'),$('dmForm'));
 if(window.__kbAttach){
@@ -1535,6 +1542,7 @@ if(window.__kbAttach){
   window.__kbAttach($('meRecoverInput'),$('meRecoverBox'),null);
   window.__kbAttach($('annInput'),$('admPage'),null);
   window.__kbAttach($('noticeInput'),$('admPage'),null);
+  if(window.__taGuard){window.__taGuard($('annInput'),300);window.__taGuard($('noticeInput'),300)}
 }
 $('dmSheetClose').onclick=dmCloseSheet;
 $('dmText').addEventListener('blur',()=>setTimeout(()=>{if($('dmSheet').classList.contains('open')&&document.activeElement!==$('dmText'))dmCloseSheet()},80));
@@ -1652,7 +1660,7 @@ function closeDetail(){
   $('detailPanel').style.height='';$('detailPanel').style.top='';
 }
 $('detailBack').onclick=closeDetail;
-function detailGrow(){const t=$('detailInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('detailSend').disabled=!t.value.trim()}
+function detailGrow(){window.__grow?window.__grow($('detailInput'),$('detailSend')):0}
 $('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});window.__kbAttach&&window.__kbAttach($('detailInput'),$('detailPanel'),$('detailFoot'));$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});$('detailInput').addEventListener('blur',()=>setTimeout(()=>$('detailPanel').classList.remove('kb-open'),80));
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
