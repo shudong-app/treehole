@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v76</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v77</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2785,9 +2785,7 @@ if(/[?&]selftest=1/.test(location.search)){
       }else if(!open&&idx>=0){
         stack.splice(idx,1);
         if(!suppress&&history.state&&history.state.thPanel===pair[0]){
-          suppress=true;
-          try{history.back()}catch(e){}
-          setTimeout(function(){suppress=false},80);
+          try{history.replaceState({thInside:1},'')}catch(e){}
         }
       }
     }).observe(n,{attributes:true,attributeFilter:['class']});
