@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v117</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v118</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1682,8 +1682,8 @@ function closeDetail(){
 }
 $('detailBack').onclick=closeDetail;
 function detailGrow(){if(window.__grow)window.__grow($('detailInput'),$('detailSend'));$('detailPanel').style.setProperty('--dtfoot',($('detailFoot').offsetHeight+24)+'px')}
-function dtLock(){const b=$('detailBody'),pn=$('detailPanel');if(!pn.classList.contains('kb-open')){b.style.overflowY='';return}const kb=parseFloat(pn.style.getPropertyValue('--kb'))||parseInt(localStorage.getItem('th_kb')||'0')||0;const pad=parseFloat(getComputedStyle(b).paddingBottom)||0;const content=b.scrollHeight-pad;const avail=b.clientHeight-kb-$('detailFoot').offsetHeight;if(content<=avail+4){b.style.overflowY='hidden';b.scrollTop=0}else b.style.overflowY=''}
-$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;dtLock()});window.__kbAttach&&window.__kbAttach($('detailInput'),$('detailPanel'),$('detailFoot'));$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');dtLock()});$('detailInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('detailInput')){$('detailPanel').classList.remove('kb-open');dtLock()}},250));
+function dtLock(){const b=$('detailBody'),pn=$('detailPanel');if(!pn.classList.contains('kb-open')){b.style.overflowY='';return}const kb=parseFloat(pn.style.getPropertyValue('--kb'))||parseInt(localStorage.getItem('th_kb')||'0')||0;const last=b.lastElementChild;const content=last?last.getBoundingClientRect().bottom-b.getBoundingClientRect().top+b.scrollTop:0;const avail=b.clientHeight-kb-$('detailFoot').offsetHeight;if(content<=avail+8){b.style.overflowY='hidden';b.scrollTop=0}else b.style.overflowY=''}
+$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0;dtLock()});window.__kbAttach&&window.__kbAttach($('detailInput'),$('detailPanel'),$('detailFoot'));$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open');dtLock();setTimeout(dtLock,380)});$('detailInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('detailInput')){$('detailPanel').classList.remove('kb-open');dtLock()}},250));
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
   e.preventDefault();if(!detail)return;
