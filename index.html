@@ -544,11 +544,11 @@ main{height:100svh;box-sizing:border-box}
 <section class="sheet" id="sheet">
 <div class="handle"></div><button type="button" id="sheetClose" aria-label="关闭" style="position:absolute;top:14px;right:16px;border:0;background:none;color:#b9c1ba;font-size:20px;cursor:pointer;padding:6px;line-height:1">×</button>
 <form id="form">
-<img id="photoPreview" alt=""><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div class="nick-row"><input type="text" id="nickname" maxlength="16" placeholder="昵称（可改）" autocomplete="off"><span id="identityTag" style="flex:none;color:var(--muted);font-size:12px"></span></div>
+<div id="photoPreviewWrap" style="display:none;position:relative"><img id="photoPreview" alt=""><button type="button" id="photoRemove" aria-label="去掉照片" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer">✕</button></div><video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:300px;border-radius:16px;margin-bottom:14px;background:#000"></video><input type="file" id="photoFile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden><div class="nick-row"><input type="text" id="nickname" maxlength="16" placeholder="昵称（可改）" autocomplete="off"><span id="identityTag" style="flex:none;color:var(--muted);font-size:12px"></span></div>
 <input type="text" id="caption" maxlength="100" placeholder="写一句话…（可选）" autocomplete="off" style="display:none">
 <div id="voiceBox"><button type="button" id="recBtn">录音</button><div id="recTime">最长60秒</div><audio id="voicePreview" controls style="display:none"></audio></div>
 <textarea id="content" maxlength="300" placeholder="写点什么…"></textarea>
-<div class="sheet-foot"><button type="button" class="mic-btn" id="micBtn" aria-label="留声"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
+<div class="sheet-foot"><span style="display:flex;gap:6px"><button type="button" class="mic-btn" id="photoBtn" aria-label="照片"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 15l-5-5-9 9"/></svg></button><button type="button" class="mic-btn" id="micBtn" aria-label="留声"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span><span class="chars"><span id="chars">0</span>/300</span><button class="send" id="send" type="submit">发布</button></div>
 </form>
 </section>
 <nav class="bottomnav">
@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v90</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v91</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -756,7 +756,7 @@ let __colorsLoaded=false,__voiceCleaned=false;
 async function load(fast){if(!__colorsLoaded){__colorsLoaded=true;loadNickColors().then(()=>{render();renderPhotos()})}
   if(!__voiceCleaned){__voiceCleaned=true;sb.rpc('cleanup_expired_voice').then(async({data})=>{const paths=(data||[]).map(r=>r.path).filter(Boolean);if(paths.length){await sb.storage.from('photos').remove(paths).catch(()=>{});load()}}).catch(()=>{})}
   const q=$('search').value.trim();
-  let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin,audio_path,audio_dur').order('created_at',{ascending:false});
+  let query=sb.from('messages').select('id,user_id,nickname,content,is_hidden,created_at,is_admin,audio_path,audio_dur,photo_path,photo_status').order('created_at',{ascending:false});
   if(sort==='mine')query=query.eq('user_id',user.id);
   if(q){const like='%'+q.replace(/[%_\\]/g,'\\$&')+'%';const pat='"'+like.replace(/"/g,'\\"')+'"';query=query.or(`content.ilike.${pat},nickname.ilike.${pat}`).limit(msgLimit)}
   else query=query.limit(msgLimit);
@@ -795,9 +795,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-voic
   voiceAudio.ontimeupdate=()=>{const pct=voiceAudio.duration?voiceAudio.currentTime/voiceAudio.duration*100:0;document.querySelectorAll('[data-vprog]').forEach(el=>{if(el.dataset.vprog===path)el.style.width=pct+'%'});document.querySelectorAll('[data-vtime]').forEach(el=>{if(el.dataset.vtime===path)el.textContent='0:'+String(Math.floor(voiceAudio.currentTime)).padStart(2,'0')})};
   voiceAudio.onended=()=>{voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false)};
   voiceAudio.play().catch(()=>toast('播放失败'));render();if(detail)renderDetail(false)});
-function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').style.opacity='';$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('content').style.display='';document.querySelector('.chars').style.visibility=''}
+function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').style.opacity='';$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒'}
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice();$('caption').style.display='none';$('caption').value='';$('content').focus({preventScroll:true})}else{box.style.display='block';$('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';$('caption').style.display='block';$('caption').placeholder='配一句话…（可选）';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
+  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice()}else{box.style.display='block';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
   if(!e.target.closest('#recBtn'))return;
   if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -813,6 +813,7 @@ document.addEventListener('click',async e=>{
     recTimer=setInterval(()=>{const sec=Math.floor((Date.now()-recStart)/1000);$('recTime').textContent=sec+'秒';if(sec>=60&&mediaRec.state==='recording')mediaRec.stop()},250);
   }catch(err){toast('需要麦克风权限，在浏览器设置里允许')}});
 function applyFolds(root,expanded){root.querySelectorAll('.content,.caption').forEach(el=>{const btn=el.nextElementSibling;if(!btn||!btn.classList.contains('fold-btn'))return;const lh=parseFloat(getComputedStyle(el).lineHeight)||28;if(el.scrollHeight>lh*5.5){btn.style.display='';if(expanded&&expanded.includes(btn.dataset.fold)){btn.textContent='收起'}else{el.classList.add('fold');btn.textContent='展开'}}else{btn.style.display='none'}})}
+function streamFig(path,cap){const isVid=/\.(mp4|webm|mov)$/i.test(path);return `<figure class="stream-fig" data-mphoto="${path}">${isVid?`<video muted playsinline preload="metadata" src="${signed[path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(path)]||signed[path]||''}" alt="${esc(cap||'照片')}" onerror="this.onerror=null;refreshSigned('${path}',this)">`}</figure>`}
 function streamPhoto(x){
   const isVid=/\.(mp4|webm|mov)$/i.test(x.path),cs=photoComments[x.id]||[],lk=photoLikes[x.id]||[],liked=lk.some(l=>l.user_id===user.id),mine=x.user_id===user.id;
   return `<article class="post" id="photo-${x.id}"><div class="meta"><span class="name" style="color:${nickColor(x.user_id)}"${mine?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${x.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(x.created_at)}</time></div>
@@ -826,17 +827,17 @@ function streamPhoto(x){
 function render(){
   const q=$('search').value.trim().toLowerCase();
   const st=captureState('#list','#list .reply-form','reply');
-  const posts=messages.filter(m=>!voiceExpired(m)&&(isAdmin||!m.is_hidden)&&(sort!=='mine'||m.user_id===user.id)).map(m=>({kind:'post',at:m.created_at,m}));
-  const pics=(typeof photos!=='undefined'?photos:[]).filter(x=>(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id)&&(!q||(x.caption||'').toLowerCase().includes(q)||x.nickname.toLowerCase().includes(q))).map(x=>({kind:'photo',at:x.created_at,x}));
+  const posts=messages.filter(m=>!(voiceExpired(m)&&!m.photo_path&&(!m.content||m.content==='留声'))&&(isAdmin||!m.is_hidden)&&(sort!=='mine'||m.user_id===user.id)).map(m=>({kind:'post',at:m.created_at,m}));
+  const pics=(typeof photos!=='undefined'?photos:[]).filter(x=>!messages.some(m=>m.photo_path===x.path)&&(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id)&&(!q||(x.caption||'').toLowerCase().includes(q)||x.nickname.toLowerCase().includes(q))).map(x=>({kind:'photo',at:x.created_at,x}));
   const items=[...posts,...pics].sort((a,b)=>b.at.localeCompare(a.at));
-  const need=pics.filter(i=>!signed[i.x.path]).map(i=>i.x.path);
+  const need=[...pics.filter(i=>!signed[i.x.path]).map(i=>i.x.path),...posts.filter(i=>i.m.photo_path&&!signed[i.m.photo_path]).map(i=>i.m.photo_path)];
   if(need.length&&typeof ensureSigned==='function')ensureSigned(need.flatMap(pth=>/\.(mp4|webm|mov)$/i.test(pth)?[pth]:[thumbPath(pth),pth])).then(()=>render());
   $('count').textContent=items.length?items.length+' 条':'';
   $('list').innerHTML=(items.length?items.map(it=>{
     if(it.kind==='photo')return streamPhoto(it.x);
     const m=it.m,cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     return `<article class="post" id="post-${m.id}"><div class="meta"><span class="name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}</span><time>${when(m.created_at)}</time></div>
-    ${m.content&&m.content!=='留声'?`<p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>`:''}${m.audio_path?voiceBar(m):''}
+    ${m.content&&m.content.trim()&&m.content!=='留声'?`<p class="content">${esc(m.content)}</p><button class="fold-btn" data-fold="${m.id}" style="display:none">展开</button>`:''}${m.photo_path?streamFig(m.photo_path,m.content):''}${m.audio_path&&!voiceExpired(m)?voiceBar(m):''}
     <div class="actions"><button data-like="${m.id}" class="${liked?'liked':''}" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
     <button data-toggle="${m.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(m.user_id,cs,m.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
     ${isAdmin?`<button data-hide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}
@@ -856,7 +857,7 @@ function setOpen(open){
   else{$('content').blur();$('caption').blur();sheet.style.height='';sheet.style.top='';const foot=document.querySelector('#sheet .sheet-foot');if(foot){foot.style.top='';foot.style.bottom=''}}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
-const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
+const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreviewWrap').style.display='none';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
 backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{document.activeElement&&document.activeElement.blur();setTimeout(()=>{setOpen(false);clearPending()},50)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
@@ -905,64 +906,55 @@ if(window.visualViewport){
 $('send').addEventListener('mousedown',e=>e.preventDefault());
 ['content','caption'].forEach(id=>window.__kbAttach&&window.__kbAttach($(id),sheet,document.querySelector('#sheet .sheet-foot')));['content','caption'].forEach(id=>window.__taGuard&&window.__taGuard($(id),185));window.__taGuard&&window.__taGuard($('qaText'),160);window.__taGuard&&window.__taGuard($('dmText'),160);
 $('content').addEventListener('blur',()=>{
-  setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile&&$('voiceBox').style.display!=='block'){setOpen(false)}},0);
+  setTimeout(()=>{if(sheet.classList.contains('open')&&!sheet.contains(document.activeElement)&&!pendingFile&&!pendingVoice&&$('voiceBox').style.display!=='block'){setOpen(false)}},0);
 });
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
   const nickname=currentNick();
   if(!isAdmin&&reserved(nickname)){toast('这个昵称不能用');return}
-  if(pendingVoice){
-    $('send').disabled=true;$('send').textContent='发布中…';
-    let path=null;
-    try{
-      const ext=pendingVoice.mime==='audio/mp4'?'m4a':'webm';
-      path=user.id+'/voice_'+Date.now()+'.'+ext;
-      const up=await sb.storage.from('photos').upload(path,pendingVoice.blob,{contentType:pendingVoice.mime});
-      if(up.error)throw up.error;
-      const caption=$('caption').value.trim();
-      const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content:caption||'留声',is_admin:isAdmin,audio_path:path,audio_dur:pendingVoice.dur});
-      if(error)throw error;
-      if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
-      resetVoice();$('caption').style.display='none';$('caption').value='';setOpen(false);toast('已发布，24小时后消失');load();
-    }catch(err){if(path)await sb.storage.from('photos').remove([path]).catch(()=>{});
-      toast(err&&String(err.message).includes('voice_limit')?'今天的留声已达上限':'发布失败')}
-    $('send').disabled=false;$('send').textContent='发布';return;
-  }
-  if(pendingFile){
-    $('send').disabled=true;$('send').textContent='上传中…';
-    let path=null;
-    try{
+  const content=$('content').value.trim();
+  if(!content&&!pendingFile&&!pendingVoice)return;
+  $('send').disabled=true;$('send').textContent='发布中…';
+  const uploaded=[];
+  try{
+    let photoPath=null,audioPath=null;
+    if(pendingFile){
       const isVideo=pendingFile.type.startsWith('video/');
       const blob=isVideo?pendingFile:await compress(pendingFile);
       const ext=isVideo?(pendingFile.type==='video/webm'?'webm':pendingFile.type==='video/quicktime'?'mov':'mp4'):'jpg';
-      path=user.id+'/'+Date.now()+'.'+ext;
-      const up=await sb.storage.from('photos').upload(path,blob,{contentType:isVideo?pendingFile.type:'image/jpeg'});
-      if(up.error)throw up.error;
-      if(!isVideo){try{const tb=await compress(pendingFile,640,.75);await sb.storage.from('photos').upload(thumbPath(path),tb,{contentType:'image/jpeg'})}catch(e){}}
-      const caption=$('caption').value.trim();
-      const row={user_id:user.id,nickname,path,status:isAdmin?'approved':'pending',is_admin:isAdmin};
-      let ins=await sb.from('photos').insert(caption?{...row,caption}:row);
-      if(ins.error&&caption)ins=await sb.from('photos').insert(row);
-      if(ins.error)throw ins.error;
-      if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();
-      clearPending();setOpen(false);toast(isAdmin?'已发布':'已提交，等待审核');loadPhotos(true);
-    }catch(err){if(path)await sb.storage.from('photos').remove([path]).catch(()=>{});toast(err&&err.message==='badformat'?'这种图片格式不支持，换一张试试':'上传失败')}
-    $('send').disabled=false;if(pendingFile)$('send').textContent=isAdmin?'发布':'提交审核';
-    return;
+      photoPath=user.id+'/'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('photos').upload(photoPath,blob,{contentType:isVideo?pendingFile.type:'image/jpeg'});
+      if(up.error)throw up.error;uploaded.push(photoPath);
+      if(!isVideo){try{const tb=await compress(pendingFile,640,.75);await sb.storage.from('photos').upload(thumbPath(photoPath),tb,{contentType:'image/jpeg'});uploaded.push(thumbPath(photoPath))}catch(e){}}
+    }
+    if(pendingVoice){
+      const ext=pendingVoice.mime==='audio/mp4'?'m4a':'webm';
+      audioPath=user.id+'/voice_'+Date.now()+'.'+ext;
+      const up=await sb.storage.from('photos').upload(audioPath,pendingVoice.blob,{contentType:pendingVoice.mime});
+      if(up.error)throw up.error;uploaded.push(audioPath);
+    }
+    const row={user_id:user.id,nickname,gender:'secret',content:content||(pendingVoice&&!pendingFile?'留声':''),is_admin:isAdmin};
+    if(photoPath){row.photo_path=photoPath;row.photo_status='approved'}
+    if(audioPath){row.audio_path=audioPath;row.audio_dur=pendingVoice.dur}
+    let ins=await sb.from('messages').insert(row);
+    if(ins.error&&!row.content){row.content=' ';ins=await sb.from('messages').insert(row)}
+    if(ins.error)throw ins.error;
+    if(photoPath){const prow={user_id:user.id,nickname,path:photoPath,status:'approved',is_admin:isAdmin};await sb.from('photos').insert(content?{...prow,caption:content.slice(0,100)}:prow).catch(()=>{})}
+    if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
+    $('content').value='';$('chars').textContent='0';clearPending();resetVoice();setOpen(false);
+    toast(audioPath&&!isAdmin?'已发布，留声24小时后消失':'已发布');
+    load();loadPhotos(true);
+  }catch(err){
+    if(uploaded.length)await sb.storage.from('photos').remove(uploaded).catch(()=>{});
+    toast(err&&String(err.message).includes('voice_limit')?'今天的留声已达上限':err&&err.message==='badformat'?'这种图片格式不支持，换一张试试':'发布失败，内容还在，可重试');
   }
-  const content=$('content').value.trim();if(!content)return;
-  if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
-  $('content').value='';$('chars').textContent='0';setOpen(false);
-  messages=[{id:'tmp'+Date.now(),user_id:user.id,nickname,content,is_hidden:false,created_at:new Date().toISOString(),is_admin:isAdmin},...messages];render();viewOf('posts').scrollTo({top:0});
-  const{error}=await sb.from('messages').insert({user_id:user.id,nickname,gender:'secret',content,is_admin:isAdmin});
-  if(error){toast('发布失败，可能太频繁');load();return}
-  load();
+  $('send').disabled=false;$('send').textContent='发布';
 };
 function armDelete(t){if(t.dataset.armed)return true;t.dataset.armed='1';const old=t.textContent;t.textContent='确认删除？';t.style.color='#c0564f';setTimeout(()=>{t.dataset.armed='';t.textContent=old;t.style.color=''},3000);return false}
 $('list').onclick=async e=>{
   const t=e.target.closest('button');
-  if(!t){if(e.target.closest('[data-dm]'))return;const fig=e.target.closest('figure[data-photo]');if(fig){const x=photos.find(p=>p.id===fig.dataset.photo);if(x)showViewer(x);return}const art=e.target.closest('.post');if(art)openDetail(art.id.startsWith('photo-')?'photo':'post',art.id.slice(art.id.indexOf('-')+1));return}
+  if(!t){if(e.target.closest('[data-dm]'))return;const mf=e.target.closest('figure[data-mphoto]');if(mf){const m=messages.find(x=>x.photo_path===mf.dataset.mphoto);if(m)showViewer({id:m.id,path:m.photo_path,caption:m.content,nickname:m.nickname,created_at:m.created_at});return}const fig=e.target.closest('figure[data-photo]');if(fig){const x=photos.find(p=>p.id===fig.dataset.photo);if(x)showViewer(x);return}const art=e.target.closest('.post');if(art)openDetail(art.id.startsWith('photo-')?'photo':'post',art.id.slice(art.id.indexOf('-')+1));return}
   if(t.dataset.toggle){openDetail('post',t.dataset.toggle);return}
   if(t.dataset.pcomments){openDetail('photo',t.dataset.pcomments);return}
   if(t.dataset.delphoto){if(!armDelete(t))return;const x=photos.find(p=>p.id===t.dataset.delphoto);if(x){const{error:rmErr}=await sb.storage.from('photos').remove([x.path,thumbPath(x.path)]);if(rmErr){toast('删除失败');return}}await sb.from('photos').delete().eq('id',t.dataset.delphoto);toast('已删除');loadPhotos(true);return}
@@ -975,7 +967,7 @@ $('list').onclick=async e=>{
       render();const{error}=ex?await sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id)
         :await sb.from('message_likes').insert({message_id:id,user_id:user.id});
       if(error)load()}
-    else if(t.dataset.del){if(armDelete(t)){const m=messages.find(x=>x.id===t.dataset.del);if(m&&m.audio_path)await sb.storage.from('photos').remove([m.audio_path]).catch(()=>{});await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
+    else if(t.dataset.del){if(armDelete(t)){const m=messages.find(x=>x.id===t.dataset.del);if(m){const rm=[m.audio_path,m.photo_path,m.photo_path?thumbPath(m.photo_path):null].filter(Boolean);if(rm.length)await sb.storage.from('photos').remove(rm).catch(()=>{})}await sb.from('messages').delete().eq('id',t.dataset.del);load()}}
     else if(t.dataset.cdel){if(armDelete(t)){await sb.from('comments').delete().eq('id',t.dataset.cdel);load()}}
     else if(t.dataset.hide){await sb.from('messages').update({is_hidden:+t.dataset.v===1}).eq('id',t.dataset.hide);load()}
     else if(t.dataset.report){const[type,id]=t.dataset.report.split(':');
@@ -1254,6 +1246,8 @@ $('photoGrid').onsubmit=async e=>{
 };
 function closeViewer(){$('viewerVideo').pause();$('viewer').classList.remove('open');resetZoom(false)}
 $('viewer').onclick=e=>{if(window.__swiped){window.__swiped=false;return}if(e.target.id==='viewerImg'||e.target.id==='viewerVideo')return;closeViewer()};
+$('photoBtn').onclick=()=>$('photoFile').click();
+$('photoRemove').onclick=()=>{clearPending()};
 // 照片页点 + 先选图，选好打开面板确认
 const origFab=fab.onclick;
 fab.onclick=()=>{
@@ -1264,11 +1258,10 @@ $('photoFile').onchange=()=>{
   const f=$('photoFile').files[0];if(!f)return;
   if(f.size>50*1024*1024){toast('文件太大，上限 50MB');$('photoFile').value='';return}
   pendingFile=f;
+  $('photoPreviewWrap').style.display='block';
   if(f.type.startsWith('video/')){$('photoPreview').style.display='none';$('videoPreview').src=URL.createObjectURL(f);$('videoPreview').style.display='block'}
   else{$('videoPreview').style.display='none';$('photoPreview').src=URL.createObjectURL(f);$('photoPreview').style.display='block'}
-  $('content').style.display='none';document.querySelector('.chars').style.visibility='hidden';
-  $('caption').style.display='block';
-  $('send').textContent=isAdmin?'发布':'提交审核';setOpen(true);
+  $('send').textContent='发布';if(!sheet.classList.contains('open'))setOpen(true);
 };
 function thumbPath(path){return path.replace(/\.jpg$/,'_t.jpg')}
 async function compress(file,max=1600,q=.82){
@@ -1644,7 +1637,7 @@ function renderDetail(toBottom){
     if(!m){closeDetail();return}
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${nickColor(m.user_id)}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${m.is_admin?'<span class="seal">'+esc(badgeText)+'</span>':''}<span class="dt-time">${when(m.created_at)}</span></div>
-    ${m.content&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}${m.audio_path?voiceBar(m):''}
+    ${m.content&&m.content.trim()&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}${m.photo_path?`<figure class="dt-fig" data-mphoto="${m.photo_path}">${/\.(mp4|webm|mov)$/i.test(m.photo_path)?`<video controls playsinline preload="metadata" src="${signed[m.photo_path]||''}"></video>`:`<img src="${signed[m.photo_path]||''}" alt="">`}</figure>`:''}${m.audio_path&&!voiceExpired(m)?voiceBar(m):''}
     <div class="dt-actions"><button data-dlike="${m.id}" class="${liked?'liked':''}">${heartSvg(liked)}${lk.length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${isAdmin?`<button data-dhide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}${mine||isAdmin?`<button data-ddel="${m.id}">删除</button>`:`<button data-dreport="message:${m.id}">举报</button>`}</div>
     <div class="dt-replies">${dtReplies(cs)}</div>`;
   }else{
