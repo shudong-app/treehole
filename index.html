@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v92</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v93</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -916,7 +916,7 @@ $('form').onsubmit=async e=>{
   const content=$('content').value.trim();
   if(!content&&!pendingFile&&!pendingVoice)return;
   $('send').disabled=true;$('send').textContent='发布中…';
-  const uploaded=[];
+  const uploaded=[];let committed=false;
   try{
     let photoPath=null,audioPath=null;
     if(pendingFile){
@@ -939,14 +939,14 @@ $('form').onsubmit=async e=>{
     if(audioPath){row.audio_path=audioPath;row.audio_dur=pendingVoice.dur}
     let ins=await sb.from('messages').insert(row);
     if(ins.error&&!row.content){row.content=' ';ins=await sb.from('messages').insert(row)}
-    if(ins.error)throw ins.error;
-    if(photoPath){const prow={user_id:user.id,nickname,path:photoPath,status:'approved',is_admin:isAdmin};await sb.from('photos').insert(content?{...prow,caption:content.slice(0,100)}:prow).catch(()=>{})}
+    if(ins.error)throw ins.error;committed=true;
+    if(photoPath){const prow={user_id:user.id,nickname,path:photoPath,status:'approved',is_admin:isAdmin};try{await sb.from('photos').insert(content?{...prow,caption:content.slice(0,100)}:prow)}catch(e){}}
     if(!isAdmin)localStorage.setItem('treehole_nickname',nickname);syncNickEditable();localStorage.removeItem('treehole_draft');
     $('content').value='';$('chars').textContent='0';clearPending();resetVoice();setOpen(false);
     toast(audioPath&&!isAdmin?'已发布，留声24小时后消失':'已发布');
     load();loadPhotos(true);
   }catch(err){
-    if(uploaded.length)await sb.storage.from('photos').remove(uploaded).catch(()=>{});
+    if(uploaded.length&&!committed){try{await sb.storage.from('photos').remove(uploaded)}catch(e){}}
     toast(err&&String(err.message).includes('voice_limit')?'今天的留声已达上限':err&&err.message==='badformat'?'这种图片格式不支持，换一张试试':'发布失败，内容还在，可重试');
   }
   $('send').disabled=false;$('send').textContent='发布';
