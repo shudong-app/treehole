@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v79</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v80</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -857,6 +857,7 @@ if(window.visualViewport){
       const sig=Math.round(vv.height)+'|'+Math.round(kb);
       if(sig!==fit._sig){fit._sig=sig;
         sheet.style.height=vv.height+'px';sheet.style.top=vv.offsetTop+'px';
+        ['content','caption'].forEach(id=>{const ta=$(id);if(ta)ta.style.height=Math.max(90,vv.height-185)+'px'});
         const foot=document.querySelector('#sheet .sheet-foot');
         if(foot){foot.style.top=(vv.offsetTop+vv.height-58)+'px';foot.style.bottom='auto'}
       }
