@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v64</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v65</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2021,7 +2021,7 @@ async function groupData(){
         var t0=Date.now();
         var r=await sb.from(t[0]).select('id').range(0,999);
         var ms=Date.now()-t0;
-        if(r.error)return['✗','失败 '+(r.error.message||r.error.code||'未知').toString().slice(0,80)];
+        if(r.error)return['✗','失败 状态'+(r.status||'?')+' '+(r.error.code||'')+' '+(r.error.message||r.error.details||r.error.hint||'无信息').toString().slice(0,90)];
         var n=(r.data||[]).length;
         return['✓','共'+n+(n>=1000?'+':'')+'条 '+ms+'ms'];
       });
@@ -2161,10 +2161,11 @@ async function groupLoop(){
       var btn=document.querySelector('[data-like="'+postId+'"]');
       if(!btn)return['✗','找不到点赞按钮'];
       btn.click();await wait(1500);
-      var r=await sb.from('message_likes').select('id').eq('message_id',postId).eq('user_id',user.id);
+      var r=await sb.from('message_likes').select('message_id').eq('message_id',postId).eq('user_id',user.id);
       if(r.data&&r.data.length)return['✓','点击点赞已入库'];
       var direct=await sb.from('message_likes').insert({message_id:postId,user_id:user.id});
       if(!direct.error)return['✗','点击未入库，但直写成功——点赞按钮点击处理有问题'];
+      if(direct.error.code==='23505')return['✓','点击点赞已入库（直写撞重复键确认）'];
       return['✗','点赞被拒 '+(direct.error.message||direct.error.code||'未知').toString().slice(0,90)];
     });
     await item('详情回复',async function(){
@@ -2415,7 +2416,8 @@ async function groupAdmin(){
     var missing=should.filter(function(t){return inBackup.indexOf(t)<0});
     var counts={};
     for(var i=0;i<missing.length;i++){
-      var r=await sb.from(missing[i]).select('id').range(0,999);
+      var col=missing[i]==='photo_likes'?'photo_id':'id';
+      var r=await sb.from(missing[i]).select(col).range(0,999);
       counts[missing[i]]=r.error?'?':(r.data||[]).length;
     }
     return[missing.length?'✗':'✓',missing.length?('备份缺 '+missing.map(function(t){return t+'('+counts[t]+'条)'}).join(' ')):'备份覆盖全部表'];
