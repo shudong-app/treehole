@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v72</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v73</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -839,7 +839,8 @@ function setOpen(open){
   if(open)setTimeout(()=>{if(sheet.classList.contains('open'))sheet.style.transform='none'},380);
   if(open){window.scrollTo(0,0);document.body.style.position='fixed';document.body.style.top='0';document.body.style.left='0';document.body.style.right='0'}
   else{document.body.style.position='';document.body.style.top='';sheet.style.setProperty('--kb','0px');if(typeof resetVoice==='function'&&$('voiceBox').style.display==='block'){resetVoice();$('caption').style.display='none';$('caption').value=''}}
-  if(open){(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus({preventScroll:true})}else{$('content').blur();$('caption').blur()}
+  if(open){if(window.__fitViewport)window.__fitViewport();(typeof pendingFile!=='undefined'&&pendingFile?$('caption'):$('content')).focus({preventScroll:true});if(window.__fitViewport){requestAnimationFrame(window.__fitViewport);setTimeout(window.__fitViewport,350)}}
+  else{$('content').blur();$('caption').blur();sheet.style.height='';sheet.style.top='';const foot=document.querySelector('#sheet .sheet-foot');if(foot){foot.style.top='';foot.style.bottom=''}}
 }
 fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
@@ -848,7 +849,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb)};
+    document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');
+    document.documentElement.style.setProperty('--vv-height',vv.height+'px');
+    document.documentElement.style.setProperty('--vv-bottom',(vv.offsetTop+vv.height)+'px');
+    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb);
+    if(sheet.classList.contains('open')){
+      sheet.style.height=vv.height+'px';sheet.style.top=vv.offsetTop+'px';
+      const foot=document.querySelector('#sheet .sheet-foot');
+      if(foot){foot.style.top=(vv.offsetTop+vv.height-58)+'px';foot.style.bottom='auto'}
+    }};
+  window.__fitViewport=fit;
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
@@ -2608,7 +2618,7 @@ async function groupSafari(){
   else{
     var vv0=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;
     hide();
-    var changed=await waitFor(function(){var h=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;return Math.abs(h-vv0)>30?h:null},25000);
+    var changed=await waitFor(function(){var ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return null;var h=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;return Math.abs(h-vv0)>30?h:null},25000);
     show();
     var nav2=document.querySelector('.bottomnav');var nr2=nav2?rect(nav2):null;
     var vvB=window.visualViewport?Math.round(window.visualViewport.offsetTop+window.visualViewport.height):innerHeight;
