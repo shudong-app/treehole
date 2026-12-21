@@ -315,7 +315,7 @@ body.searching #searchBar{display:block}
 .dm-msg{max-width:76%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.5;word-break:break-word;align-self:flex-start;background:#f1f2ef;border-bottom-left-radius:6px}
 .dm-msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
 @media(prefers-color-scheme:dark){.dm-msg{background:#232823}.dm-msg.me{background:var(--accent)}}
-.dm-foot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;transition:bottom .32s cubic-bezier(.22,1,.36,1);display:none;gap:10px;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
+.dm-foot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;display:none;gap:10px;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
 .dm-foot.open{display:flex}
 .dm-foot input{flex:1;border:0;background:#f1f2ef;border-radius:999px;padding:11px 16px;font-size:16px;outline:none;color:var(--ink)}
 @media(prefers-color-scheme:dark){.dm-foot input{background:#232823}}
@@ -462,7 +462,7 @@ main{height:100svh;box-sizing:border-box}
 .dt-reply time{color:#7d776d;font-size:11px}
 .dt-reply p{margin:6px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .dt-reply .dt-rdel{border:0;background:none;color:#7d776d;font-size:12px;cursor:pointer;padding:4px 0 0}
-#detailFoot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;display:flex;align-items:flex-end;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d1d1d;background:#000;transition:bottom .32s cubic-bezier(.22,1,.36,1)}
+#detailFoot{position:absolute;left:0;right:0;bottom:var(--kb,0px);z-index:5;display:flex;align-items:flex-end;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d1d1d;background:#000}
 #detailInput{flex:1;border:0!important;border-radius:0!important;outline:0;resize:none;background:transparent!important;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;max-height:96px;padding:8px 2px}
 #detailInput::placeholder{color:#6f6a61}
 #detailSend{flex:none;border:0;background:none;color:#c9b183;font-size:15px;font-weight:600;cursor:pointer;padding:8px 2px}
@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v81</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v82</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -852,7 +852,7 @@ if(window.visualViewport){
     document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');
     document.documentElement.style.setProperty('--vv-height',vv.height+'px');
     document.documentElement.style.setProperty('--vv-bottom',(vv.offsetTop+vv.height)+'px');
-    sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb);
+    if(Math.abs(kb-(fit._kb||0))>2||kb===0){fit._kb=kb;sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb)}
     if(sheet.classList.contains('open')){
       const sig=Math.round(vv.height)+'|'+Math.round(kb);
       if(sig!==fit._sig){fit._sig=sig;
@@ -1533,7 +1533,7 @@ function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').
 function dmCloseSheet(){$('dmSheet').classList.remove('open');$('dmText').blur()}
 function dmGrow(){window.__grow?window.__grow($('dmInput'),$('dmSendBtn')):0}
 $('dmInput').addEventListener('input',dmGrow);
-window.__kbAttach&&window.__kbAttach($('dmInput'),$('dmPanel'),$('dmForm'));
+window.__kbAttach&&window.__kbAttach($('dmInput'),$('dmPanel'),$('dmForm'));['dmInput','detailInput'].forEach(id=>{const ta=$(id);ta.addEventListener('touchmove',e=>{if(ta.scrollHeight<=ta.clientHeight+2)e.preventDefault()},{passive:false})});
 if(window.__kbAttach){
   window.__kbAttach($('search'),document.body,null);
   window.__kbAttach($('mePassName'),$('mePassBox'),null);
