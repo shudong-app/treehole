@@ -432,7 +432,6 @@ main{height:100svh;box-sizing:border-box}
 #dmBody{padding-bottom:calc(var(--dmfoot,96px) + var(--kb,0px))}#detailBody{flex:1;min-height:0;padding:6px 22px calc(var(--dtfoot,96px) + var(--kb,0px));overflow-y:auto;overscroll-behavior:contain}
 #detailPanel.kb-open .dt-replies,#detailPanel.kb-open .dt-actions{display:none}
 #detailPanel.kb-open .dt-content{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-#detailPanel.kb-open .dt-fig img,#detailPanel.kb-open .dt-fig video{max-height:30dvh}
 .dt-meta{display:flex;align-items:baseline;gap:10px}
 .dt-name{font-size:15px;font-weight:600}
 .dt-time{color:#7d776d;font-size:12px}
@@ -616,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v86</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v87</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1651,7 +1650,7 @@ function openDetail(type,id,focus){
   if(type==='photo'){const x=photos.find(p=>p.id===id);if(x)ensureSigned([x.path]).then(()=>{if(detail&&detail.id===id)renderDetail(false)})}
   $('detailBody').scrollTop=0;
   $('detailPanel').classList.add('open');syncBodyLock();fitPanels();
-  if(focus)setTimeout(()=>$('detailInput').focus({preventScroll:true}),60);
+  if(focus){$('detailPanel').classList.add('kb-open');setTimeout(()=>$('detailInput').focus({preventScroll:true}),380)}
 }
 function closeDetail(){
   detail=null;
