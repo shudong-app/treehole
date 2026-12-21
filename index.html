@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v60</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v61</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1856,4 +1856,142 @@ try{const r=JSON.parse(localStorage.getItem('th_pass_remind'));r.read=r.read||[]
 passRemind.unread=false;updateBellBadge();document.getElementById('bellPanel').classList.remove('open');document.getElementById('navMe').click()}};
 new MutationObserver(()=>{const b=document.getElementById('mePassBox');if(window.__passFromBell&&b.style.display==='none'){window.__passFromBell=false;document.getElementById('mePanel').classList.remove('open');renderBell();syncBodyLock()}}).observe(document.getElementById('mePassBox'),{attributes:true,attributeFilter:['style']});
 setInterval(checkPassRemind,15000);setTimeout(checkPassRemind,2500);
-</script><script>(function(){var box=document.getElementById("gateDust");if(!box)return;for(var k=0;k<30;k++){var d=document.createElement("i"),sz=(1.4+Math.random()*2.6).toFixed(1);d.style.width=d.style.height=sz+"px";d.style.left=(30+Math.random()*40)+"%";d.style.bottom=(Math.random()*16)+"%";["--x1","--x2","--x3"].forEach(function(p){d.style.setProperty(p,((Math.random()-.5)*110).toFixed(0)+"px")});["--y1","--y2","--y3"].forEach(function(p){d.style.setProperty(p,(-(6+Math.random()*46)).toFixed(0)+"px")});d.style.setProperty("--o",(0.3+Math.random()*0.55).toFixed(2));d.style.animationDuration=(11+Math.random()*13).toFixed(1)+"s";d.style.animationDelay=(-Math.random()*22).toFixed(1)+"s";box.appendChild(d)}})()</script></body></html>
+</script><script>(function(){var box=document.getElementById("gateDust");if(!box)return;for(var k=0;k<30;k++){var d=document.createElement("i"),sz=(1.4+Math.random()*2.6).toFixed(1);d.style.width=d.style.height=sz+"px";d.style.left=(30+Math.random()*40)+"%";d.style.bottom=(Math.random()*16)+"%";["--x1","--x2","--x3"].forEach(function(p){d.style.setProperty(p,((Math.random()-.5)*110).toFixed(0)+"px")});["--y1","--y2","--y3"].forEach(function(p){d.style.setProperty(p,(-(6+Math.random()*46)).toFixed(0)+"px")});d.style.setProperty("--o",(0.3+Math.random()*0.55).toFixed(2));d.style.animationDuration=(11+Math.random()*13).toFixed(1)+"s";d.style.animationDelay=(-Math.random()*22).toFixed(1)+"s";box.appendChild(d)}})()</script><script>
+/* 树洞自检（最小版）：长按「我的」里的版本号，或网址加 ?selftest=1 打开。正常访客看不见。 */
+(function(){
+var errs=[];
+addEventListener('error',function(e){errs.push(String(e.message||'error').slice(0,120))});
+addEventListener('unhandledrejection',function(e){errs.push('promise:'+String((e.reason&&e.reason.message)||e.reason||'').slice(0,120))});
+var panel=null,logEl=null,promptEl=null,startBtn=null,copyBtn=null,results=[],running=false;
+function el(tag,css,text){var n=document.createElement(tag);if(css)n.style.cssText=css;if(text!=null)n.textContent=text;return n}
+function build(){
+  panel=el('section','position:fixed;inset:0;z-index:9999;background:#000;color:#f0e9da;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;font:15px/1.7 -apple-system,sans-serif;display:none');
+  var head=el('div','display:flex;justify-content:space-between;align-items:center;margin-bottom:6px');
+  head.appendChild(el('b','font-size:19px;letter-spacing:.1em','树洞自检'));
+  var close=el('button','border:0;background:none;color:#c9b183;font-size:22px;padding:6px 10px','×');
+  close.onclick=function(){if(!running)panel.style.display='none'};
+  head.appendChild(close);panel.appendChild(head);
+  panel.appendChild(el('p','color:#8d8577;font-size:13px;margin:0 0 16px','共六项。中间会请你点两次输入框，其余自动。点赞检查会点一下再取消，不留痕。'));
+  promptEl=el('p','color:#e8c98a;min-height:26px;margin:0 0 12px','');
+  panel.appendChild(promptEl);
+  logEl=el('pre','white-space:pre-wrap;word-break:break-word;font:13px/1.8 ui-monospace,Menlo,monospace;color:#d8d0bf;margin:0 0 18px','');
+  panel.appendChild(logEl);
+  startBtn=el('button','display:block;width:100%;border:0;border-radius:999px;background:#e8dcc0;color:#171410;font-size:16px;font-weight:600;padding:14px 0;margin-bottom:12px','开始自检');
+  startBtn.onclick=run;panel.appendChild(startBtn);
+  copyBtn=el('button','display:none;width:100%;border:1px solid #5c554b;border-radius:999px;background:none;color:#c9b183;font-size:15px;padding:13px 0','复制报告');
+  copyBtn.onclick=function(){
+    var t=logEl.textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){copyBtn.textContent='已复制'},function(){copyBtn.textContent='复制失败，截图发我'})}
+    else copyBtn.textContent='复制失败，截图发我';
+  };
+  panel.appendChild(copyBtn);
+  document.body.appendChild(panel);
+}
+function show(){if(!panel)build();panel.style.display='block'}
+function hide(){if(panel)panel.style.display='none'}
+function line(mark,name,detail){results.push(mark);logEl.textContent+=(mark+' '+name+(detail?' — '+detail:'')+'\n')}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function waitFor(fn,timeout){return new Promise(function(res){var t0=Date.now();(function chk(){var v;try{v=fn()}catch(e){v=null}if(v)return res(v);if(Date.now()-t0>timeout)return res(null);setTimeout(chk,200)})()})}
+function kbNow(){var vv=window.visualViewport;if(!vv)return 0;return Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))}
+function rect(n){var r=n.getBoundingClientRect();return{top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height)}}
+async function keyboardStep(label,openFn,panelId,inputId,footId){
+  promptEl.textContent='下一步：'+label+'。点下面按钮后，请点页面底部的输入框。';
+  startBtn.textContent='去点输入框';startBtn.style.display='block';
+  await new Promise(function(res){startBtn.onclick=function(){startBtn.onclick=run;res()}});
+  hide();
+  try{openFn()}catch(e){show();line('✗',label,'打开失败 '+e.message);return}
+  await wait(900);
+  var pn=document.getElementById(panelId),inp=document.getElementById(inputId),foot=document.getElementById(footId);
+  var head=pn?pn.querySelector('.pf-head'):null;
+  var before=head?rect(head).top:null;
+  var focusAt=null;
+  var got=await waitFor(function(){if(kbNow()>100)return kbNow();if(document.activeElement===inp){if(!focusAt)focusAt=Date.now();if(Date.now()-focusAt>2500)return kbNow()}return null},30000);
+  if(got===null&&document.activeElement!==inp){show();line('✗',label,'30秒内没点输入框，已跳过');cleanup(panelId,inputId);return}
+  await wait(900);
+  var vv=window.visualViewport,kb=kbNow();
+  var hr=head?rect(head):null,fr=foot?rect(foot):null;
+  var vvTop=vv?Math.round(vv.offsetTop):0,vvBottom=vv?Math.round(vv.offsetTop+vv.height):innerHeight;
+  var titleOk=hr&&Math.abs(hr.top-vvTop)<=8;
+  var footOk=fr&&fr.bottom<=vvBottom+8&&fr.bottom>=vvBottom-90;
+  var ok=kb>100&&titleOk&&footOk;
+  show();
+  line(ok?'✓':'✗',label,'键盘高'+kb+' 标题top '+(hr?hr.top:'?')+'(应≈'+vvTop+',开键盘前'+before+') 输入条底 '+(fr?fr.bottom:'?')+'(可视底'+vvBottom+')'+(kb<=100?' 键盘没弹起':''));
+  cleanup(panelId,inputId);
+  await wait(500);
+}
+function cleanup(panelId,inputId){
+  var inp=document.getElementById(inputId);if(inp)inp.blur();
+  if(panelId==='dmPanel'){var c=document.getElementById('dmClose');if(c)c.click()}
+  if(panelId==='detailPanel'){var b=document.getElementById('detailBack');if(b)b.click()}
+}
+async function run(){
+  if(running)return;running=true;results=[];logEl.textContent='';copyBtn.style.display='none';copyBtn.textContent='复制报告';
+  startBtn.style.display='none';promptEl.textContent='自检中…';
+  try{
+    /* 1 版本与环境 */
+    var ver=(document.getElementById('appVer')||{}).textContent||'?';
+    var ios=(navigator.userAgent.match(/OS (\d+_\d+)/)||[])[1];
+    var standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    line('✓','版本与环境',ver+' · '+(ios?'iOS '+ios.replace('_','.'):'非iOS')+' · 屏'+screen.width+'×'+screen.height+' · '+(standalone?'主屏幕打开':'浏览器打开')+' · 身份'+((typeof user!=='undefined'&&user)?'已进站':'未进站'));
+    /* 2 标签切换 */
+    var tabOk=true;
+    for(var i=0;i<['photos','qa','posts'].length;i++){
+      var name=['photos','qa','posts'][i];
+      var btn=document.querySelector('[data-tab="'+name+'"]');if(btn)btn.click();
+      await wait(650);
+      if(!btn||!btn.classList.contains('on'))tabOk=false;
+    }
+    line(tabOk?'✓':'✗','标签切换','照片→问答→留言'+(tabOk?'均已切换':'有标签没切过去'));
+    /* 3 照片点赞 */
+    var pb=document.querySelector('[data-tab="photos"]');if(pb)pb.click();
+    var likeBtn=await waitFor(function(){return document.querySelector('[data-plike]')},6000);
+    if(!likeBtn){line('–','照片点赞','照片墙暂无照片，跳过')}
+    else{
+      var was=likeBtn.classList.contains('liked'),id=likeBtn.dataset.plike;
+      likeBtn.click();await wait(1400);
+      var mid=document.querySelector('[data-plike="'+id+'"]');
+      var toggled=mid&&mid.classList.contains('liked')!==was;
+      if(mid)mid.click();await wait(1400);
+      var end=document.querySelector('[data-plike="'+id+'"]');
+      var restored=end&&end.classList.contains('liked')===was;
+      line(toggled&&restored?'✓':'✗','照片点赞',toggled?(restored?'点上并已取消恢复':'点上了但没恢复，请手动取消'):'点了没反应');
+    }
+    var hb=document.querySelector('[data-tab="posts"]');if(hb)hb.click();await wait(650);
+    /* 4 私信键盘 */
+    await keyboardStep('私信键盘',function(){openEchoDm()},'dmPanel','dmInput','dmForm');
+    /* 5 详情键盘 */
+    var first=(typeof messages!=='undefined'&&messages&&messages[0])?messages[0]:null;
+    if(!first)line('–','详情键盘','留言板暂无帖子，跳过');
+    else await keyboardStep('详情键盘',function(){openDetail('post',first.id)},'detailPanel','detailInput','detailFoot');
+    /* 6 报错 */
+    line(errs.length?'✗':'✓','页面报错',errs.length?errs.slice(0,3).join(' | '):'本次打开后无报错');
+  }catch(e){
+    show();line('✗','自检中断',String(e&&e.message||e).slice(0,120));
+  }
+  var pass=results.filter(function(r){return r==='✓'}).length,fail=results.filter(function(r){return r==='✗'}).length,skip=results.filter(function(r){return r==='–'}).length;
+  promptEl.textContent='完成：通过 '+pass+'，失败 '+fail+(skip?'，跳过 '+skip:'')+'。截图或复制报告发我。';
+  startBtn.textContent='再测一次';startBtn.style.display='block';copyBtn.style.display='block';
+  running=false;
+}
+/* 入口一：长按版本号 */
+var verEl=document.getElementById('appVer');
+if(verEl){
+  verEl.style.webkitTouchCallout='none';verEl.style.webkitUserSelect='none';verEl.style.userSelect='none';
+  var timer=null,suppress=false;
+  verEl.addEventListener('pointerdown',function(){timer=setTimeout(function(){suppress=true;show()},900)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){verEl.addEventListener(ev,function(){clearTimeout(timer)})});
+  verEl.addEventListener('contextmenu',function(e){e.preventDefault()});
+  document.getElementById('meUpdate').addEventListener('click',function(e){
+    if(suppress){suppress=false;e.stopPropagation();e.preventDefault()}
+  },true);
+}
+/* 入口二：网址带 ?selftest=1，等输完口令进站后弹出 */
+if(/[?&]selftest=1/.test(location.search)){
+  var iv=setInterval(function(){
+    var gate=document.getElementById('gate');
+    if(!gate||!gate.classList.contains('open')){clearInterval(iv);show()}
+  },600);
+}
+})();
+</script>
+</body></html>
