@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v71</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v72</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1898,7 +1898,7 @@ panel.appendChild(el('p','color:#8d8577;font-size:13px;margin:0 0 14px','快速�
 promptEl=el('p','color:#e8c98a;min-height:26px;margin:0 0 12px','');
 panel.appendChild(promptEl);
 btnRow=el('div','margin-bottom:14px');
-[['quick','快速自检'],['full','全面自检'],['admin','管理员自检']].forEach(function(m){
+[['quick','快速自检'],['full','全面自检'],['admin','管理员自检'],['safari','专项契约（Safari/主屏幕）']].forEach(function(m){
 var b=el('button','display:block;width:100%;border:0;border-radius:999px;background:#e8dcc0;color:#171410;font-size:16px;font-weight:600;padding:14px 0;margin-bottom:10px',m[1]);
 b.dataset.mode=m[0];b.onclick=function(){run(m[0])};btnRow.appendChild(b);
 });
@@ -1924,6 +1924,7 @@ function refreshModeBtns(){
   var adm=(typeof isAdmin!=='undefined'&&isAdmin);
   btnRow.querySelectorAll('button').forEach(function(b){
     if(b.dataset.mode==='quick'){b.style.display='block';b.textContent=adm?'快速自检':'快速自检（只读）'}
+    else if(b.dataset.mode==='safari')b.style.display='block';
     else b.style.display=adm?'block':'none';
   });
 }
@@ -2528,18 +2529,121 @@ async function groupAdmin(){
   });
 }
 
+async function groupSafari(){
+  group('专项契约');
+  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  await item('打开方式',async function(){
+    return['✓','当前环境：'+(standalone?'主屏幕':'Safari浏览器')+'（两边各跑一遍对照）'];
+  });
+  await item('视口与工具栏',async function(){
+    var vv=window.visualViewport;
+    var nav=document.querySelector('.bottomnav');var nr=nav?rect(nav):null;
+    var vvBottom=vv?Math.round(vv.offsetTop+vv.height):innerHeight;
+    var navOk=!nr||nr.bottom<=vvBottom+2;
+    return[navOk?'✓':'✗','屏'+screen.width+'×'+screen.height+' 窗口高'+innerHeight+' 可视高'+(vv?Math.round(vv.height):'?')+' 可视底'+vvBottom+' 底栏底'+(nr?nr.bottom:'?')+(navOk?' 底栏未被遮':' 底栏被工具栏遮住')];
+  });
+  await item('输入框防放大',async function(){
+    var ids=['content','caption','search','detailInput','dmInput'],small=[];
+    ids.forEach(function(id){var n=$(id);if(!n)return;var fs=parseFloat(getComputedStyle(n).fontSize)||0;if(fs<16)small.push(id+' '+fs+'px')});
+    return[small.length?'✗':'✓',small.length?('字号小于16px会触发聚焦放大：'+small.join('、')):'主要输入框字号均≥16px'];
+  });
+  await item('存储持久性',async function(){
+    var persisted='未知',usage='';
+    try{if(navigator.storage&&navigator.storage.persisted)persisted=(await navigator.storage.persisted())?'持久':'非持久（长期不用可能清本机身份）';
+      if(navigator.storage&&navigator.storage.estimate){var e=await navigator.storage.estimate();usage=' 已用约'+Math.round((e.usage||0)/1048576)+'MB'}}catch(err){}
+    return['✓','存储'+persisted+usage];
+  });
+  await item('缓存与离线',async function(){
+    var ks=window.caches?await caches.keys():[];
+    var sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    return[(ks.length&&sw)?'✓':'✗','缓存['+ks.join(',')+'] SW'+(sw?'已接管':'未接管')];
+  });
+  await item('添加到主屏幕就绪',async function(){
+    var man=!!document.querySelector('link[rel="manifest"]');
+    var icon=!!document.querySelector('link[rel="apple-touch-icon"]');
+    var cap=document.querySelector('meta[name="apple-mobile-web-app-capable"],meta[name="mobile-web-app-capable"]');
+    var ok=man&&icon&&!!cap;
+    return[ok?'✓':'✗','manifest'+(man?'有':'缺')+' 桌面图标'+(icon?'有':'缺')+' 全屏配置'+(cap?'有':'缺')];
+  });
+  await keyboardStep('发帖键盘(契约)',
+    function(){if(tab!=='posts')switchTab('posts');setTimeout(function(){$('fab').click()},500)},
+    function(){setOpen(false)},
+    null,
+    function(){return $('send')},'content');
+  await keyboardStep('私信键盘(契约)',
+    function(){openEchoDm()},
+    function(){$('dmInput').blur();$('dmClose').click()},
+    function(){return $('dmPanel').querySelector('.pf-head')},
+    function(){return $('dmForm')},'dmInput');
+  await keyboardStep('搜索键盘(契约)',
+    function(){$('navSearch').click()},
+    function(){$('search').blur();closeSearch()},
+    function(){return document.querySelector('.topbar')},
+    function(){return $('search')},'search','visible');
+  await item('打开关闭顺序',async function(){
+    $('navMe').click();await wait(800);
+    var meOpen=$('mePanel').classList.contains('open');
+    var row=document.querySelector('[data-admgo]');
+    var admOk='无管理员入口跳过';
+    if(row&&typeof isAdmin!=='undefined'&&isAdmin){
+      row.click();await wait(700);
+      var admOpen=$('admPage').classList.contains('open');
+      $('admPageClose').click();await wait(500);
+      var backMe=$('mePanel').classList.contains('open')&&!$('admPage').classList.contains('open');
+      admOk=(admOpen&&backMe)?'管理员页开→关回我的':'管理员页顺序异常';
+    }
+    $('meClose').click();await wait(500);
+    var closed=!$('mePanel').classList.contains('open');
+    return[(meOpen&&closed&&admOk.indexOf('异常')<0)?'✓':'✗','我的'+(meOpen?'开':'异常')+' '+admOk+' 我的'+(closed?'关':'关不掉')];
+  });
+  await item('连开连关与残留遮罩',async function(){
+    for(var i=0;i<3;i++){setOpen(true);await wait(350);setOpen(false);await wait(350)}
+    var sheetClosed=!$('sheet').classList.contains('open');
+    var bd=$('backdrop');var bdOpen=bd&&bd.classList.contains('open');
+    var bodyFixed=document.body.style.position==='fixed';
+    return[(sheetClosed&&!bdOpen&&!bodyFixed)?'✓':'✗','连开连关3次 面板'+(sheetClosed?'已关':'未关')+' 遮罩'+(bdOpen?'残留':'无残留')+' 页面锁定'+(bodyFixed?'未释放':'已释放')];
+  });
+  var goScroll=await promptStep('下一步：工具栏伸缩。点按钮后在留言板上下滚动几下，然后等它自己量完。','去滚动');
+  if(!goScroll){line('–','工具栏伸缩','已跳过')}
+  else{
+    var vv0=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;
+    hide();
+    var changed=await waitFor(function(){var h=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;return Math.abs(h-vv0)>30?h:null},25000);
+    show();
+    var nav2=document.querySelector('.bottomnav');var nr2=nav2?rect(nav2):null;
+    var vvB=window.visualViewport?Math.round(window.visualViewport.offsetTop+window.visualViewport.height):innerHeight;
+    line(changed?'✓':'–','工具栏伸缩',changed?('可视高'+vv0+'→'+changed+' 底栏底'+(nr2?nr2.bottom:'?')+' 可视底'+vvB):'25秒内工具栏没伸缩，主屏幕版无此项，跳过');
+  }
+  var goLand=await promptStep('下一步：横屏。点按钮后把手机横过来，等它量完会提示转回来。','去横屏');
+  if(!goLand){line('–','横屏布局','已跳过')}
+  else{
+    hide();
+    var land=await waitFor(function(){return innerWidth>innerHeight?innerWidth+'×'+innerHeight:null},25000);
+    if(!land){show();line('–','横屏布局','25秒内没横屏，跳过')}
+    else{
+      await wait(800);
+      var over=document.documentElement.scrollWidth>innerWidth+2;
+      show();
+      line(over?'✗':'✓','横屏布局','横屏'+land+(over?' 有横向溢出':' 无横向溢出')+'，请转回竖屏');
+      await waitFor(function(){return innerHeight>=innerWidth?true:null},25000);
+    }
+  }
+}
+
 async function run(m){
   if(running)return;
   if(typeof user==='undefined'||!user){promptEl.textContent='还没进站，先输口令进入树洞再自检。';return}
-  if(m!=='quick'&&!(typeof isAdmin!=='undefined'&&isAdmin)){promptEl.textContent='全面自检仅管理员可跑，访客请用快速自检（只读）。';return}
+  if((m==='full'||m==='admin')&&!(typeof isAdmin!=='undefined'&&isAdmin)){promptEl.textContent='全面自检仅管理员可跑，访客请用快速自检（只读）。';return}
   running=true;mode=m;results=[];measured={};
   marker='自检·'+Math.random().toString(36).slice(2,7);
   btnRow.style.display='none';copyBtn.style.display='none';copyBtn.textContent='复制报告';
-  promptEl.textContent=(m==='quick'?'快速':m==='full'?'全面':'管理员')+'自检中…标记 '+marker;
+  promptEl.textContent=(m==='quick'?'快速':m==='full'?'全面':m==='safari'?'专项契约':'管理员')+'自检中…标记 '+marker;
   var t0=Date.now();
   try{
     await groupEnv();
-    if(m==='admin'){
+    if(m==='safari'){
+      await groupSafari();
+    }else if(m==='admin'){
       await groupAdmin();
     }else if(m==='quick'){
       group('数据连通');
