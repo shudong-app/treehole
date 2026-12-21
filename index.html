@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v65</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v66</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1877,7 +1877,7 @@ function waitFor(fn,timeout){return new Promise(function(res){var t0=Date.now();
 function kbNow(){var vv=window.visualViewport;if(!vv)return 0;return Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))}
 function rect(n){if(!n)return null;var r=n.getBoundingClientRect();return{top:Math.round(r.top),bottom:Math.round(r.bottom),left:Math.round(r.left),right:Math.round(r.right),height:Math.round(r.height),width:Math.round(r.width)}}
 function build(){
-panel=el('section','position:fixed;inset:0;z-index:9999;background:#000;color:#f0e9da;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;font:15px/1.7 -apple-system,sans-serif;display:none');
+panel=el('section','position:fixed;inset:0;z-index:9999;background:#000;color:#f0e9da;padding:calc(20px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom));overflow:hidden;font:15px/1.7 -apple-system,sans-serif;display:none;flex-direction:column;box-sizing:border-box');
 var head=el('div','display:flex;justify-content:space-between;align-items:center;margin-bottom:6px');
 head.appendChild(el('b','font-size:19px;letter-spacing:.1em','树洞自检'));
 var close=el('button','border:0;background:none;color:#c9b183;font-size:22px;padding:6px 10px','×');
@@ -1896,7 +1896,7 @@ actBtn=el('button','display:none;width:100%;border:0;border-radius:999px;backgro
 panel.appendChild(actBtn);
 skipBtn=el('button','display:none;width:100%;border:1px solid #5c554b;border-radius:999px;background:none;color:#c9b183;font-size:15px;padding:12px 0;margin-bottom:14px','跳过此项');
 panel.appendChild(skipBtn);
-logEl=el('pre','white-space:pre-wrap;word-break:break-word;font:13px/1.85 ui-monospace,Menlo,monospace;color:#d8d0bf;margin:0 0 18px','');
+logEl=el('pre','white-space:pre-wrap;word-break:break-word;font:13px/1.85 ui-monospace,Menlo,monospace;color:#d8d0bf;margin:0 0 14px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch');
 panel.appendChild(logEl);
 copyBtn=el('button','display:none;width:100%;border:1px solid #5c554b;border-radius:999px;background:none;color:#c9b183;font-size:15px;padding:13px 0','复制报告');
 copyBtn.onclick=function(){
@@ -1906,7 +1906,7 @@ else copyBtn.textContent='复制失败，截图发我';
 panel.appendChild(copyBtn);
 document.body.appendChild(panel);
 }
-function show(){if(!panel)build();panel.style.display='block';refreshModeBtns()}
+function show(){if(!panel)build();panel.style.display='flex';refreshModeBtns()}
 function hide(){if(panel)panel.style.display='none'}
 function refreshModeBtns(){
   if(!btnRow)return;
@@ -1924,7 +1924,7 @@ logEl.textContent=results.map(function(r){
 if(r.group)return '\n';
 return r.mark+' '+r.name+(r.detail?' — '+r.detail:'')+(r.ms!=null?' ('+r.ms+'ms)':'');
 }).join('\n').replace(/^\n/,'');
-panel.scrollTop=panel.scrollHeight;
+logEl.scrollTop=logEl.scrollHeight;
 }
 async function item(name,fn){
 var t0=Date.now();
@@ -1964,7 +1964,8 @@ try{closeFn()}catch(e){}
 var recovered=await waitFor(function(){return kbNow()<=10?true:null},4000);
 show();
 var ok=kb>100&&titleOk&&footOk;
-line(ok?'✓':'✗',label,'键盘高'+kb+(hr?' 标题top '+hr.top+'(应≈'+vvTop+',开键盘前'+before+')':'')+(fr?' 输入区底 '+fr.bottom+'(可视底'+vvBottom+')':'')+(kb<=100?' 键盘没弹起':'')+(recovered?' 收键盘已恢复':' 收键盘未恢复'));
+var ir=inp?rect(inp):null;
+  line(ok?'✓':'✗',label,'键盘高'+kb+(hr?' 标题top '+hr.top+'(应≈'+vvTop+',开键盘前'+before+')':'')+(fr?' 输入区'+fr.top+'~'+fr.bottom+'(可视'+vvTop+'~'+vvBottom+')':'')+(ir?' 输入框'+ir.top+'~'+ir.bottom:'')+(kb<=100?' 键盘没弹起':'')+(recovered?' 收键盘已恢复':' 收键盘未恢复'));
 await wait(400);
 }
 async function gestureStep(label,instruction,setup,detect,teardown){
@@ -2083,6 +2084,8 @@ async function groupNav(){
   await item('横向溢出与遮挡',async function(){
     var bad=[];
     document.querySelectorAll('main *,nav *,header *').forEach(function(n){
+      var pane=n.closest('#postsView,#photosView,#qaView');
+      if(pane&&pane!==viewOf(tab))return;
       var r=n.getBoundingClientRect();
       if(r.width>0&&r.left<innerWidth-2&&r.right>2&&(r.right>innerWidth+2||r.left<-2)&&getComputedStyle(n).visibility!=='hidden')bad.push(n.tagName+'.'+(n.className||'').toString().slice(0,18));
     });
@@ -2285,7 +2288,7 @@ async function groupIdentity(){
     if(!target)return['–','只有一个颜色，跳过'];
     target.click();await wait(900);
     var changed=nickColor(user.id)===target.dataset.color;
-    var back=dots.find(function(d){return d.dataset.color===before});
+    var back=[].slice.call(document.querySelectorAll('[data-colordots] [data-color]')).find(function(d){return d.dataset.color===before});
     if(back)back.click();
     else{nickColorMap[user.id]=before;renderColorDots();render();renderPhotos();
       await sb.from('visitor_profiles').upsert({user_id:user.id,color:before});}
@@ -2364,8 +2367,9 @@ async function groupPerf(){
     var b=document.querySelector('[data-tab="photos"]');if(b)b.click();
     await wait(650);
     var ms=Date.now()-t0;
+    var okTab=(tab==='photos');
     var hb=document.querySelector('[data-tab="posts"]');if(hb)hb.click();await wait(650);
-    return[tab==='photos'?'✓':'✗','切换动画约'+ms+'ms'];
+    return[okTab?'✓':'✗','切换动画约'+ms+'ms'];
   });
   await item('滚动帧率',async function(){
     var view=viewOf('posts'),frames=0,t0=performance.now();
