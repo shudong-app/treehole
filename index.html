@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v68</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v69</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2110,6 +2110,26 @@ async function groupNav(){
     var lines=Math.round(p.getBoundingClientRect().height/lh);
     return[lines<=6?'✓':'✗','折叠帖显示约'+lines+'行（应≤5行）'];
   });
+  await item('长帖展开收起',async function(){
+    if(mode==='quick')return['–','快速版只读，跳过'];
+    var btn=document.querySelector('#list [data-fold]:not([style*="none"])');
+    var madeId=null;
+    if(!btn){
+      var long=marker+' 长帖展开测试。'+'这是一段用来撑满五行以上的文字，看看展开和收起是否正常工作。'.repeat(8);
+      var ins=await sb.from('messages').insert({user_id:user.id,nickname:currentNick(),gender:'secret',content:long,is_admin:isAdmin}).select().single();
+      if(ins.error)return['✗','造长帖失败 '+ins.error.message.slice(0,60)];
+      madeId=ins.data.id;await load();await wait(700);
+      btn=document.querySelector('#list [data-fold="'+madeId+'"]');
+    }
+    if(!btn){if(madeId)await sb.from('messages').delete().eq('id',madeId);return['✗','找不到展开按钮']}
+    var p=btn.previousElementSibling;
+    btn.click();await wait(400);
+    var expanded=btn.textContent==='收起'&&!p.classList.contains('fold');
+    btn.click();await wait(400);
+    var collapsed=btn.textContent==='展开'&&p.classList.contains('fold');
+    if(madeId){await sb.from('messages').delete().eq('id',madeId);await load();await wait(400)}
+    return[(expanded&&collapsed)?'✓':'✗','展开'+(expanded?'正常':'异常')+' 收起'+(collapsed?'正常':'异常')+(madeId?'（自造长帖已删）':'')];
+  });
   await item('公告弹窗',async function(){
     $('annBtn').click();await wait(400);
     var open=$('annDialog').classList.contains('open');
@@ -2244,6 +2264,32 @@ async function groupLoop(){
     var left=document.querySelector('.voice-left');
     return['✓','有留声条'+(left?' 剩余提示「'+left.textContent+'」':'')];
   });
+  var voiceGo=await promptStep('下一步：留声录制。点按钮后打开录音界面，请点「录音」说一句话，点「停止」，再点「发布」。发布后别动，等它自己量完。','去录音');
+  if(!voiceGo){line('–','留声录制播放','已跳过')}
+  else{
+    var vT0=Date.now();
+    var beforePaths=[].slice.call(document.querySelectorAll('[data-voice]')).map(function(el){return el.dataset.voice});
+    hide();setOpen(true);await wait(600);
+    if($('voiceBox').style.display!=='block')$('micBtn').click();
+    var newPath=await waitFor(function(){
+      var els=document.querySelectorAll('[data-voice]');
+      for(var i=0;i<els.length;i++)if(beforePaths.indexOf(els[i].dataset.voice)<0)return els[i].dataset.voice;
+      return null;
+    },90000);
+    show();
+    if(!newPath){line('✗','留声录制播放','90秒内没等到新留声发布');try{resetVoice();setOpen(false)}catch(e){}}
+    else{
+      await load();await wait(600);
+      var vb=document.querySelector('[data-voice="'+newPath+'"]');
+      var played=false;
+      if(vb){vb.click();await wait(1600);played=(typeof voicePlayingPath!=='undefined'&&voicePlayingPath===newPath);
+        var vb2=document.querySelector('[data-voice="'+newPath+'"]');if(vb2)vb2.click();await wait(400);}
+      var delV=await sb.from('messages').delete().eq('audio_path',newPath);
+      var rmV=await sb.storage.from('photos').remove([newPath]);
+      await load();await wait(400);
+      line((played&&!delV.error)?'✓':'✗','留声录制播放','录制发布成功 播放'+(played?'正常':'未确认')+' 清理'+((!delV.error&&!rmV.error)?'完成':'未净，请手动删'),Date.now()-vT0);
+    }
+  }
   var hour=new Date().getHours();
   if(hour>=1&&hour<7){line('–','hark问答','夜里1–7点hark睡觉，跳过')}
   else await item('hark问答实测',async function(){
@@ -2343,6 +2389,30 @@ async function groupNotify(){
     $('dmClose').click();await wait(300);
     return[echoRow?'✓':'✗','对话'+rows+'个 hark'+(echoRow?'在列表':'不在列表')];
   });
+  await item('通知点击直达',async function(){
+    $('navBell').click();await wait(900);
+    var el=document.querySelector('#bellList .notif-item.read')||document.querySelector('#bellList .notif-item');
+    if(!el){$('bellClose').click();await wait(300);return['–','当前无通知，跳过']}
+    el.click();await wait(1100);
+    var open=$('detailPanel').classList.contains('open');
+    if(open){closeDetail();await wait(400)}
+    return[open?'✓':'✗',open?'点通知已直达详情':'点通知没打开详情'];
+  });
+  await item('足迹三页',async function(){
+    $('navMe').click();await wait(800);
+    var pages=[['meMine','我的帖子'],['meLiked','我赞过的'],['meReplied','我回复过的']],notes=[],okAll=true;
+    for(var i=0;i<pages.length;i++){
+      $(pages[i][0]).click();await wait(1400);
+      var open=$('meListPanel').classList.contains('open');
+      var titleOk=$('meListTitle').textContent===pages[i][1];
+      var bodyLen=($('meListBody').textContent||'').trim().length;
+      if(!open||!titleOk)okAll=false;
+      notes.push(pages[i][1]+(open&&titleOk?'开':'异常')+(bodyLen?'有内容':'空'));
+      $('meListClose').click();await wait(450);
+    }
+    $('meClose').click();await wait(350);
+    return[okAll?'✓':'✗',notes.join(' ')];
+  });
 }
 async function groupGesture(){
   group('手势（引导式）');
@@ -2439,6 +2509,20 @@ async function groupAdmin(){
     var rows=document.querySelectorAll('[data-admgo]');
     var names=[].slice.call(rows).map(function(r){return r.dataset.admtitle});
     return[rows.length>=8?'✓':'✗','共'+rows.length+'项：'+names.join('、')];
+  });
+  await item('管理员逐页打开',async function(){
+    var rows=[].slice.call(document.querySelectorAll('[data-admgo]'));
+    var fails=[];
+    for(var i=0;i<rows.length;i++){
+      rows[i].click();await wait(700);
+      var open=$('admPage').classList.contains('open');
+      var titleOk=$('admPageTitle').textContent===rows[i].dataset.admtitle;
+      var hasBody=$('admPageBody').children.length>0;
+      if(!open||!titleOk||!hasBody)fails.push(rows[i].dataset.admtitle);
+      $('admPageClose').click();await wait(400);
+    }
+    if($('mePanel').classList.contains('open')){$('meClose').click();await wait(300)}
+    return[fails.length?'✗':'✓',fails.length?('打不开：'+fails.join('、')):('共'+rows.length+'页逐页打开关闭正常')];
   });
 }
 
