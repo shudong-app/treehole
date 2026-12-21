@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v109</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v110</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3192,5 +3192,70 @@ sheet.querySelectorAll(':scope > div').forEach(function(d){
 var st=document.createElement('style');
 st.textContent='#radioList>div{padding:20px 2px!important}#radioList button{font-size:17px!important}';
 document.head.appendChild(st);
+})();
+</script><style>
+#photosView{overflow:hidden!important;height:100%!important;overscroll-behavior:none}
+#radioBox{position:relative;height:100%!important;box-sizing:border-box;padding:0 28px!important;overflow:hidden}
+#radioCanvas2{position:absolute;left:50%;transform:translateX(-50%)}
+#radioChanName{position:absolute;left:0;right:0}
+#radioPlay{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;margin:0!important}
+</style>
+<script>
+(function(){
+var cv=document.getElementById('radioCanvas2'),nameEl=document.getElementById('radioChanName'),play=document.getElementById('radioPlay');
+function align(){
+ var box=document.getElementById('radioBox');if(!box||!cv)return;
+ var wave=document.getElementById('echoWave'),centerY=null;
+ if(wave){var r=wave.getBoundingClientRect();if(r.height>0)centerY=r.top+r.height/2}
+ if(centerY===null){var main=document.querySelector('main');var mt=main?main.getBoundingClientRect().top:120;centerY=mt+12+35}
+ var br=box.getBoundingClientRect();
+ cv.style.top=(centerY-br.top-cv.offsetHeight/2)+'px';
+ if(nameEl)nameEl.style.top=(centerY-br.top+cv.offsetHeight/2+22)+'px';
+}
+align();setInterval(align,800);window.addEventListener('resize',align);
+// 播放状态变化时名字浮现
+var wasPlaying=false;
+setInterval(function(){
+ var now=play&&play.textContent.indexOf('❚')>-1;
+ if(now&&!wasPlaying&&window.__radioShowName)window.__radioShowName(false);
+ wasPlaying=now;
+},300);
+// 管理员频道管理：身份确认后重渲染列表（删除按钮）
+var list=document.getElementById('radioList'),lastAdmin=null;
+function renderList(){
+ if(typeof sb==='undefined'||!list)return;
+ sb.from('radio_channels').select('*').order('sort').then(function(r){
+  if(!r.data)return;
+  while(list.firstChild)list.removeChild(list.firstChild);
+  r.data.forEach(function(c){
+   var row=document.createElement('div');
+   row.style.cssText='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d1d;padding:20px 2px';
+   var cur=window.__curRadioName===c.name;
+   row.innerHTML='<button type="button" style="background:transparent;border:0;color:'+(cur?'#e8c98a':'#f3ead9')+';font-size:17px;cursor:pointer;padding:0">'+(cur?'● ':'')+c.name+'</button>'
+    +((typeof isAdmin!=='undefined'&&isAdmin)?'<button type="button" style="background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer">删除</button>':'');
+   row.children[0].onclick=function(){window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url);
+    document.getElementById('radioSheet').style.transform='translateY(105%)';setTimeout(renderList,400)};
+   if(row.children[1])row.children[1].onclick=function(){
+    if(confirm('删除频道「'+c.name+'」？所有人将听不到'))sb.from('radio_channels').delete().eq('id',c.id).then(renderList)};
+   list.appendChild(row);
+  });
+  var mine=[];try{mine=JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){}
+  mine.forEach(function(c,i){
+   var row=document.createElement('div');
+   row.style.cssText='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d1d;padding:20px 2px';
+   var cur=window.__curRadioName===c.name;
+   row.innerHTML='<button type="button" style="background:transparent;border:0;color:'+(cur?'#e8c98a':'#a99f8d')+';font-size:17px;cursor:pointer;padding:0">'+(cur?'● ':'')+c.name+'</button><button type="button" style="background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer">删除</button>';
+   row.children[0].onclick=function(){window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url);
+    document.getElementById('radioSheet').style.transform='translateY(105%)';setTimeout(renderList,400)};
+   row.children[1].onclick=function(){mine.splice(i,1);localStorage.setItem('th_radio_mine',JSON.stringify(mine));renderList()};
+   list.appendChild(row);
+  });
+ });
+}
+setInterval(function(){
+ var a=(typeof isAdmin!=='undefined'&&isAdmin);
+ if(a!==lastAdmin){lastAdmin=a;renderList()}
+},600);
+renderList();
 })();
 </script></body></html>
