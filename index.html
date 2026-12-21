@@ -614,7 +614,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v91</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v92</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -831,7 +831,7 @@ function render(){
   const pics=(typeof photos!=='undefined'?photos:[]).filter(x=>!messages.some(m=>m.photo_path===x.path)&&(x.status==='approved'||isAdmin||x.user_id===user.id)&&(sort!=='mine'||x.user_id===user.id)&&(!q||(x.caption||'').toLowerCase().includes(q)||x.nickname.toLowerCase().includes(q))).map(x=>({kind:'photo',at:x.created_at,x}));
   const items=[...posts,...pics].sort((a,b)=>b.at.localeCompare(a.at));
   const need=[...pics.filter(i=>!signed[i.x.path]).map(i=>i.x.path),...posts.filter(i=>i.m.photo_path&&!signed[i.m.photo_path]).map(i=>i.m.photo_path)];
-  if(need.length&&typeof ensureSigned==='function')ensureSigned(need.flatMap(pth=>/\.(mp4|webm|mov)$/i.test(pth)?[pth]:[thumbPath(pth),pth])).then(()=>render());
+  const fresh=need.filter(pth=>!(window.__signedTry||(window.__signedTry=new Set())).has(pth));if(fresh.length&&typeof ensureSigned==='function'){fresh.forEach(pth=>window.__signedTry.add(pth));ensureSigned(fresh.flatMap(pth=>/\.(mp4|webm|mov)$/i.test(pth)?[pth]:[thumbPath(pth),pth])).then(()=>render())}
   $('count').textContent=items.length?items.length+' 条':'';
   $('list').innerHTML=(items.length?items.map(it=>{
     if(it.kind==='photo')return streamPhoto(it.x);
