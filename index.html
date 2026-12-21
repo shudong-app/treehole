@@ -615,7 +615,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v59</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v60</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -659,7 +659,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="adm-sub" style="margin-top:0">进入概览</div><div class="adm-hint" id="usageOverview" style="margin:0 0 14px">-</div><div class="adm-sub" style="margin-top:0">存储空间</div>
 <div class="storage-bar"><i id="storageFill" style="width:0%"></i></div>
 <div class="adm-hint" id="storageText" style="margin-top:2px"></div></div><div id="admNickSec">
-<div class="adm-sub" style="margin-top:0">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">昵称颜色</div><div class="color-dots" data-colordots></div><div class="adm-sub">管理员铭牌</div>
+<div class="adm-sub" style="margin-top:0">管理员昵称</div><div class="add-code"><input id="adminNickInput" maxlength="16" placeholder="管理员发帖用的名字"><button id="saveAdminNick">保存</button></div><div class="adm-hint">只用于管理员身份，和你的访客昵称互不影响</div><div class="adm-sub">昵称颜色</div><div class="color-dots" data-colordots></div><div class="color-dots" data-admincolordots style="margin-top:10px"></div><div class="adm-sub">管理员铭牌</div>
 <div class="add-code"><input id="badgeInput" maxlength="6" placeholder="铭牌文字"><button id="saveBadge">保存</button></div>
 <div class="adm-hint">显示在你名字旁的胶囊里，1 到 6 个字</div></div><div id="admAnnSec">
 <div class="adm-sub" style="margin-top:0">公告</div>
@@ -776,11 +776,11 @@ async function load(fast){if(!__colorsLoaded){__colorsLoaded=true;loadNickColors
   if(fast){initSeen();render();updateTabBadges();fetchExtra();return}
   await fetchExtra();
 }
-const NICK_COLORS=['#c9b183','#8fb4c7','#9db98a','#c98a6b','#b39dc7','#a8a29e','#7fb5b0','#c7a17a','#94a3c7','#c78ba7','#a3c78b','#c7b458'];
+const ADMIN_COLORS=['#ff3b30','#ff6b35','#ff9500','#ffd60a','#32d74b','#64d2ff','#0a84ff','#bf5af2','#ff375f','#ffffff'];const NICK_COLORS=['#c9b183','#8fb4c7','#9db98a','#c98a6b','#b39dc7','#a8a29e','#7fb5b0','#c7a17a','#94a3c7','#c78ba7','#a3c78b','#c7b458'];
 let nickColorMap={};
 function nickColor(uid){if(!uid)return'';if(nickColorMap[uid])return nickColorMap[uid];let h=0;for(const ch of uid)h=(h*31+ch.charCodeAt(0))>>>0;return NICK_COLORS[h%NICK_COLORS.length]}
 async function loadNickColors(){try{const{data}=await sb.from('visitor_profiles').select('user_id,color');(data||[]).forEach(r=>{if(r.color)nickColorMap[r.user_id]=r.color});renderColorDots()}catch(e){}}
-function renderColorDots(){document.querySelectorAll('[data-colordots]').forEach(box=>{box.innerHTML=NICK_COLORS.map(c=>`<button type="button" data-color="${c}" style="background:${c}" class="${user&&nickColor(user.id)===c?'on':''}" aria-label="颜色"></button>`).join('')})}
+function renderColorDots(){const dot=c=>`<button type="button" data-color="${c}" style="background:${c}" class="${user&&nickColor(user.id)===c?'on':''}" aria-label="颜色"></button>`;document.querySelectorAll('[data-colordots]').forEach(box=>{box.innerHTML=NICK_COLORS.map(dot).join('')});document.querySelectorAll('[data-admincolordots]').forEach(box=>{box.innerHTML=ADMIN_COLORS.map(dot).join('')})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-color]');if(!b||!user)return;const c=b.dataset.color;nickColorMap[user.id]=c;renderColorDots();render();renderPhotos();if(detail)renderDetail(false);
   const{error}=await sb.from('visitor_profiles').upsert({user_id:user.id,color:c});if(error)toast('颜色保存失败')});
 let pendingVoice=null,mediaRec=null,recChunks=[],recStart=0,recTimer=null,voiceAudio=null,voicePlayingPath=null;
