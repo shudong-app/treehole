@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v108</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v109</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3174,5 +3174,23 @@ var sheet=document.getElementById('radioSheet');
 if(sheet){['touchstart','touchmove','touchend'].forEach(function(ev){
  sheet.addEventListener(ev,function(e){e.stopPropagation()},{passive:true});
 })}
+})();
+</script><style>
+#radioSheet{height:76dvh!important;max-height:76dvh!important;padding-top:30px!important}
+#radioSheet>div{height:100%}
+</style>
+<script>
+(function(){
+var sheet=document.getElementById('radioSheet');if(!sheet)return;
+sheet.querySelectorAll(':scope > div').forEach(function(d){
+ if(d.style.overflowX==='auto'||getComputedStyle(d).overflowX==='auto'){
+  d.style.height='calc(100% - 40px)';
+  d.querySelectorAll(':scope > div').forEach(function(pg){pg.style.maxHeight='100%';pg.style.height='100%'});
+ }
+});
+// 频道行加高
+var st=document.createElement('style');
+st.textContent='#radioList>div{padding:20px 2px!important}#radioList button{font-size:17px!important}';
+document.head.appendChild(st);
 })();
 </script></body></html>
