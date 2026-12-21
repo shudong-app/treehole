@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v104</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v105</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2922,6 +2922,72 @@ function draw(){
    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
   ctx.stroke();
  });
+}
+draw();
+})();
+</script><script>
+(function(){
+var box=document.getElementById('radioBox');if(!box)return;
+var old=document.getElementById('radioCanvas');if(old)old.style.display='none';
+var cv=document.createElement('canvas');cv.id='radioCanvas2';
+cv.style.cssText='width:100%;height:130px;margin:0 auto;display:block';
+box.insertBefore(cv,box.firstChild);
+var play=document.getElementById('radioPlay');
+var ctx=cv.getContext('2d'),amp=0,target=0,t=0;
+var style=localStorage.getItem('th_radio_style')||'mountain';
+function resize(){var r=cv.getBoundingClientRect();if(r.width){cv.width=r.width*2;cv.height=260}}
+resize();addEventListener('resize',resize);
+setInterval(function(){target=(play&&play.textContent.indexOf('❚')>-1)?1:0;if(!cv.width)resize()},300);
+var NAMES=[['mountain','山形'],['stagger','错落'],['dots','光点'],['five','五柱'],['mirror','倒影'],['rain','光雨'],['bamboo','竹林'],['ring','圆环']];
+// 样式选择注入耳机列表
+var sheet=document.getElementById('radioSheet');
+if(sheet){var wrap=document.createElement('div');
+ wrap.style.cssText='margin-top:22px;border-top:1px solid #1d1d1d;padding-top:18px';
+ wrap.innerHTML='<div style="font-size:12px;color:#7d776d;letter-spacing:.2em">波形样式</div><div id="styleRow" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"></div>';
+ sheet.appendChild(wrap);
+ var row=wrap.querySelector('#styleRow');
+ NAMES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n[1];
+  b.style.cssText='padding:8px 16px;border-radius:999px;border:1px solid #333;background:transparent;color:#a99f8d;font-size:13px;cursor:pointer';
+  function paint(){b.style.borderColor=style===n[0]?'#e8c98a':'#333';b.style.color=style===n[0]?'#e8c98a':'#a99f8d'}
+  paint();b.onclick=function(){style=n[0];localStorage.setItem('th_radio_style',style);
+   row.querySelectorAll('button').forEach(function(x){x.style.borderColor='#333';x.style.color='#a99f8d'});paint()};
+  row.appendChild(b)});
+}
+function bar(x,y,w,h,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x-w/2,y,w,h,w/2);ctx.fill()}
+function col(u){var d=Math.abs(u-.5)*2;return 'rgba(232,201,138,'+(.95-d*.65)+')'}
+function draw(){
+ requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
+ var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
+ var cx=W/2,cy=H/2;
+ function heights(n,base){var a=[];for(var i=0;i<n;i++){var u=n===1?.5:i/(n-1);
+  var env=Math.sin(u*Math.PI);var v=base*(0.25+0.75*env)*(0.55+0.45*Math.sin(t*2.2+i*1.3));
+  a.push(10+v*amp)}return a}
+ if(style==='mountain'||style==='stagger'||style==='five'){
+  var n=style==='five'?5:(style==='mountain'?9:11);var hs=heights(n,style==='five'?110:96);
+  var gap=W*0.62/(n-1);
+  hs.forEach(function(h,i){var x=cx-W*0.31+i*gap;bar(x,cy-h,style==='five'?5:4.4,h*2,col(i/(n-1)))});
+ }else if(style==='dots'){
+  var hs2=heights(7,86);var gap2=W*0.5/6;
+  hs2.forEach(function(h,i){var x=cx-W*0.25+i*gap2;var cnt=Math.max(1,Math.round(h/22));
+   for(var k=-cnt;k<=cnt;k++){ctx.fillStyle=col(i/6);ctx.beginPath();ctx.arc(x,cy+k*22,k===0?5:4,0,7);ctx.fill()}});
+ }else if(style==='mirror'){
+  var hs3=heights(7,64);var gap3=W*0.44/6;
+  ctx.fillStyle='rgba(232,201,138,.25)';ctx.fillRect(cx-W*0.28,cy,W*0.56,1.4);
+  hs3.forEach(function(h,i){var x=cx-W*0.22+i*gap3;bar(x,cy-h-4,4.4,h,col(i/6));
+   ctx.globalAlpha=.45;bar(x,cy+4,4.4,h,col(i/6));ctx.globalAlpha=1});
+ }else if(style==='rain'){
+  var hs4=heights(7,104);var gap4=W*0.44/6;
+  hs4.forEach(function(h,i){var x=cx-W*0.22+i*gap4;
+   var g=ctx.createLinearGradient(0,cy-h,0,cy+h);g.addColorStop(0,'rgba(246,227,180,.95)');g.addColorStop(1,'rgba(232,201,138,0)');
+   bar(x,cy-h,4.4,h*1.7,g)});
+ }else if(style==='bamboo'){
+  var hs5=heights(8,108);var gap5=W*0.5/7;
+  hs5.forEach(function(h,i){var x=cx-W*0.25+i*gap5;bar(x,cy+86-h*1.5,4.4,h*1.5,col(i/7))});
+ }else if(style==='ring'){
+  ctx.strokeStyle='rgba(232,201,138,.5)';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.lineDashOffset=-t*14*amp;
+  ctx.beginPath();ctx.arc(cx,cy,88,0,7);ctx.stroke();ctx.setLineDash([]);
+  var hs6=heights(3,58);hs6.forEach(function(h,i){bar(cx-30+i*30,cy-h,4.6,h*2,col(i/2))});
+ }
 }
 draw();
 })();
