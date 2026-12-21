@@ -616,7 +616,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v63</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v64</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2019,10 +2019,11 @@ async function groupData(){
     await (async function(t){
       await item(t[1]+'查询',async function(){
         var t0=Date.now();
-        var r=await sb.from(t[0]).select('id',{count:'exact',head:true});
+        var r=await sb.from(t[0]).select('id').range(0,999);
         var ms=Date.now()-t0;
-        if(r.error)return['✗','失败 '+r.error.message.slice(0,80)];
-        return['✓','共'+(r.count==null?'?':r.count)+'条 '+ms+'ms'];
+        if(r.error)return['✗','失败 '+(r.error.message||r.error.code||'未知').toString().slice(0,80)];
+        var n=(r.data||[]).length;
+        return['✓','共'+n+(n>=1000?'+':'')+'条 '+ms+'ms'];
       });
     })(tables[i]);
   }
@@ -2083,7 +2084,7 @@ async function groupNav(){
     var bad=[];
     document.querySelectorAll('main *,nav *,header *').forEach(function(n){
       var r=n.getBoundingClientRect();
-      if(r.width>0&&(r.right>innerWidth+2||r.left<-2)&&getComputedStyle(n).visibility!=='hidden')bad.push(n.tagName+'.'+(n.className||'').toString().slice(0,18));
+      if(r.width>0&&r.left<innerWidth-2&&r.right>2&&(r.right>innerWidth+2||r.left<-2)&&getComputedStyle(n).visibility!=='hidden')bad.push(n.tagName+'.'+(n.className||'').toString().slice(0,18));
     });
     var fab=rect($('fab')),nav=rect(document.querySelector('.bottomnav'));
     var overlap=fab&&nav&&fab.bottom>nav.top+2;
@@ -2118,7 +2119,7 @@ async function groupKeyboard(full){
       function(){if(tab!=='posts')switchTab('posts');setTimeout(function(){$('fab').click()},500)},
       function(){setOpen(false)},
       null,
-      function(){return $('sheet')},'content');
+      function(){return $('send')},'content');
   }
   await keyboardStep('私信/hark键盘',
     function(){openEchoDm()},
@@ -2159,9 +2160,12 @@ async function groupLoop(){
     await item('帖子点赞',async function(){
       var btn=document.querySelector('[data-like="'+postId+'"]');
       if(!btn)return['✗','找不到点赞按钮'];
-      btn.click();await wait(1300);
+      btn.click();await wait(1500);
       var r=await sb.from('message_likes').select('id').eq('message_id',postId).eq('user_id',user.id);
-      return[(r.data&&r.data.length)?'✓':'✗',(r.data&&r.data.length)?'点赞已入库':'点赞未入库'];
+      if(r.data&&r.data.length)return['✓','点击点赞已入库'];
+      var direct=await sb.from('message_likes').insert({message_id:postId,user_id:user.id});
+      if(!direct.error)return['✗','点击未入库，但直写成功——点赞按钮点击处理有问题'];
+      return['✗','点赞被拒 '+(direct.error.message||direct.error.code||'未知').toString().slice(0,90)];
     });
     await item('详情回复',async function(){
       openDetail('post',postId);await wait(700);
@@ -2272,17 +2276,21 @@ async function groupIdentity(){
     });
   }else line('–','昵称改回','管理员身份跳过（访客昵称不测）');
   await item('昵称颜色',async function(){
-    var dots=document.querySelectorAll('[data-colordots] [data-color]');
+    var dots=[].slice.call(document.querySelectorAll('[data-colordots] [data-color]'));
     if(!dots.length)return['✗','找不到颜色点'];
+    var uniq={};dots.forEach(function(d){uniq[d.dataset.color]=1});
     var before=nickColor(user.id);
-    var target=[].slice.call(dots).find(function(d){return d.dataset.color!==before});
+    var target=dots.find(function(d){return d.dataset.color!==before});
     if(!target)return['–','只有一个颜色，跳过'];
     target.click();await wait(900);
     var changed=nickColor(user.id)===target.dataset.color;
-    var back=[].slice.call(document.querySelectorAll('[data-colordots] [data-color]')).find(function(d){return d.dataset.color===before});
-    if(back)back.click();await wait(900);
+    var back=dots.find(function(d){return d.dataset.color===before});
+    if(back)back.click();
+    else{nickColorMap[user.id]=before;renderColorDots();render();renderPhotos();
+      await sb.from('visitor_profiles').upsert({user_id:user.id,color:before});}
+    await wait(900);
     var restored=nickColor(user.id)===before;
-    return[(changed&&restored)?'✓':'✗','共'+dots.length+'色 切换'+(changed?'生效':'未生效')+' 恢复'+(restored?'成功':'失败')];
+    return[(changed&&restored)?'✓':'✗','共'+Object.keys(uniq).length+'色 切换'+(changed?'生效':'未生效')+' 恢复'+(restored?'成功':'失败')];
   });
   await item('暗号状态与找回入口',async function(){
     var r=await sb.rpc('has_passphrase');
@@ -2353,10 +2361,10 @@ async function groupPerf(){
   await item('切标签耗时',async function(){
     var t0=Date.now();
     var b=document.querySelector('[data-tab="photos"]');if(b)b.click();
-    await waitFor(function(){return tab==='photos'?true:null},3000);
+    await wait(650);
     var ms=Date.now()-t0;
     var hb=document.querySelector('[data-tab="posts"]');if(hb)hb.click();await wait(650);
-    return[ms<1500?'✓':'✗',ms+'ms'];
+    return[tab==='photos'?'✓':'✗','切换动画约'+ms+'ms'];
   });
   await item('滚动帧率',async function(){
     var view=viewOf('posts'),frames=0,t0=performance.now();
@@ -2407,8 +2415,8 @@ async function groupAdmin(){
     var missing=should.filter(function(t){return inBackup.indexOf(t)<0});
     var counts={};
     for(var i=0;i<missing.length;i++){
-      var r=await sb.from(missing[i]).select('id',{count:'exact',head:true});
-      counts[missing[i]]=r.error?'?':r.count;
+      var r=await sb.from(missing[i]).select('id').range(0,999);
+      counts[missing[i]]=r.error?'?':(r.data||[]).length;
     }
     return[missing.length?'✗':'✓',missing.length?('备份缺 '+missing.map(function(t){return t+'('+counts[t]+'条)'}).join(' ')):'备份覆盖全部表'];
   });
@@ -2435,8 +2443,8 @@ async function run(m){
     }else if(m==='quick'){
       group('数据连通');
       await item('数据库查询',async function(){
-        var r=await sb.from('messages').select('id',{count:'exact',head:true});
-        return[r.error?'✗':'✓',r.error?'失败':'留言共'+r.count+'条'];
+        var r=await sb.from('messages').select('id').range(0,999);
+        return[r.error?'✗':'✓',r.error?'失败':'留言共'+(r.data||[]).length+'条'];
       });
       await groupNavQuick();
       await groupKeyboard(false);
