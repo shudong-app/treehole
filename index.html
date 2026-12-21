@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v115</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v116</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -876,7 +876,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
 // 面板贴合键盘高度；关闭只由键盘完成(失焦)/×/点空白触发
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');document.documentElement.style.setProperty('--vvtop',vv.offsetTop+'px');
+    document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');
     document.documentElement.style.setProperty('--vv-height',vv.height+'px');
     document.documentElement.style.setProperty('--vv-bottom',(vv.offsetTop+vv.height)+'px');
     if(Math.abs(kb-(fit._kb||0))>2||kb===0){fit._kb=kb;sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb)}
@@ -1547,7 +1547,7 @@ function renderBell(){const list=allNotifs();
 function setNavBadge(btnId,n){const b=$(btnId);if(!b)return;let el=b.querySelector('.nav-badge');if(n>0){if(!el){el=document.createElement('span');el.className='nav-badge';b.appendChild(el)}el.textContent=n>99?'99+':n}else if(el)el.remove()}
 function updateBellBadge(){setNavBadge('navBell',unreadReplies().length)}
 let fitRaf=null;
-function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel'||pn.id==='dmPanel'){const h=pn.querySelector('.pf-head');if(h)h.style.transform='';return}pn.style.height=vv.height+'px';pn.style.top=vv.offsetTop+'px'});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
+function fitPanels(){if(fitRaf)return;fitRaf=requestAnimationFrame(()=>{fitRaf=null;const vv=window.visualViewport;if(!vv)return;document.querySelectorAll('.panel-full.open').forEach(pn=>{if(pn.id==='detailPanel'||pn.id==='dmPanel'){const h=pn.querySelector('.pf-head');if(h)h.style.transform='translateY('+vv.offsetTop+'px)';return}pn.style.height=vv.height+'px';pn.style.top=vv.offsetTop+'px'});['mePassBox','meRecoverBox'].forEach(id=>{const b=$(id);if(b.style.display!=='none'){b.style.top=vv.offsetTop+'px';b.style.height=vv.height+'px'}});const b=$('dmBody');if(b&&$('dmPanel').classList.contains('open')&&b.scrollHeight-b.scrollTop-b.clientHeight<240)b.scrollTop=b.scrollHeight})}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitPanels);visualViewport.addEventListener('scroll',fitPanels)}
 document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')&&!e.target.closest('#sheet'))setTimeout(fitPanels,350)});
 function dmOpenSheet(){$('dmText').maxLength=$('dmInput').maxLength;$('dmText').placeholder=$('dmInput').placeholder;$('dmMax').textContent=$('dmInput').maxLength;$('dmChars').textContent=$('dmText').value.length;$('dmSheet').classList.add('open');$('dmText').focus({preventScroll:true})}
@@ -1682,7 +1682,7 @@ function closeDetail(){
 }
 $('detailBack').onclick=closeDetail;
 function detailGrow(){if(window.__grow)window.__grow($('detailInput'),$('detailSend'));$('detailPanel').style.setProperty('--dtfoot',($('detailFoot').offsetHeight+24)+'px')}
-$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open')});window.__kbAttach&&window.__kbAttach($('detailInput'),$('detailPanel'),$('detailFoot'));$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open')});$('detailInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('detailInput'))$('detailPanel').classList.remove('kb-open')},250));
+$('detailInput').addEventListener('input',detailGrow);$('detailInput').addEventListener('pointerdown',()=>{$('detailPanel').classList.add('kb-open');$('detailBody').scrollTop=0});window.__kbAttach&&window.__kbAttach($('detailInput'),$('detailPanel'),$('detailFoot'));$('detailInput').addEventListener('focus',()=>{$('detailPanel').classList.add('kb-open')});$('detailInput').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('detailInput'))$('detailPanel').classList.remove('kb-open')},250));
 $('detailForm')?.remove;
 $('detailFoot').onsubmit=async e=>{
   e.preventDefault();if(!detail)return;
@@ -3297,9 +3297,4 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  if(nameEl&&!nameEl.textContent)nameEl.textContent=window.__curRadioName||'爵士';
  cv.addEventListener('click',function(){play.click()});
 })();
-</script><style>
-/* v115 详情/私信面板不透明，打开关闭不再透出列表重影；键盘弹起输入条贴键盘无安全区空隙 */
-#detailPanel,#dmPanel{opacity:1;background:#000}
-#detailPanel:focus-within #detailFoot{padding-bottom:10px}
-#dmPanel:focus-within .dm-foot{padding-bottom:10px}
-</style></body></html>
+</script></body></html>
