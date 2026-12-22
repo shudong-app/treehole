@@ -739,7 +739,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v188</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v189</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -4108,18 +4108,86 @@ function askHark(){
   /* v182: 全称标注防免费模型误读缩写（首卦实测把四爻动读成五世、月建日辰全认错）；
      指令随消息走，不动云端；问题为空时先问，不许硬断。服务端限200字，超长先去六神再截要点。 */
   var shiR=g.rows[g.shi-1],yingR=g.rows[g.ying-1],mEl=BR_EL[g.gz.monthBr],dEl=BR_EL[g.gz.dayBr];
-  var sp=['世月'+elRel(mEl,shiR.el)+'日'+elRel(dEl,shiR.el),'世应'+elRel(shiR.el,yingR.el)];
+  /* v189 预计算喂更准：按问题定用神，旺衰分级/动爻对世与用神/应期候选全算好，
+     hark只组织语言不重算。要点按重要度排，超长从尾部先删次要项，问题完整保留。 */
+  function grade(r){/* 月令旺相休囚死 + 日辰生克/月破/空亡/暗动，综合强中弱 */
+    var base,score;
+    if(r.el===mEl){base='旺';score=2}
+    else if(SHENG[mEl]===r.el){base='相';score=1}
+    else if(SHENG[r.el]===mEl){base='休';score=0}
+    else if(KE[r.el]===mEl){base='囚';score=-1}
+    else{base='死';score=-2}
+    var dr=elRel(dEl,r.el);
+    if(dr==='生'||dr==='比和')score+=1;else if(dr==='克')score-=1;else score-=0.5;
+    if(CHONG[g.gz.monthBr]===r.br)score-=2;
+    if(r.kong)score-=1;
+    if(CHONG[g.gz.dayBr]===r.br&&!r.moving)score+=(score>=0?0.5:-0.5);/* 旺相暗动有力，休囚日破 */
+    return{label:base+'·'+(score>=2?'强':score>=0?'中':'弱'),score:score};
+  }
+  function yongRel(q){
+    if(/工作|事业|职位|升职|老板|上班|求职|面试/.test(q))return'官鬼';
+    if(/财运|钱|财|投资|生意|收入|工资|买卖/.test(q))return'妻财';
+    if(/健康|身体|病|医院|手术|子女|孩子|宠物/.test(q))return'子孙';
+    if(/竞争|对手|兄弟|朋友|同事/.test(q))return'兄弟';
+    if(/长辈|父母|文书|合同|证件|房子|房屋/.test(q))return'父母';
+    return'';
+  }
+  function actWord(r,target,label){/* 动爻对世/用神的生克结论，方向写死防说反 */
+    var a=elRel(r.el,target.el);
+    return a==='生'?'生'+label:a==='克'?'克'+label:a==='比和'?'与'+label+'比和':a==='泄'?'泄'+label:'受'+label+'克';
+  }
+  function branchDate(target){/* 应期地支日；今日起卦附日历日期，历史卦只给地支日防日期过期误导 */
+    if(curDate!==todayKey())return target+'日';
+    var off=(BR.indexOf(target)-BR.indexOf(g.gz.dayBr)+12)%12;
+    var d=new Date();d.setDate(d.getDate()+off);
+    return target+'日('+(d.getMonth()+1)+'月'+d.getDate()+'日)';
+  }
+  function yingQi(r){
+    if(r.kong)return'应期候选待'+branchDate(r.br)+'出空或'+CHONG[r.br]+'日冲空';
+    if(CHONG[g.gz.monthBr]===r.br)return'应期候选待出月或'+HE[r.br]+'日合起';
+    if(r.moving&&g.gz.kong.indexOf(r.cBr)>-1)return'应期候选变爻待'+branchDate(r.cBr)+'出空';
+    if(r.moving&&CHONG[g.gz.monthBr]===r.cBr)return'应期候选变爻待出月';
+    if(!r.moving&&CHONG[g.gz.dayBr]===r.br)return'应期候选已日冲暗动，待'+HE[r.br]+'日合';
+    if(!r.moving)return'应期候选待'+CHONG[r.br]+'日冲动或'+HE[r.br]+'日合';
+    return'应期候选待变爻'+branchDate(r.cBr)+'值日';
+  }
+  var yRel=yongRel(askTopic),yRows=yRel?g.rows.filter(function(r){return r.rel===yRel}):[],yMain=null;
+  if(yRows.length)yMain=yRows.slice().sort(function(a,b){/* 多个用神取动者、世应、旺者 */
+    return((b.moving?2:0)+((b.shi||b.ying)?1:0)+grade(b).score/10)-((a.moving?2:0)+((a.shi||a.ying)?1:0)+grade(a).score/10)})[0];
+  var yFu=null;
+  if(yRel&&!yRows.length){/* 用神伏藏：查本宫卦同位伏神与飞神，应期待值日/冲飞引出 */
+    var pure=build(TRI[g.palace].concat(TRI[g.palace]).map(function(b){return b?7:8}),new Date());
+    var fr=pure.rows.filter(function(r){return r.rel===yRel});
+    if(fr.length)yFu={fu:fr[0],fly:g.rows[fr[0].pos-1]};
+  }
+  var sp=[];
+  if(yRel&&yMain)sp.push('用神'+yRel+posName[yMain.pos-1]+yMain.br+yMain.el+grade(yMain).label+(yMain.kong?'空':'')+(CHONG[g.gz.monthBr]===yMain.br?'月破':''));
+  else if(yFu)sp.push('用神'+yRel+'伏'+posName[yFu.fu.pos-1]+'爻'+yFu.fu.br+yFu.fu.el);
+  else if(yRel)sp.push('用神'+yRel+'伏藏不上卦');
+  else if(/感情|恋爱|婚姻|对象|女友|男友|老婆|老公/.test(askTopic))sp.push('用神世应，世'+grade(shiR).label+'应'+grade(yingR).label);
+  else sp.push((/出行|旅行|出差/.test(askTopic)?'用神世爻':'世爻')+shiR.rel+shiR.br+shiR.el+grade(shiR).label+(shiR.kong?'空':''));
+  if(!yMain)yMain=shiR;
+  g.moving.forEach(function(r){
+    var acts=[];
+    if(r!==shiR)acts.push(actWord(r,shiR,'世'));
+    if(yMain!==shiR&&r!==yMain)acts.push(actWord(r,yMain,'用神'));
+    sp.push(posName[r.pos-1]+'动'+(acts.length?acts.join(''):'即'+(r===shiR?'世爻':'用神')));
+  });
   g.moving.forEach(function(r){var back=elRel(r.cEl,r.el);
     sp.push(posName[r.pos-1]+'动'+(back==='生'?'回头生':back==='克'?'回头克':back==='耗'?'克变爻':back==='泄'?'泄于变':'比和'))});
+  if(!g.moving.length)sp.push('静卦无动爻');
+  if(yFu)sp.push('应期候选待'+yFu.fu.br+'日伏神值日或'+CHONG[yFu.fly.br]+'日冲飞神引出');
+  else if(!(yRel&&!yRows.length))sp.push(yingQi(yMain));
+  var keepN=sp.length;/* 以上为必保要点，以下次要，超长先删 */
+  sp.push('世月'+elRel(mEl,shiR.el)+'日'+elRel(dEl,shiR.el),'世应'+elRel(shiR.el,yingR.el));
   g.rows.forEach(function(r){
     if(CHONG[g.gz.monthBr]===r.br)sp.push(posName[r.pos-1]+'月破');
     else if(CHONG[g.gz.dayBr]===r.br&&!r.moving)sp.push(posName[r.pos-1]+'日冲');
     if(HE[g.gz.dayBr]===r.br)sp.push(posName[r.pos-1]+'日合')});
-  if(!g.moving.length)sp.push('静卦');
-  function buildMsg(withGod,pts){
+  function buildMsg(withGod,pts,short){
     var rows=[];
     for(var i=5;i>=0;i--){var r=g.rows[i];
-      rows.push(posName[i]+(withGod?r.god:'')+r.rel+r.br+r.el+(r.shi?'世':'')+(r.ying?'应':'')+(r.kong?'空':'')+(r.moving?'动变'+r.cRel+r.cBr+r.cEl:''))}
+      rows.push(posName[i]+(withGod?r.god:'')+r.rel+r.br+(short?'':r.el)+(r.shi?'世':'')+(r.ying?'应':'')+(r.kong?'空':'')+(r.moving?'动变'+r.cRel+r.cBr+(short?'':r.cEl):''))}
     return '解卦（勿改标注；问题空先问）'+g.gz.year+'年'+g.gz.month+'月'+g.gz.day+'日，月建'+g.gz.monthBr+mEl+'日辰'+g.gz.dayBr+dEl+'，空'+g.gz.kong.join('')
       +'。'+g.hex.name+g.palace+'宫'+g.stage+'，世'+g.shi+'应'+g.ying
       +(g.moving.length?'，'+g.moving.map(function(r){return posName[r.pos-1]}).join('/')+'动变'+g.changed.name:'，静卦')
@@ -4127,7 +4195,9 @@ function askHark(){
   }
   var msg=buildMsg(true,sp);
   if(msg.length>200)msg=buildMsg(false,sp);
-  while(msg.length>200&&sp.length>1){sp.pop();msg=buildMsg(false,sp)}
+  if(msg.length>200)msg=buildMsg(false,sp,true);/* 先去六神、再去行内五行，保必保要点 */
+  while(msg.length>200&&sp.length>keepN){sp.pop();msg=buildMsg(false,sp,true)}
+  while(msg.length>200&&sp.length>1){sp.pop();msg=buildMsg(false,sp,true)}
   if(msg.length>200){var suffix='。我想问的是：'+askTopic;msg=msg.slice(0,200-suffix.length)+suffix}/* 截装卦保问题，总长不超200 */
   closeGua();
   if(typeof openEchoDm!=='function')return;
