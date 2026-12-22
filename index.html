@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v121</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v122</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3333,7 +3333,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
   ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
   for(var i=0;i<n;i++){var u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.7);
    var v=(0.22+0.78*env)*(0.55+0.45*Math.pow(Math.sin(t*1.6+i*0.55),2));
-   var h=(6+v*(H*0.42)*amp)+(1-amp)*6;
+   var h=(8+v*(H*0.46)*amp)+(1-amp)*8;
    var a=0.35+0.65*env;
    var g=ctx.createLinearGradient(0,cy-h,0,cy+h);
    g.addColorStop(0,'rgba(212,180,117,0)');g.addColorStop(.5,'rgba(212,180,117,'+a+')');g.addColorStop(1,'rgba(212,180,117,0)');
@@ -3368,5 +3368,32 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
      dots.children[2].style.background=idx===0?'#3a352c':'#e8c98a';
     },{passive:true})}})}
  }
+})();
+</script><style>
+/* v122 修上下首被旧规则隐藏、频道名字号、波形高度 */
+#radioBox>#radioCanvas2{display:none!important}
+#radioBox>#radioCanvas3{display:block!important;height:16%!important;top:22%!important}
+#radioBox>.radio-skip{display:block!important}
+#radioChanName{font-size:22px!important;letter-spacing:8px!important;text-indent:8px!important}
+</style><script>
+(function(){
+ // 耳机页下拉关闭
+ var sheet=document.getElementById('radioSheet');if(!sheet)return;
+ var sy=null,dy=0;
+ sheet.addEventListener('touchstart',function(e){sy=e.touches[0].clientY;dy=0},{passive:true});
+ sheet.addEventListener('touchmove',function(e){
+   if(sy===null)return;dy=e.touches[0].clientY-sy;
+   var scrolled=false;
+   sheet.querySelectorAll('div').forEach(function(d){if(d.scrollTop>4)scrolled=true});
+   if(dy>0&&!scrolled){sheet.style.transition='none';sheet.style.transform='translateY('+dy+'px)'}
+ },{passive:true});
+ sheet.addEventListener('touchend',function(){
+   sheet.style.transition='transform .32s cubic-bezier(.22,1,.36,1)';
+   if(dy>90){sheet.style.transform='translateY(105%)';
+     var mask=sheet.nextElementSibling;
+     setTimeout(function(){if(mask)mask.style.display='none'},320);
+   }else if(dy>0){sheet.style.transform='translateY(0)'}
+   sy=null;dy=0;
+ },{passive:true});
 })();
 </script></body></html>
