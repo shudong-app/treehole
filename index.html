@@ -598,6 +598,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .gua-hist-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#000;cursor:pointer;padding:16px 2px;color:#e6ded0;font-size:15px;letter-spacing:.12em;position:relative;transition:transform .25s ease;box-sizing:border-box}
 .gua-hist-row.swiped{transform:translateX(-76px)}
 .gua-hist-row span{color:#7d776d;font-size:12px;letter-spacing:.06em}
+#guaRecast{display:block;margin:44px auto 0;border:0;background:none;color:rgba(201,177,131,.85);font-size:14px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px}
 #guaClearAll{display:block;margin:34px auto 0;border:0;background:none;color:#8a4a44;font-size:13px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;padding:12px 20px}
 .gua-empty{color:#57534b;font-size:14px;letter-spacing:.2em;margin-top:12vh}
 </style>
@@ -678,7 +679,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="gua-ask"><input type="text" id="guaQuestion" maxlength="60" placeholder="想问什么，写一句更准" autocomplete="off" enterkeyhint="send"></div>
 <div class="gua-acts"><button type="button" id="guaTableBtn">装卦</button><button type="button" id="guaAskBtn" class="gold">问 hark</button><button type="button" id="guaDoneBtn">收下</button></div>
 <div id="guaTable"></div></div></div>
-<div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div><button type="button" id="guaClearAll" style="display:none">清空</button></div>
+<div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div><button type="button" id="guaRecast" style="display:none">起一卦</button><button type="button" id="guaClearAll" style="display:none">清空</button></div>
 </div>
 </section>
 <section class="panel-full" id="bellPanel">
@@ -737,7 +738,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v186</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v187</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -4009,7 +4010,8 @@ function closeGua(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function showIdle(){
-  clearTimers();cur=null;fromHist=false;setTopic('');clearQuestion();
+  clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
+  $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
   $('guaBody').scrollTop=0;
@@ -4017,8 +4019,9 @@ function showIdle(){
 function openEntry(){
   var h=new Date().getHours();
   if(h>=1&&h<7)return;
+  syncEntry();
   var hist=loadHist(),t=todayKey(),today=null;
-  hist.forEach(function(r){if(r.date===t)today=r});
+  hist.forEach(function(r){if(r.date===t)today=r});/* 每次重读存储：删今日卦/清空后无今日记录，直接回摇卦页 */
   openPanel();
   if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
     $('guaSub').textContent+=' · 今日已起';}
@@ -4037,6 +4040,8 @@ function showHist(){
   $('guaTitle').textContent='我的卦';$('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   var hist=loadHist(),box=$('guaHistList');
   $('guaClearAll').style.display=hist.length?'':'none';
+  var _h=new Date().getHours(),_t=todayKey(),_hasToday=hist.some(function(r){return r.date===_t});
+  $('guaRecast').style.display=(!_hasToday&&!(_h>=1&&_h<7))?'':'none';/* 无今日卦（含删今日/清空后）列表内直接可重起，不用绕回hark页 */
   if(!hist.length){box.innerHTML='<div class="gua-empty">还没有卦</div>'}
   else{
     box.innerHTML='';
@@ -4064,7 +4069,7 @@ function showHist(){
 }
 function deleteGua(date){
   saveHist(loadHist().filter(function(r){return r.date!==date}));
-  if(curDate===date){cur=null;curDate=null}
+  if(curDate===date||date===todayKey()){cur=null;curDate=null}
   syncEntry();showHist();/* 删今日卦后 openEntry 查不到今日记录，今天可重新起卦 */
 }
 function clearGua(){
@@ -4124,6 +4129,7 @@ $('guaDoneBtn').onclick=closeGua;
 $('guaBack').onclick=showHist;
 $('meGua').onclick=showHist;
 $('guaClearAll').onclick=clearGua;
+$('guaRecast').onclick=function(){if(loadHist().some(function(r){return r.date===todayKey()})){openEntry();return}showIdle()};
 $('guaAskBtn').onclick=askHark;
 document.querySelectorAll('#guaTopics button').forEach(function(b){
   b.onclick=function(){var t=b.getAttribute('data-topic');setTopic(topic===t?'':t)}});
