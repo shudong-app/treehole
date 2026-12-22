@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v123</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v124</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3325,7 +3325,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  resize();addEventListener('resize',resize);
  setInterval(function(){target=(play.textContent.indexOf('❚')>-1)?1:0;if(!cv.width)resize()},300);
  cv.addEventListener('click',function(){play.click()});
- var bars=[];for(var bi=0;bi<36;bi++)bars.push({h:8,v:0,tg:20,ph:Math.random()*6.28});
+ var bars=[];for(var bi=0;bi<44;bi++)bars.push({h:8,v:0,tg:20,ph:Math.random()*6.28});
  function draw(){requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
   var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
   var cy=H/2,n=bars.length,span=W*0.88,x0=(W-span)/2;
@@ -3337,11 +3337,11 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
   for(var i=0;i<n;i++){var b=bars[i],u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.65);
    if(Math.random()<0.06)b.tg=(0.25+Math.random()*0.75);
    var wave=0.5+0.5*Math.sin(t*2.6-i*0.42+b.ph*0.3);
-   var goal=(6+(b.tg*0.62+wave*0.38+swell*0.35*env)*H*0.40*env)*amp+7*(1-amp)+3;
+   var goal=(5+(b.tg*0.62+wave*0.38+swell*0.35*env)*H*0.34*env)*amp+6*(1-amp)+3;
    b.v+=(goal-b.h)*0.16;b.v*=0.72;b.h+=b.v;
-   var a=0.30+0.70*env;
+   var a=0.22+0.58*env;
    ctx.fillStyle='rgba(212,180,117,'+a+')';
-   ctx.beginPath();ctx.roundRect(x0+span*u-3,cy-b.h,6,b.h*2,3);ctx.fill()}
+   ctx.beginPath();ctx.roundRect(x0+span*u-2,cy-b.h,4,b.h*2,2);ctx.fill()}
  }
  draw();
  // 上下首
@@ -3400,4 +3400,17 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
    sy=null;dy=0;
  },{passive:true});
 })();
+</script><style>
+/* v124 波形细化上移对齐hark，控件毛玻璃胶囊，播放去圆环 */
+#radioBox>#radioCanvas3{top:17%!important;height:14%!important}
+#radioChanName{top:36%!important}
+#radioThread{top:calc(36% + 60px)!important}
+#radioBox>#radioPill{display:block!important}
+#radioPill{position:absolute;left:50%;transform:translateX(-50%);top:48%;width:248px;height:74px;border-radius:999px;background:rgba(243,239,230,.045);border:1px solid rgba(212,180,117,.20);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);z-index:2}
+#radioPlay{top:48%!important;width:74px!important;height:74px!important;border:0!important;background:transparent!important;z-index:3}
+#radioPrev{left:calc(50% - 108px)!important;top:calc(48% + 37px)!important}
+#radioNext{right:calc(50% - 108px)!important;left:auto!important;top:calc(48% + 37px)!important}
+</style><script>
+(function(){var box=document.getElementById('radioBox');if(!box||document.getElementById('radioPill'))return;
+var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill);})();
 </script></body></html>
