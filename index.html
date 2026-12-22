@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v171</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v172</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3354,11 +3354,11 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 #radioBox>#radioCanvas3{display:block!important;position:absolute;left:50%;transform:translateX(-50%);top:calc(10% - 24px);width:min(330px,88vw);height:14%;cursor:pointer}
 #radioChanName{top:calc(43vh - 132px)!important;font-size:17px!important;font-weight:300!important;letter-spacing:2px!important;text-indent:2px!important}
 #radioThread{display:none!important}
-#radioBox>#radioPill{display:block!important;position:absolute;left:50%;transform:translateX(-50%);top:calc(62vh - 67px);width:272px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,177,131,.55),transparent);z-index:2}
+#radioBox>#radioPill{display:block!important;position:absolute;left:50%;transform:translateX(-50%);top:calc(62vh - 67px);width:272px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,177,131,.28),transparent);z-index:2}
 #radioPlay{top:calc(62vh - 119px)!important;width:52px!important;height:48px!important;border:0!important;background:transparent!important;z-index:3}
-#radioPlay::before{top:50%!important;transform:translate(-42%,-50%)!important;width:24px;height:28px}
-#radioPlay.playing::before{transform:translate(-50%,-50%)!important;width:22px;height:26px;background:linear-gradient(90deg,#e8c98a 0 7px,transparent 7px 15px,#e8c98a 15px 22px)}
-#radioBox>.radio-skip{display:block!important;position:absolute;top:calc(62vh - 95px);transform:translateY(-50%);width:52px;height:52px;border:0;background:transparent;color:#a99f8d;cursor:pointer;padding:0;z-index:3}
+#radioPlay::before{top:50%!important;transform:translate(-42%,-50%)!important;width:24px;height:28px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M5 3v22l16-11z' fill='none' stroke='%23dfc28c' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important;clip-path:none!important;filter:none!important}
+#radioPlay.playing::before{transform:translate(-50%,-50%)!important;width:22px;height:26px;background:linear-gradient(90deg,transparent 4px,#dfc28c 4px 5.5px,transparent 5.5px 16.5px,#dfc28c 16.5px 18px,transparent 18px)!important;clip-path:none!important;filter:none!important}
+#radioBox>.radio-skip{display:block!important;position:absolute;top:calc(62vh - 95px);transform:translateY(-50%);width:52px;height:52px;border:0;background:transparent;color:#dfc28c;cursor:pointer;padding:0;z-index:3}
 .radio-skip svg{display:block;margin:0 auto}
 #radioPrev{left:calc(50% - 120px)}#radioNext{right:calc(50% - 120px)}
 </style><script>
@@ -3407,7 +3407,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  }
  draw();
  function skipBtn(id,dir,label){var b=document.createElement('button');b.type='button';b.id=id;b.className='radio-skip';b.setAttribute('aria-label',label);
-  b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="'+(dir<0?'M18 5v14L8 12zM6 5h2v14H6z':'M6 5v14l10-7zM16 5h2v14h-2z')+'"/></svg>';
+  b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir<0?'M18 5v14L8 12zM6 5v14':'M6 5v14l10-7zM18 5v14')+'"/></svg>';
   box.appendChild(b);return b}
  var prev=skipBtn('radioPrev',-1,'上一频道'),next=skipBtn('radioNext',1,'下一频道');
  function step(dir){
