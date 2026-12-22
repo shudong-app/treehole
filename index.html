@@ -575,9 +575,12 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .gua-ci{color:#b7ae9c;font-size:15px;font-weight:300;line-height:1.9;letter-spacing:.08em;margin:26px auto 0;max-width:340px}
 .gua-hark{color:#e6ded0;font-size:17px;font-weight:300;line-height:1.9;letter-spacing:.1em;margin:22px auto 0;max-width:340px}
 .gua-hark::before{content:"";display:block;width:120px;height:1px;margin:0 auto 22px;background:linear-gradient(90deg,transparent,rgba(201,177,131,.55),transparent)}
-.gua-acts{display:flex;justify-content:center;gap:34px;margin-top:44px}
+.gua-acts{display:flex;justify-content:center;gap:34px;margin-top:26px}
 .gua-acts button{border:0;background:none;cursor:pointer;font-size:15px;letter-spacing:.24em;text-indent:.24em;padding:10px 2px;color:#8a8478}
 .gua-acts button.gold{color:#c9b183}
+.gua-topics{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:40px}
+.gua-topics button{border:0;border-bottom:1px solid transparent;background:none;cursor:pointer;font-size:14px;font-weight:300;letter-spacing:.24em;text-indent:.24em;padding:8px 2px;color:#7d776d}
+.gua-topics button.on{color:#c9b183;border-bottom-color:rgba(201,177,131,.65)}
 #guaTable{display:none;text-align:left;max-width:420px;margin:36px auto 0}
 #guaTable.on{display:block}
 .gua-thead{color:#b7ae9c;font-size:13px;line-height:2;letter-spacing:.06em;text-align:center}
@@ -664,6 +667,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div id="guaIdle"><div class="gua-think">心里想一件事。</div><button type="button" id="guaDot" aria-label="摇卦"></button><div class="gua-note">点金点摇卦 · 每天一卦</div></div>
 <div id="guaCast" style="display:none"><div class="gua-lines" id="guaLines"></div>
 <div class="gua-result" id="guaResult"><div class="gua-name" id="guaName"></div><div class="gua-sub" id="guaSub"></div><div class="gua-ci" id="guaCi"></div><div class="gua-hark" id="guaHark"></div>
+<div class="gua-topics" id="guaTopics" aria-label="想问的方面"><button type="button" data-topic="工作" aria-pressed="false">工作</button><button type="button" data-topic="感情" aria-pressed="false">感情</button><button type="button" data-topic="财运" aria-pressed="false">财运</button><button type="button" data-topic="健康" aria-pressed="false">健康</button><button type="button" data-topic="出行" aria-pressed="false">出行</button></div>
 <div class="gua-acts"><button type="button" id="guaTableBtn">装卦</button><button type="button" id="guaAskBtn" class="gold">问 hark</button><button type="button" id="guaDoneBtn">收下</button></div>
 <div id="guaTable"></div></div></div>
 <div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div></div>
@@ -725,7 +729,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v182</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v183</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3943,11 +3947,14 @@ function castLine(){var s=0;for(var i=0;i<3;i++)s+=Math.random()<0.5?2:3;return 
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadHist(){try{return JSON.parse(localStorage.getItem('th_gua_v1')||'[]')}catch(e){return[]}}
 function saveHist(h){try{localStorage.setItem('th_gua_v1',JSON.stringify(h.slice(0,90)))}catch(e){}}
-var cur=null,curDate=null,timers=[],fromHist=false;
+var cur=null,curDate=null,timers=[],fromHist=false,topic='';
+function setTopic(t){topic=t||'';var bs=document.querySelectorAll('#guaTopics button');
+  bs.forEach(function(b){var on=b.getAttribute('data-topic')===topic;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 function slotHTML(r){return (r.yang?'<i class="yang"></i>':'<i class="yin"></i><i class="yin"></i>')+(r.moving?'<span class="mv">'+(r.val===9?'○':'×')+'</span>':'')}
 function renderGua(g,animate){
-  cur=g;
+  cur=g;setTopic('');
   var linesEl=$('guaLines');linesEl.innerHTML='';
   var slots=[];
   for(var i=5;i>=0;i--){var d=document.createElement('div');d.className='gua-slot';d.innerHTML=slotHTML(g.rows[i]);linesEl.appendChild(d);slots[i]=d}
@@ -3982,7 +3989,7 @@ function openPanel(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function closeGua(){
-  clearTimers();cur=null;fromHist=false;
+  clearTimers();cur=null;fromHist=false;setTopic('');
   var pn=$('guaPanel');pn.classList.remove('open','dragging');
   pn.style.transform='';pn.style.opacity='';pn.style.height='';pn.style.top='';
   $('guaTable').className='';$('guaTable').innerHTML='';
@@ -3990,7 +3997,7 @@ function closeGua(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function showIdle(){
-  clearTimers();cur=null;fromHist=false;
+  clearTimers();cur=null;fromHist=false;setTopic('');
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
   $('guaBody').scrollTop=0;
@@ -4013,7 +4020,7 @@ function doCast(){
   renderGua(build(lines,now),true);
 }
 function showHist(){
-  clearTimers();cur=null;fromHist=true;
+  clearTimers();cur=null;fromHist=true;setTopic('');
   $('guaIdle').style.display='none';$('guaCast').style.display='none';$('guaHist').style.display='';
   $('guaTitle').textContent='我的卦';$('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   var hist=loadHist(),box=$('guaHistList');
@@ -4033,6 +4040,7 @@ function showHist(){
 }
 function askHark(){
   if(!cur)return;
+  var askTopic=topic;/* closeGua 会清点选，先存下再拼消息 */
   var g=cur,posName=['初','二','三','四','五','上'];
   /* v182: 全称标注防免费模型误读缩写（首卦实测把四爻动读成五世、月建日辰全认错）；
      指令随消息走，不动云端；问题为空时先问，不许硬断。服务端限200字，超长先去六神再截要点。 */
@@ -4052,7 +4060,7 @@ function askHark(){
     return '解卦（勿改标注；问题空先问）'+g.gz.year+'年'+g.gz.month+'月'+g.gz.day+'日，月建'+g.gz.monthBr+mEl+'日辰'+g.gz.dayBr+dEl+'，空'+g.gz.kong.join('')
       +'。'+g.hex.name+g.palace+'宫'+g.stage+'，世'+g.shi+'应'+g.ying
       +(g.moving.length?'，'+g.moving.map(function(r){return posName[r.pos-1]}).join('/')+'动变'+g.changed.name:'，静卦')
-      +'。'+rows.join('，')+'。要点：'+pts.join('，')+'。我想问的是：';
+      +'。'+rows.join('，')+'。要点：'+pts.join('，')+'。我想问的是：'+askTopic;
   }
   var msg=buildMsg(true,sp);
   if(msg.length>168)msg=buildMsg(false,sp);
@@ -4081,6 +4089,8 @@ $('guaDoneBtn').onclick=closeGua;
 $('guaBack').onclick=showHist;
 $('meGua').onclick=showHist;
 $('guaAskBtn').onclick=askHark;
+document.querySelectorAll('#guaTopics button').forEach(function(b){
+  b.onclick=function(){var t=b.getAttribute('data-topic');setTopic(topic===t?'':t)}});
 $('guaTableBtn').onclick=function(){
   var t=$('guaTable');
   if(t.className==='on'){t.className='';this.textContent='装卦'}
