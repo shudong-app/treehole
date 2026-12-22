@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v126</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v127</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3336,7 +3336,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
    b.v+=(goal-b.h)*0.16;b.v*=0.72;b.h+=b.v;
    var a=0.55+0.35*env;
    ctx.fillStyle='rgba(212,180,117,'+a+')';
-   ctx.beginPath();ctx.roundRect(x0+span*u-2,cy-b.h,4,b.h*2,2);ctx.fill()}
+   ctx.beginPath();ctx.roundRect(x0+span*u-W/330,cy-b.h,W/165,b.h*2,W/330);ctx.fill()}
  }
  draw();
  // 上下首
@@ -3434,4 +3434,16 @@ var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)
 #radioNext{right:calc(50% - min(165px,44vw) + 12px)!important;top:calc(56% + 26px)!important}
 </style><script>
 (function(){var old=document.getElementById('radioCanvas2');if(old)old.remove();})();
+</script><style>
+/* v127 电台组上移对齐hark，胶囊透明细线 */
+#radioBox>#radioCanvas3{top:10%!important;height:14%!important}
+#radioChanName{top:28%!important}
+#radioThread{top:calc(28% + 44px)!important}
+#radioPill{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(212,180,117,.35)!important}
+</style><script>
+(function(){
+ // 清理旧波形/旧文本/旧按钮组，不影响新内容
+ ['radioCanvas','radioWave','radioChs','radioSub','radioName'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove()});
+ try{localStorage.removeItem('th_radio_style')}catch(e){}
+})();
 </script></body></html>
