@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v164</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v165</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3496,4 +3496,7 @@ b.addEventListener('touchmove',function(e){
 document.querySelectorAll('[data-admgo]').forEach(function(el){
  el.addEventListener('click',function(e){e.stopPropagation()},true);
 });
-</script></body></html>
+</script><style>
+/* v165 照片免审核：隐藏待审核照片入口 */
+.me-row[data-admgo="admReviewSec"]{display:none!important}
+</style></body></html>
