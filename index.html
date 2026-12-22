@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v169</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v170</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3549,4 +3549,43 @@ b.addEventListener('touchmove',function(e){
 </style><!-- v166 移除管理员点击拦截 --><style>
 /* v165 照片免审核：隐藏待审核照片入口 */
 .me-row[data-admgo="admReviewSec"]{display:none!important}
-</style></body></html>
+</style><script>
+/* v170 管理员电台健康监测：只动管理员区，不碰电台播放 */
+(function(){
+ var rows=document.querySelectorAll('[data-admgo="admOverviewSec"]');
+ if(!rows.length)return;
+ var row=document.createElement('div');row.className='me-row';
+ row.innerHTML='<b>电台健康监测</b><span>›</span>';
+ rows[0].after(row);
+ var sec=document.createElement('div');sec.id='admRadioSec';sec.style.display='none';
+ sec.innerHTML='<div class="adm-sub" style="margin-top:0">电台健康监测</div><div id="admRadioList"></div><button id="admRadioRun" style="margin-top:18px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px">开始监测</button>';
+ var park=document.getElementById('admPark'); if(park)park.appendChild(sec); else document.body.appendChild(sec);
+ row.onclick=function(){ if(window.openAdmPage)openAdmPage('电台健康监测',sec); };
+ function probe(url){return new Promise(function(res){
+   var a=new Audio();a.muted=true;a.preload='auto';var done=false;
+   var t=setTimeout(function(){finish(false)},7000);
+   function finish(ok){if(done)return;done=true;clearTimeout(t);try{a.pause();a.removeAttribute('src');a.load()}catch(e){}res(ok)}
+   a.oncanplay=function(){finish(true)};a.onplaying=function(){finish(true)};
+   a.onerror=function(){finish(false)};
+   a.src=url;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+ });}
+ document.addEventListener('click',async function(e){
+  if(e.target.id!=='admRadioRun')return;
+  var list=document.getElementById('admRadioList');e.target.disabled=true;e.target.textContent='监测中…';
+  try{
+   var r=await sb.from('radio_channels').select('name,url').order('sort');
+   var chans=r.data||[];list.innerHTML='';
+   for(var i=0;i<chans.length;i++){
+     var d=document.createElement('div');
+     d.style.cssText='display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px';
+     d.innerHTML='<span>'+chans[i].name+'</span><span style="color:#888">…</span>';
+     list.appendChild(d);
+     var ok=await probe(chans[i].url);
+     d.lastChild.textContent=ok?'正常':'异常';
+     d.lastChild.style.color=ok?'#9db98a':'#c96a5a';
+   }
+  }catch(err){list.textContent='监测失败'}
+  e.target.disabled=false;e.target.textContent='重新监测';
+ });
+})();
+</script></body></html>
