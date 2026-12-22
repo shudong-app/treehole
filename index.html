@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v158</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v159</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3471,7 +3471,7 @@ renderDetail=function(toBottom){
 b.addEventListener('touchstart',function(e){sy=e.touches[0].clientY},{passive:true});
 b.addEventListener('touchmove',function(e){
  var pn=document.getElementById('dmPanel');
- if(!pn||!pn.classList.contains('kb-open'))return;
+ if(!pn||document.activeElement!==document.getElementById('dmInput'))return;
  var dy=e.touches[0].clientY-sy;
  var atTop=b.scrollTop<=0,atBot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
  if((atTop&&dy>0)||(atBot&&dy<0))e.preventDefault();
