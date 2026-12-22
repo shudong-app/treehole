@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v170</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v171</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3369,22 +3369,41 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  try{localStorage.removeItem('th_radio_style')}catch(e){}
  if(!document.getElementById('radioPill')){var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)}
  var cv=document.createElement('canvas');cv.id='radioCanvas3';box.appendChild(cv);
- var ctx=cv.getContext('2d'),amp=0,target=0,t=0;
+ var ctx=cv.getContext('2d'),amp=0,target=0,t=0,pluckAmp=0,pluckPhase=0,prevTarget=0,prevName='';
  function resize(){var r=cv.getBoundingClientRect();if(r.width){cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2)}}
  resize();addEventListener('resize',resize);
- setInterval(function(){target=(play.textContent.indexOf('❚')>-1)?1:0;if(!cv.width)resize()},300);
+ setInterval(function(){var nt=(play.textContent.indexOf('❚')>-1)?1:0;if(nt!==prevTarget){pluckAmp=Math.min(26,pluckAmp+(nt?17:9));pluckPhase=0;prevTarget=nt}target=nt;var nm=window.__curRadioName||'';if(nm&&prevName&&nm!==prevName){pluckAmp=Math.min(26,pluckAmp+15);pluckPhase=0}if(nm)prevName=nm;if(!cv.width)resize()},300);
  cv.addEventListener('click',function(){play.click()});
- var bars=[];for(var bi=0;bi<44;bi++)bars.push({h:8,v:0,tg:20,ph:Math.random()*6.28});
- function draw(){requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
-  var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
-  var cy=H/2,n=bars.length,span=W*0.88,x0=(W-span)/2;
-  for(var i=0;i<n;i++){var b=bars[i],u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.65);
-   if(Math.random()<0.06)b.tg=(0.25+Math.random()*0.75);
-   var wave=0.5+0.5*Math.sin(t*2.6-i*0.42+b.ph*0.3);
-   var goal=(5+(b.tg*0.62+wave*0.38)*H*0.34*env)*amp+6*(1-amp)+3;
-   b.v+=(goal-b.h)*0.16;b.v*=0.72;b.h+=b.v;
-   ctx.fillStyle='rgba(212,180,117,'+(0.55+0.35*env)+')';
-   ctx.beginPath();ctx.roundRect(x0+span*u-W/330,cy-b.h,W/165,b.h*2,W/330);ctx.fill()}
+ /* v171 弦线波形（梁哥2026-12-22选定，覆盖旧竖线双包络；只换绘制，画布/点击/播放逻辑不动） */
+ function grad(W,alpha,shift){var c=Math.max(0.22,Math.min(0.78,0.5+shift));var g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(110,86,48,0)');g.addColorStop(0.14,'rgba(154,126,76,'+(alpha*0.45)+')');
+  g.addColorStop(c,'rgba(242,222,181,'+alpha+')');g.addColorStop(0.86,'rgba(154,126,76,'+(alpha*0.45)+')');
+  g.addColorStop(1,'rgba(110,86,48,0)');return g}
+ function trace(W,cy,fn,step){ctx.beginPath();for(var x=0;x<=W;x+=step){var u=x/W,y=cy+fn(u);
+  if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}
+ function draw(){requestAnimationFrame(draw);t+=target?0.015:0.0055;amp+=(target-amp)*0.032;
+  pluckAmp*=0.94;pluckPhase+=0.24;
+  var W=cv.width,H=cv.height;if(!W||!H)return;ctx.clearRect(0,0,W,H);
+  var cy=H/2,sc=H/128,shift=Math.sin(t*0.45)*0.14;
+  var mainAmp=(2.4+amp*25.5)*sc,overAmp=(1.2+amp*13.5)*sc,pluck=pluckAmp*sc*Math.cos(pluckPhase);
+  ctx.lineCap='round';
+  ctx.lineWidth=7*sc;ctx.strokeStyle=grad(W,0.03+amp*0.11,shift);
+  trace(W,cy,function(u){var e=Math.pow(Math.sin(u*Math.PI),1.8);
+   return (Math.sin(u*Math.PI*2.8-t*1.05)*mainAmp*0.72+Math.sin(u*Math.PI)*pluck)*e},4);
+  ctx.lineWidth=0.85*sc;ctx.strokeStyle=grad(W,0.16+amp*0.34,-shift*0.8);
+  trace(W,cy,function(u){var e=Math.pow(Math.sin(u*Math.PI),1.65);
+   var idle=Math.sin(u*Math.PI)*Math.sin(t*1.4)*2.2*sc*(1-amp*0.65);
+   var act=(Math.sin(u*Math.PI*4.6+t*0.82)*0.62+Math.cos(u*Math.PI*7.2-t*0.52)*0.38)*overAmp;
+   return idle*(1-amp)+(act+idle*0.25)*amp*e},3);
+  ctx.lineWidth=1.5*sc;ctx.strokeStyle=grad(W,0.46+amp*0.52,shift);
+  trace(W,cy,function(u){var e=Math.pow(Math.sin(u*Math.PI),1.45);
+   var stand=Math.sin(u*Math.PI)*Math.cos(t*1.25)*mainAmp*0.34;
+   var trav=(Math.sin(u*Math.PI*3.1-t*1.15)*0.66+Math.sin(u*Math.PI*5.4+t*0.68)*0.34)*mainAmp*0.78;
+   return (stand+trav*amp+Math.sin(u*Math.PI)*pluck)*e},2);
+  var bx=W*(0.5+shift*0.65),bu=bx/W,be=Math.pow(Math.sin(bu*Math.PI),1.45);
+  var by=cy+(Math.sin(bu*Math.PI)*Math.cos(t*1.25)*mainAmp*0.34+Math.sin(bu*Math.PI*3.1-t*1.15)*mainAmp*0.5*amp)*be;
+  ctx.fillStyle='rgba(247,232,199,'+(0.35+(1-amp)*0.45)+')';
+  ctx.beginPath();ctx.arc(bx,by,1.55*sc,0,6.2832);ctx.fill();
  }
  draw();
  function skipBtn(id,dir,label){var b=document.createElement('button');b.type='button';b.id=id;b.className='radio-skip';b.setAttribute('aria-label',label);
