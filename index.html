@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v134</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v135</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3531,6 +3531,52 @@ setInterval(function(){var playing=play&&/⏸|❚/.test(play.textContent);
   t+=0.008+0.02*amp;
   var name=nameEl?nameEl.textContent:'',h=hash(name);
   var lines=5+(h%5),warm=200+(h%30);
+  ctx.clearRect(0,0,W,H);
+  for(var k=0;k<lines;k++){
+   var ph=k*0.55,alpha=0.10+0.16*(1-Math.abs(k-(lines-1)/2)/lines);
+   ctx.strokeStyle='rgba('+warm+','+(warm-28)+','+(warm-95)+','+alpha+')';
+   ctx.lineWidth=1.4;ctx.beginPath();
+   for(var x=0;x<=W;x+=4){
+    var u=x/W,env=Math.sin(u*Math.PI);
+    var y=H/2+Math.sin(u*5.2+t*2+ph)*H*0.16*env*amp+Math.sin(u*9.7-t*1.4+ph*2)*H*0.07*env*amp+(k-(lines-1)/2)*H*0.035*env;
+    if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }
+   ctx.stroke();
+  }
+ }
+ draw();
+})();
+</script><style>
+/* v135 一条线贯穿：共享丝线画布，滑动不断 morph */
+#echoWave{visibility:hidden!important}
+#radioBox>#radioCanvas4{display:none!important}
+#sharedWave{position:fixed;left:50%;transform:translateX(-50%);width:min(330px,88vw);pointer-events:none;z-index:5}
+</style><script>
+(function(){
+ var cv=document.createElement('canvas');cv.id='sharedWave';document.body.appendChild(cv);
+ var ctx=cv.getContext('2d'),t=0,amp=0.3,speed=0.01,topCur=121,hCur=77;
+ var play=document.getElementById('radioPlay'),nameEl=document.getElementById('radioChanName');
+ var radioBox=document.getElementById('radioBox'),qaView=document.getElementById('qaView'),echo=document.getElementById('echoWave'),gate=document.getElementById('gate');
+ function hash(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%997;return h}
+ function inView(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.left>-innerWidth*0.5&&r.left<innerWidth*0.5}
+ function draw(){
+  requestAnimationFrame(draw);
+  var gateOn=gate&&getComputedStyle(gate).display!=='none'&&gate.getBoundingClientRect().height>0;
+  var radio=inView(radioBox),hark=inView(qaView);
+  if(gateOn||(!radio&&!hark)){cv.style.display='none';return}
+  cv.style.display='block';
+  var playing=play&&/⏸|❚/.test(play.textContent);
+  var targetAmp=hark?0.35:(playing?1:0.25),targetSpeed=hark?0.008:(playing?0.028:0.01);
+  amp+=(targetAmp-amp)*0.03;speed+=(targetSpeed-speed)*0.03;t+=speed;
+  var targetTop=121,targetH=77;
+  if(hark&&echo){var er=echo.getBoundingClientRect();if(er.height>0){targetTop=er.top;targetH=er.height}}
+  topCur+=(targetTop-topCur)*0.08;hCur+=(targetH-hCur)*0.08;
+  cv.style.top=topCur+'px';cv.style.height=hCur+'px';
+  var r=cv.getBoundingClientRect(),W=Math.round(r.width*2),H=Math.round(r.height*2);
+  if(W<10)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  var name=nameEl?nameEl.textContent:'',h=hash(name);
+  var lines=hark?7:5+(h%5),warm=hark?212:200+(h%30);
   ctx.clearRect(0,0,W,H);
   for(var k=0;k<lines;k++){
    var ph=k*0.55,alpha=0.10+0.16*(1-Math.abs(k-(lines-1)/2)/lines);
