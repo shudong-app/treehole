@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v175</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v176</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2901,6 +2901,7 @@ audio.addEventListener('error',function(){if(!rWant)return;if(rHasPlayed&&!rConn
 function play(){rStart(window.__curRadioUrl||CHS[cur].url)}
 playBtn.onclick=function(){if(rConnecting||!audio.paused){var wasConnecting=rConnecting;rSeq++;rWant=false;rHasPlayed=false;rConnecting=false;rClearTimers();audio.pause();if(wasConnecting){audio.removeAttribute('src');audio.load()}state.textContent='已暂停';playBtn.textContent='▶';wave.classList.remove('playing')}else play()};
 window.__radioPlayUrl=function(name,sub,url){document.getElementById('radioName').textContent=name;document.getElementById('radioSub').textContent=sub;rStart(url)};
+window.__radioStop=function(){rSeq++;rWant=false;rHasPlayed=false;rConnecting=false;rClearTimers();audio.pause();audio.removeAttribute('src');audio.load();state.textContent='已暂停';playBtn.textContent='▶';wave.classList.remove('playing')};
 })();
 </script><script>
 (function(){
@@ -2916,8 +2917,8 @@ var sheet=document.createElement('div');sheet.id='radioSheet';
 sheet.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:75;background:#0d0c0a;border-top:1px solid #262626;border-radius:20px 20px 0 0;padding:22px 24px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.22,1,.36,1);max-height:72dvh;overflow-y:auto';
 sheet.innerHTML='<div style="font-size:12px;letter-spacing:.3em;color:#7d776d;text-align:center">选 择 电 台</div><div id="radioList" style="margin-top:18px"></div>'
 +'<div style="margin-top:22px;border-top:1px solid #1d1d1d;padding-top:18px"><div style="font-size:12px;color:#7d776d;letter-spacing:.2em">添加我的电台</div>'
-+'<input id="rcName" placeholder="名字，如：深夜爵士" style="width:100%;box-sizing:border-box;margin-top:12px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:15px;outline:none">'
-+'<input id="rcUrl" placeholder="直播流地址 https://…" style="width:100%;box-sizing:border-box;margin-top:6px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:15px;outline:none">'
++'<input id="rcName" placeholder="名字，如：深夜爵士" style="width:100%;box-sizing:border-box;margin-top:12px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:16px;outline:none">'
++'<input id="rcUrl" placeholder="直播流地址 https://…" style="width:100%;box-sizing:border-box;margin-top:6px;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:16px;outline:none">'
 +'<div id="rcMsg" style="font-size:12px;color:#a99f8d;margin-top:10px;min-height:16px"></div>'
 +'<button id="rcAdd" type="button" style="margin-top:8px;width:100%;padding:13px 0;border-radius:999px;border:1px solid #5c554b;background:transparent;color:#e8c98a;font-size:14px;cursor:pointer">试播并保存</button></div>';
 document.body.appendChild(sheet);
@@ -3146,11 +3147,18 @@ if(addBtn){
    if(ok){document.getElementById('rcName').value='';document.getElementById('rcUrl').value='';
     if(window.__radioRenderList)window.__radioRenderList()}}
   if(typeof isAdmin!=='undefined'&&isAdmin&&typeof sb!=='undefined'){
-   sb.from('radio_channels').insert({name:name,url:url,sort:99}).then(function(r){
-    done(r.error?('添加失败：'+(r.error.message||'请重试')):'已添加，所有人都能听',!r.error);
+   sb.from('radio_channels').select('name,url,sort').then(function(q){
+    var rows=q.data||[];
+    if(rows.some(function(c){return c.url===url||c.name===name})){done('已经有这个频道了',false);return}
+    var mx=rows.reduce(function(m,c){return Math.max(m,c.sort||0)},0);
+    sb.from('radio_channels').insert({name:name,url:url,sort:mx+1}).then(function(r){
+     if(!r.error&&window.__radioStepInvalidate)window.__radioStepInvalidate();
+     done(r.error?('添加失败：'+(r.error.message||'请重试')):'已添加，所有人都能听',!r.error);
+    }).catch(function(){done('添加失败：网络问题，请重试',false)});
    }).catch(function(){done('添加失败：网络问题，请重试',false)});
   }else{
    try{var mine=[];try{mine=JSON.parse(localStorage.getItem(mineKey)||'[]')}catch(e){}
+    if(mine.some(function(c){return c.url===url||c.name===name})){done('已经有这个频道了',false);return}
     mine.push({name:name,url:url});localStorage.setItem(mineKey,JSON.stringify(mine));
     done('已保存到我的频道',true);
    }catch(e){done('保存失败，请重试',false)}
@@ -3223,7 +3231,7 @@ window.__radioPlayUrl=function(name,sub,url){
  nameEl.textContent=name;showName(false);
  document.querySelectorAll('#radioList>div').forEach(function(r){
   var b=r.children[0];if(!b)return;
-  var on=b.textContent.replace('● ','')===name;
+  var on=!!b.dataset.url&&b.dataset.url===url;
   b.style.color=on?'#e8c98a':(b.dataset.mine?'#a99f8d':'#f3ead9');
   if(on&&b.textContent.indexOf('●')<0)b.textContent='● '+b.textContent;
   if(!on)b.textContent=b.textContent.replace('● ','');
@@ -3287,7 +3295,7 @@ function align(){
  var wantW=Math.round(blk.width*2),wantH=Math.round(blk.height*2);
  if(cv.width!==wantW||cv.height!==wantH){cv.width=wantW;cv.height=wantH}
 }
-align();setInterval(align,800);window.addEventListener('resize',align);
+align();/* v176 radioCanvas2已删，align不再轮询空转 */
 // 播放状态变化时名字浮现
 var wasPlaying=false;
 setInterval(function(){
@@ -3299,34 +3307,44 @@ setInterval(function(){
 var list=document.getElementById('radioList'),lastAdmin=null;
 function escH(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function renderList(){
- if(typeof sb==='undefined'||!list)return;
- sb.from('radio_channels').select('*').order('sort').then(function(r){
-  if(!r.data)return;
+ if(!list)return;
+ var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},{name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},{name:'深空',url:'https://ice1.somafm.com/deepspaceone-128-mp3'}];
+ function stopIfCurrent(c){if(window.__curRadioUrl&&window.__curRadioUrl===c.url){if(window.__radioStop)window.__radioStop();window.__curRadioUrl='';window.__curRadioName='';try{localStorage.removeItem('th_radio_cur')}catch(e){}var ne=document.getElementById('radioChanName');if(ne)ne.textContent='';if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}catch(e){}}}}
+ function draw(server){
   while(list.firstChild)list.removeChild(list.firstChild);
-  r.data.forEach(function(c){
+  server.slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)}).forEach(function(c){
    var row=document.createElement('div');
    row.style.cssText='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d1d;padding:20px 2px';
-   var cur=window.__curRadioName===c.name;
+   var cur=!!window.__curRadioUrl&&window.__curRadioUrl===c.url;
    row.innerHTML='<button type="button" style="background:transparent;border:0;color:'+(cur?'#e8c98a':'#f3ead9')+';font-size:17px;cursor:pointer;padding:0">'+(cur?'● ':'')+escH(c.name)+'</button>'
-    +((typeof isAdmin!=='undefined'&&isAdmin)?'<button type="button" style="background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer">删除</button>':'');
+    +((typeof isAdmin!=='undefined'&&isAdmin&&c.id)?'<button type="button" style="background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer">删除</button>':'');
+   row.children[0].dataset.url=c.url;
    row.children[0].onclick=function(){window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url);
     document.getElementById('radioSheet').style.transform='translateY(105%)';setTimeout(renderList,400)};
    if(row.children[1])row.children[1].onclick=function(){
-    if(confirm('删除频道「'+c.name+'」？所有人将听不到'))sb.from('radio_channels').delete().eq('id',c.id).then(renderList)};
+    if(confirm('删除频道「'+c.name+'」？所有人将听不到')){stopIfCurrent(c);sb.from('radio_channels').delete().eq('id',c.id).then(function(){if(window.__radioStepInvalidate)window.__radioStepInvalidate();renderList()})}};
    list.appendChild(row);
   });
   var mine=[];try{mine=JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){}
   mine.forEach(function(c,i){
    var row=document.createElement('div');
    row.style.cssText='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d1d1d;padding:20px 2px';
-   var cur=window.__curRadioName===c.name;
+   var cur=!!window.__curRadioUrl&&window.__curRadioUrl===c.url;
    row.innerHTML='<button type="button" style="background:transparent;border:0;color:'+(cur?'#e8c98a':'#a99f8d')+';font-size:17px;cursor:pointer;padding:0">'+(cur?'● ':'')+escH(c.name)+'</button><button type="button" style="background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer">删除</button>';
+   row.children[0].dataset.url=c.url;row.children[0].dataset.mine='1';
    row.children[0].onclick=function(){window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url);
     document.getElementById('radioSheet').style.transform='translateY(105%)';setTimeout(renderList,400)};
-   row.children[1].onclick=function(){mine.splice(i,1);localStorage.setItem('th_radio_mine',JSON.stringify(mine));renderList()};
+   row.children[1].onclick=function(){if(!confirm('删除频道「'+c.name+'」？'))return;stopIfCurrent(c);var m=[];try{m=JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){}var j=m.findIndex(function(x){return x.url===c.url&&x.name===c.name});if(j>-1)m.splice(j,1);localStorage.setItem('th_radio_mine',JSON.stringify(m));renderList()};
    list.appendChild(row);
   });
- });
+ }
+ function fallback(){var cached=null;try{cached=JSON.parse(localStorage.getItem('th_radio_server_cache')||'null')}catch(e){}draw(cached&&cached.length?cached:PRESETS)}
+ if(typeof sb==='undefined'){fallback();return}
+ sb.from('radio_channels').select('*').order('sort').then(function(r){
+  if(r.error||!r.data||!r.data.length){fallback();return}
+  try{localStorage.setItem('th_radio_server_cache',JSON.stringify(r.data))}catch(e){}
+  draw(r.data);
+ },fallback);
 }
 window.__radioRenderList=renderList;
 setInterval(function(){
@@ -3391,7 +3409,8 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  function resize(){var r=cv.getBoundingClientRect();if(r.width){cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2)}}
  resize();addEventListener('resize',resize);
  setInterval(function(){var nt=(play.textContent.indexOf('❚')>-1)?1:0;if(nt!==prevTarget){pluckAmp=Math.min(26,pluckAmp+(nt?17:9));pluckPhase=0;prevTarget=nt}target=nt;var nm=window.__curRadioName||'';if(nm&&prevName&&nm!==prevName){pluckAmp=Math.min(26,pluckAmp+15);pluckPhase=0}if(nm)prevName=nm;if(!cv.width)resize()},300);
- cv.addEventListener('click',function(){play.click()});
+ var cvTouch=null;cv.addEventListener('touchstart',function(e){cvTouch=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+ cv.addEventListener('click',function(e){if(cvTouch&&Math.hypot(e.clientX-cvTouch[0],e.clientY-cvTouch[1])>10){cvTouch=null;return}cvTouch=null;play.click()});
  /* v171 弦线波形（梁哥2026-12-22选定，覆盖旧竖线双包络；只换绘制，画布/点击/播放逻辑不动） */
  function grad(W,alpha,shift){var c=Math.max(0.22,Math.min(0.78,0.5+shift));var g=ctx.createLinearGradient(0,0,W,0);
   g.addColorStop(0,'rgba(110,86,48,0)');g.addColorStop(0.14,'rgba(154,126,76,'+(alpha*0.45)+')');
@@ -3432,9 +3451,9 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  function stepFetch(cb){if(stepCache&&Date.now()-stepCacheAt<120000){cb(stepCache);return}
   if(typeof sb==='undefined'){cb([]);return}
   sb.from('radio_channels').select('*').order('sort').then(function(r){var d=r.data||[];if(d.length){stepCache=d;stepCacheAt=Date.now()}cb(d)},function(){cb(stepCache||[])})}
- stepFetch(function(){});
+ stepFetch(function(){});window.__radioStepInvalidate=function(){stepCache=null;stepCacheAt=0};
  function step(dir){
-  function go(list){if(!list.length)return;var idx=list.findIndex(function(c){return c.url===window.__curRadioUrl||c.name===window.__curRadioName});
+  function go(list){if(!list.length)return;var idx=list.findIndex(function(c){return !!window.__curRadioUrl&&c.url===window.__curRadioUrl});
    var c=idx<0?list[dir>0?0:list.length-1]:list[(idx+dir+list.length)%list.length];window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url)}
   var mine=[];try{mine=JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){}
   stepFetch(function(data){go(data.concat(mine))});
@@ -3602,31 +3621,107 @@ b.addEventListener('touchmove',function(e){
  sec.innerHTML='<div class="adm-sub" style="margin-top:0">电台健康监测</div><div id="admRadioList"></div><button id="admRadioRun" style="margin-top:18px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px">开始监测</button>';
  var park=document.getElementById('admPark'); if(park)park.appendChild(sec); else document.body.appendChild(sec);
  row.onclick=function(){ if(window.openAdmPage)openAdmPage('电台健康监测',sec); };
- function probe(url){return new Promise(function(res){
+ var healthCancel=null;
+ function escT(t){return String(t==null?'':t)}
+ function probe(url,register){return new Promise(function(res){
    var a=new Audio();a.muted=true;a.preload='auto';var done=false;
    var t=setTimeout(function(){finish(false)},7000);
    function finish(ok){if(done)return;done=true;clearTimeout(t);try{a.pause();a.removeAttribute('src');a.load()}catch(e){}res(ok)}
+   if(register)register(function(){finish(false)});
    a.oncanplay=function(){finish(true)};a.onplaying=function(){finish(true)};
    a.onerror=function(){finish(false)};
    a.src=url;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
  });}
  document.addEventListener('click',async function(e){
   if(e.target.id!=='admRadioRun')return;
-  var list=document.getElementById('admRadioList');e.target.disabled=true;e.target.textContent='监测中…';
+  if(healthCancel){healthCancel();return}
+  var btn=e.target,list=document.getElementById('admRadioList');
+  var cancelled=false,active=[];
+  healthCancel=function(){cancelled=true;active.slice().forEach(function(f){f()})};
+  btn.textContent='取消监测';
   try{
-   var r=await sb.from('radio_channels').select('name,url').order('sort');
-   var chans=r.data||[];list.innerHTML='';
-   for(var i=0;i<chans.length;i++){
+   var r=await sb.from('radio_channels').select('name,url,sort').order('sort');
+   var chans=(r.data||[]).slice().sort(function(a,b){return (a.sort||0)-(b.sort||0)});
+   list.innerHTML='';
+   var rows=chans.map(function(c){
      var d=document.createElement('div');
      d.style.cssText='display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px';
-     d.innerHTML='<span>'+chans[i].name+'</span><span style="color:#888">…</span>';
-     list.appendChild(d);
-     var ok=await probe(chans[i].url);
-     d.lastChild.textContent=ok?'正常':'异常';
-     d.lastChild.style.color=ok?'#9db98a':'#c96a5a';
+     var nm=document.createElement('span');nm.textContent=escT(c.name);
+     var st=document.createElement('span');st.style.color='#888';st.textContent='…';
+     d.appendChild(nm);d.appendChild(st);list.appendChild(d);return st;
+   });
+   var next=0;
+   async function worker(){
+     while(!cancelled&&next<chans.length){
+       var i=next++;
+       var ok=await probe(chans[i].url,function(f){active.push(f)});
+       if(cancelled){rows[i].textContent='已取消';rows[i].style.color='#888'}
+       else{rows[i].textContent=ok?'正常':'异常';rows[i].style.color=ok?'#9db98a':'#c96a5a'}
+     }
    }
-  }catch(err){list.textContent='监测失败'}
-  e.target.disabled=false;e.target.textContent='重新监测';
+   await Promise.all([worker(),worker(),worker()]);
+   if(cancelled)rows.forEach(function(st){if(st.textContent==='…'){st.textContent='已取消';st.style.color='#888'}});
+  }catch(err){if(!cancelled)list.textContent='监测失败'}
+  healthCancel=null;btn.disabled=false;btn.textContent='重新监测';
  });
 })();
-</script></body></html>
+</script><script>
+/* v176 电台剩余修复：添加页键盘/锁屏控制/记住当前频道（只动电台） */
+(function(){
+ var sheet=document.getElementById('radioSheet'),nameEl=document.getElementById('radioChanName'),play=document.getElementById('radioPlay');
+ var rcName=document.getElementById('rcName'),rcUrl=document.getElementById('rcUrl'),rcAdd=document.getElementById('rcAdd');
+ [rcName,rcUrl].forEach(function(inp){
+   if(!inp)return;inp.style.fontSize='16px';
+   if(window.__kbAttach)window.__kbAttach(inp,sheet,null);
+   inp.addEventListener('focus',function(){[120,380,650].forEach(function(ms){setTimeout(function(){
+     var vv=window.visualViewport;
+     if(vv&&sheet)sheet.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';
+     if(rcAdd)rcAdd.scrollIntoView({block:'nearest'});
+   },ms)})});
+   inp.addEventListener('blur',function(){setTimeout(function(){
+     if(document.activeElement!==rcName&&document.activeElement!==rcUrl&&sheet)sheet.style.bottom='';
+   },250)});
+ });
+ if(window.visualViewport)visualViewport.addEventListener('resize',function(){
+   if(!sheet)return;
+   if(document.activeElement===rcName||document.activeElement===rcUrl){
+     sheet.style.bottom=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop)+'px';
+     if(rcAdd)rcAdd.scrollIntoView({block:'nearest'});
+   }
+ });
+ function setMedia(name,state){
+   if(!('mediaSession' in navigator))return;
+   try{
+     if(name)navigator.mediaSession.metadata=new MediaMetadata({title:name,artist:'树洞电台',album:'树洞'});
+     if(state)navigator.mediaSession.playbackState=state;
+   }catch(e){}
+ }
+ if('mediaSession' in navigator){
+   try{
+     navigator.mediaSession.setActionHandler('play',function(){if(play&&play.textContent.indexOf('❚')<0)play.click()});
+     navigator.mediaSession.setActionHandler('pause',function(){if(play&&play.textContent.indexOf('❚')>-1)play.click()});
+     navigator.mediaSession.setActionHandler('previoustrack',function(){var b=document.getElementById('radioPrev');if(b)b.click()});
+     navigator.mediaSession.setActionHandler('nexttrack',function(){var b=document.getElementById('radioNext');if(b)b.click()});
+   }catch(e){}
+ }
+ if(play)play.addEventListener('click',function(){setTimeout(function(){
+   setMedia(window.__curRadioName,play.textContent.indexOf('❚')>-1?'playing':'paused');
+ },0)});
+ var orig=window.__radioPlayUrl;
+ if(orig)window.__radioPlayUrl=function(name,sub,url){
+   try{localStorage.setItem('th_radio_cur',JSON.stringify({name:name,url:url}))}catch(e){}
+   setMedia(name,'playing');
+   orig(name,sub,url);
+ };
+ try{
+   var cur=JSON.parse(localStorage.getItem('th_radio_cur')||'null');
+   if(cur&&cur.name&&cur.url){
+     window.__curRadioName=cur.name;window.__curRadioUrl=cur.url;
+     if(nameEl)nameEl.textContent=cur.name;
+     var rn=document.getElementById('radioName');if(rn)rn.textContent=cur.name;
+     setMedia(cur.name,'paused');
+   }
+ }catch(e){}
+})();
+</script>
+</body></html>
