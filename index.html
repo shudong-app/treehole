@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v159</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v160</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3476,4 +3476,17 @@ b.addEventListener('touchmove',function(e){
  var atTop=b.scrollTop<=0,atBot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
  if((atTop&&dy>0)||(atBot&&dy<0))e.preventDefault();
 },{passive:false});})();
+</script><script>
+/* v160 私信与帖子同一套键盘规则：kb-open标记+短内容锁滚动 */
+(function(){
+ var input=document.getElementById('dmInput'),pn=document.getElementById('dmPanel'),b=document.getElementById('dmBody');
+ if(!input||!pn||!b)return;
+ function lock(){
+  if(!pn.classList.contains('kb-open')){b.style.overflowY='';return}
+  var kb=parseFloat(pn.style.getPropertyValue('--kb'))||0;
+  b.style.overflowY=(b.scrollHeight<=b.clientHeight+kb+2)?'hidden':'';
+ }
+ input.addEventListener('focus',function(){pn.classList.add('kb-open');[120,380,600].forEach(function(ms){setTimeout(lock,ms)})});
+ input.addEventListener('blur',function(){pn.classList.remove('kb-open');b.style.overflowY=''});
+})();
 </script></body></html>
