@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v118</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v119</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -879,7 +879,8 @@ if(window.visualViewport){
     document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');
     document.documentElement.style.setProperty('--vv-height',vv.height+'px');
     document.documentElement.style.setProperty('--vv-bottom',(vv.offsetTop+vv.height)+'px');
-    if(Math.abs(kb-(fit._kb||0))>2||kb===0){fit._kb=kb;sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px');if(kb>100)localStorage.setItem('th_kb',kb)}
+    const panOnly=fit._vvH===Math.round(vv.height)&&kb>100;fit._vvH=Math.round(vv.height);
+    if(Math.abs(kb-(fit._kb||0))>2||kb===0){fit._kb=kb;sheet.style.setProperty('--kb',kb+'px');$('qaSheet').style.setProperty('--kb',kb+'px');$('dmSheet').style.setProperty('--kb',kb+'px');if(!panOnly){$('detailPanel').style.setProperty('--kb',kb+'px');$('dmPanel').style.setProperty('--kb',kb+'px')}if(kb>100&&!panOnly)localStorage.setItem('th_kb',kb)}
     if(sheet.classList.contains('open')){
       const sig=Math.round(vv.height)+'|'+Math.round(kb);
       if(sig!==fit._sig){fit._sig=sig;
