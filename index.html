@@ -598,7 +598,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .gua-hist-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:#000;cursor:pointer;padding:16px 2px;color:#e6ded0;font-size:15px;letter-spacing:.12em;position:relative;transition:transform .25s ease;box-sizing:border-box}
 .gua-hist-row.swiped{transform:translateX(-76px)}
 .gua-hist-row span{color:#7d776d;font-size:12px;letter-spacing:.06em}
-#guaRecast{display:block;margin:44px auto 0;border:0;background:none;color:rgba(201,177,131,.85);font-size:14px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px}
+#guaTodayDone{text-align:center;margin:44px auto 0;color:#7d776d;font-size:13px;font-weight:300;letter-spacing:.3em;text-indent:.3em}
 #guaClearAll{display:block;margin:34px auto 0;border:0;background:none;color:#8a4a44;font-size:13px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;padding:12px 20px}
 .gua-empty{color:#57534b;font-size:14px;letter-spacing:.2em;margin-top:12vh}
 </style>
@@ -673,13 +673,14 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="pf-head"><button id="guaBack" aria-label="返回" style="display:none">‹</button><span id="guaHeadSpace" style="min-width:36px"></span><h3 id="guaTitle"></h3><button id="guaClose" aria-label="关闭">×</button></div>
 <div id="guaBody">
 <div id="guaIdle"><div class="gua-think">心里想一件事。</div><button type="button" id="guaDot" aria-label="摇卦"></button><div class="gua-note">点金点摇卦 · 每天一卦</div></div>
+<div id="guaDone" style="display:none"><div class="gua-think">今日已起</div><div class="gua-note">每天一卦，明天再来</div></div>
 <div id="guaCast" style="display:none"><div class="gua-lines" id="guaLines"></div>
 <div class="gua-result" id="guaResult"><div class="gua-name" id="guaName"></div><div class="gua-sub" id="guaSub"></div><div class="gua-ci" id="guaCi"></div><div class="gua-hark" id="guaHark"></div>
 <div class="gua-topics" id="guaTopics" aria-label="想问的方面"><button type="button" data-topic="工作" aria-pressed="false">工作</button><button type="button" data-topic="感情" aria-pressed="false">感情</button><button type="button" data-topic="财运" aria-pressed="false">财运</button><button type="button" data-topic="健康" aria-pressed="false">健康</button><button type="button" data-topic="出行" aria-pressed="false">出行</button></div>
 <div class="gua-ask"><input type="text" id="guaQuestion" maxlength="60" placeholder="想问什么，写一句更准" autocomplete="off" enterkeyhint="send"></div>
 <div class="gua-acts"><button type="button" id="guaTableBtn">装卦</button><button type="button" id="guaAskBtn" class="gold">问 hark</button><button type="button" id="guaDoneBtn">收下</button></div>
 <div id="guaTable"></div></div></div>
-<div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div><button type="button" id="guaRecast" style="display:none">起一卦</button><button type="button" id="guaClearAll" style="display:none">清空</button></div>
+<div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div><div id="guaTodayDone" style="display:none">今日已起</div><button type="button" id="guaClearAll" style="display:none">清空</button></div>
 </div>
 </section>
 <section class="panel-full" id="bellPanel">
@@ -738,7 +739,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v187</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v188</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3956,6 +3957,12 @@ function castLine(){var s=0;for(var i=0;i<3;i++)s+=Math.random()<0.5?2:3;return 
 function todayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function loadHist(){try{return JSON.parse(localStorage.getItem('th_gua_v1')||'[]')}catch(e){return[]}}
 function saveHist(h){try{localStorage.setItem('th_gua_v1',JSON.stringify(h.slice(0,90)))}catch(e){}}
+/* v188 每天只能起一次：已起标记独立于卦记录，删卦/清空不删标记，删了也不能重起 */
+function castMark(){try{return localStorage.getItem('th_gua_cast_v1')||''}catch(e){return''}}
+function markCast(date){try{localStorage.setItem('th_gua_cast_v1',date)}catch(e){}}
+function castToday(){var t=todayKey();if(castMark()===t)return true;
+  if(loadHist().some(function(r){return r.date===t})){markCast(t);return true}/* 兼容v188前已起：今日记录在则补标记 */
+  return false}
 var cur=null,curDate=null,timers=[],fromHist=false,topic='';
 function setTopic(t){topic=t||'';var bs=document.querySelectorAll('#guaTopics button');
   bs.forEach(function(b){var on=b.getAttribute('data-topic')===topic;
@@ -3976,7 +3983,7 @@ function renderGua(g,animate){
   $('guaHark').textContent=g.hex.hark;
   $('guaTable').className='';$('guaTable').innerHTML='';
   $('guaTableBtn').textContent='装卦';
-  $('guaIdle').style.display='none';$('guaHist').style.display='none';$('guaCast').style.display='';
+  $('guaIdle').style.display='none';$('guaHist').style.display='none';$('guaDone').style.display='none';$('guaCast').style.display='';
   $('guaResult').classList.remove('on');
   if(animate){
     for(var j=0;j<6;j++)(function(j){timers.push(setTimeout(function(){slots[j].classList.add('on')},450*(j+1)))})(j);
@@ -4005,14 +4012,21 @@ function closeGua(){
   document.querySelectorAll('.gua-hist-row.swiped').forEach(function(x){x.classList.remove('swiped')});
   var pn=$('guaPanel');pn.classList.remove('open','dragging');
   pn.style.transform='';pn.style.opacity='';pn.style.height='';pn.style.top='';
-  $('guaTable').className='';$('guaTable').innerHTML='';
+  $('guaTable').className='';$('guaTable').innerHTML='';$('guaDone').style.display='none';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function showIdle(){
   clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
   $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
-  $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='';
+  $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaDone').style.display='none';$('guaIdle').style.display='';
+  $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
+  $('guaBody').scrollTop=0;
+}
+function showDone(){/* 今日已起且记录已删：只提示，不给重起入口 */
+  clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
+  $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
+  $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='none';$('guaDone').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
   $('guaBody').scrollTop=0;
 }
@@ -4021,27 +4035,37 @@ function openEntry(){
   if(h>=1&&h<7)return;
   syncEntry();
   var hist=loadHist(),t=todayKey(),today=null;
-  hist.forEach(function(r){if(r.date===t)today=r});/* 每次重读存储：删今日卦/清空后无今日记录，直接回摇卦页 */
+  hist.forEach(function(r){if(r.date===t)today=r});
   openPanel();
   if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
     $('guaSub').textContent+=' · 今日已起';}
+  else if(castToday())showDone();/* 删今日卦/清空后标记还在，今天不能重起 */
   else showIdle();
 }
 function doCast(){
+  if(castToday()){/* 双保险：入口页停留/误触金点也不能一天起两次 */
+    var t=todayKey(),today=null;
+    loadHist().forEach(function(r){if(r.date===t)today=r});
+    if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
+      $('guaSub').textContent+=' · 今日已起';}
+    else showDone();
+    return;
+  }
   var lines=[];for(var i=0;i<6;i++)lines.push(castLine());
   var now=new Date();curDate=todayKey(now);
   var hist=loadHist().filter(function(r){return r.date!==curDate});
   hist.unshift({date:curDate,lines:lines,ts:now.getTime()});saveHist(hist);
+  markCast(curDate);/* 标记与记录分开存，删卦不删标记 */
   renderGua(build(lines,now),true);
 }
 function showHist(){
   clearTimers();cur=null;fromHist=true;setTopic('');clearQuestion();
-  $('guaIdle').style.display='none';$('guaCast').style.display='none';$('guaHist').style.display='';
+  $('guaIdle').style.display='none';$('guaCast').style.display='none';$('guaDone').style.display='none';$('guaHist').style.display='';
   $('guaTitle').textContent='我的卦';$('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   var hist=loadHist(),box=$('guaHistList');
   $('guaClearAll').style.display=hist.length?'':'none';
-  var _h=new Date().getHours(),_t=todayKey(),_hasToday=hist.some(function(r){return r.date===_t});
-  $('guaRecast').style.display=(!_hasToday&&!(_h>=1&&_h<7))?'':'none';/* 无今日卦（含删今日/清空后）列表内直接可重起，不用绕回hark页 */
+  var _t=todayKey(),_hasToday=hist.some(function(r){return r.date===_t});
+  $('guaTodayDone').style.display=(castToday()&&!_hasToday)?'':'none';/* 今日已起但记录已删/清空：只显示今日已起，无重起按钮 */
   if(!hist.length){box.innerHTML='<div class="gua-empty">还没有卦</div>'}
   else{
     box.innerHTML='';
@@ -4070,11 +4094,11 @@ function showHist(){
 function deleteGua(date){
   saveHist(loadHist().filter(function(r){return r.date!==date}));
   if(curDate===date||date===todayKey()){cur=null;curDate=null}
-  syncEntry();showHist();/* 删今日卦后 openEntry 查不到今日记录，今天可重新起卦 */
+  syncEntry();showHist();/* 只删记录不删已起标记：删今日卦后今天也不能重起 */
 }
 function clearGua(){
   if(!loadHist().length)return;
-  if(!confirm('清空所有卦？删掉后今天可以重新起卦。'))return;
+  if(!confirm(castToday()?'清空所有卦？删掉后今天也不能重新起卦。':'清空所有卦？'))return;/* 清空不删已起标记 */
   saveHist([]);cur=null;curDate=null;syncEntry();showHist();
 }
 function askHark(){
@@ -4129,7 +4153,6 @@ $('guaDoneBtn').onclick=closeGua;
 $('guaBack').onclick=showHist;
 $('meGua').onclick=showHist;
 $('guaClearAll').onclick=clearGua;
-$('guaRecast').onclick=function(){if(loadHist().some(function(r){return r.date===todayKey()})){openEntry();return}showIdle()};
 $('guaAskBtn').onclick=askHark;
 document.querySelectorAll('#guaTopics button').forEach(function(b){
   b.onclick=function(){var t=b.getAttribute('data-topic');setTopic(topic===t?'':t)}});
