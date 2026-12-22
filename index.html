@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v179</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v180</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3679,7 +3679,7 @@ b.addEventListener('touchmove',function(e){
      if(rcAdd)setTimeout(function(){rcAdd.scrollIntoView({block:'nearest'})},60);
    }else rcKbReset();}
  var radioMask=sheet?sheet.nextElementSibling:null;
- function rcKbReset(){if(!sheet)return;sheet.style.bottom='';
+ function rcKbReset(){if(!sheet)return;sheet.style.bottom='0px';
    sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');
    sheet.style.removeProperty('--kb');sheet.classList.remove('kb-open');
    /* v178 键盘完成失焦后若面板仍打开，强制回位不消失 */
@@ -3687,7 +3687,7 @@ b.addEventListener('touchmove',function(e){
  /* v179 耳机页开关：显式状态+同步打开+自愈兜底（v178靠推断mask/transform+rAF异步，与兜底定时器竞态，只剩遮罩） */
  if(radioMask&&!radioMask.id)radioMask.id='radioMask';
  var radioOpen=false;
- function radioReset(){sheet.style.bottom='';sheet.style.top='';
+ function radioReset(){sheet.style.bottom='0px';sheet.style.top='auto';
    sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');
    sheet.style.removeProperty('--kb');sheet.classList.remove('kb-open');}
  function radioSheetClose(){if(!sheet)return;radioOpen=false;
