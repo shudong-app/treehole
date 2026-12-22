@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v136</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v137</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3510,40 +3510,4 @@ setInterval(function(){var playing=play&&/⏸|❚/.test(play.textContent);
 /* v133 横线移到三键下方，金点随线下移 */
 #radioPill{top:calc(62vh - 67px)!important}
 #radioDot{top:calc(62vh - 52px)!important}
-</style><style>
-/* v134 同源异速：hark同款丝线，电台流动更快 */
-#radioBox>#radioCanvas3{display:none!important}
-#radioBox>#radioCanvas4{display:block!important;position:absolute;left:50%;transform:translateX(-50%);top:10%;width:min(330px,88vw);height:14%}
-</style><script>
-(function(){
- var box=document.getElementById('radioBox');if(!box)return;
- var cv=document.createElement('canvas');cv.id='radioCanvas4';box.appendChild(cv);
- var ctx=cv.getContext('2d'),t=0,amp=0;
- var play=document.getElementById('radioPlay'),nameEl=document.getElementById('radioChanName');
- function hash(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%997;return h}
- function draw(){
-  requestAnimationFrame(draw);
-  var r=cv.getBoundingClientRect();if(r.width<10)return;
-  var W=Math.round(r.width*2),H=Math.round(r.height*2);
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  var playing=play&&/⏸|❚/.test(play.textContent);
-  amp+=((playing?1:0.25)-amp)*0.02;
-  t+=0.008+0.02*amp;
-  var name=nameEl?nameEl.textContent:'',h=hash(name);
-  var lines=5+(h%5),warm=200+(h%30);
-  ctx.clearRect(0,0,W,H);
-  for(var k=0;k<lines;k++){
-   var ph=k*0.55,alpha=0.10+0.16*(1-Math.abs(k-(lines-1)/2)/lines);
-   ctx.strokeStyle='rgba('+warm+','+(warm-28)+','+(warm-95)+','+alpha+')';
-   ctx.lineWidth=1.4;ctx.beginPath();
-   for(var x=0;x<=W;x+=4){
-    var u=x/W,env=Math.sin(u*Math.PI);
-    var y=H/2+Math.sin(u*5.2+t*2+ph)*H*0.16*env*amp+Math.sin(u*9.7-t*1.4+ph*2)*H*0.07*env*amp+(k-(lines-1)/2)*H*0.035*env;
-    if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-   }
-   ctx.stroke();
-  }
- }
- draw();
-})();
-</script></body></html>
+</style></body></html>
