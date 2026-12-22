@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v178</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v179</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3684,22 +3684,28 @@ b.addEventListener('touchmove',function(e){
    sheet.style.removeProperty('--kb');sheet.classList.remove('kb-open');
    /* v178 键盘完成失焦后若面板仍打开，强制回位不消失 */
    if(radioMask&&radioMask.style.display==='block')sheet.style.transform='translateY(0)';}
- /* v178 耳机页统一开关：任何关闭路径遮罩与面板同步隐藏、状态复位 */
- function radioSheetClose(){if(!sheet)return;
+ /* v179 耳机页开关：显式状态+同步打开+自愈兜底（v178靠推断mask/transform+rAF异步，与兜底定时器竞态，只剩遮罩） */
+ if(radioMask&&!radioMask.id)radioMask.id='radioMask';
+ var radioOpen=false;
+ function radioReset(){sheet.style.bottom='';sheet.style.top='';
+   sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');
+   sheet.style.removeProperty('--kb');sheet.classList.remove('kb-open');}
+ function radioSheetClose(){if(!sheet)return;radioOpen=false;
    [rcName,rcUrl].forEach(function(i){if(i&&document.activeElement===i)i.blur()});
    sheet.style.transition='transform .32s cubic-bezier(.22,1,.36,1)';
    sheet.style.transform='translateY(105%)';
    if(radioMask)radioMask.style.display='none';
-   sheet.style.bottom='';sheet.style.removeProperty('height');
-   sheet.style.removeProperty('max-height');sheet.style.removeProperty('--kb');
-   sheet.classList.remove('kb-open');}
- function radioSheetOpen(){if(!sheet)return;
+   radioReset();}
+ function radioSheetOpen(){if(!sheet)return;radioOpen=true;
    if(window.__radioRenderList)window.__radioRenderList();
-   sheet.style.bottom='';sheet.style.removeProperty('height');
-   sheet.style.removeProperty('max-height');sheet.style.removeProperty('--kb');
-   sheet.classList.remove('kb-open');
-   if(radioMask)radioMask.style.display='block';
-   requestAnimationFrame(function(){sheet.style.transform='translateY(0)'});}
+   radioReset();
+   sheet.style.display='block';sheet.style.visibility='visible';sheet.style.opacity='1';
+   sheet.style.zIndex='75';
+   if(radioMask){radioMask.style.zIndex='74';radioMask.style.display='block'}
+   sheet.style.transition='none';sheet.style.transform='translateY(105%)';
+   void sheet.offsetHeight;
+   sheet.style.transition='transform .32s cubic-bezier(.22,1,.36,1)';
+   sheet.style.transform='translateY(0)';}
  window.__radioSheetClose=radioSheetClose;window.__radioSheetOpen=radioSheetOpen;
  if(radioMask)radioMask.addEventListener('click',function(e){e.stopPropagation();radioSheetClose()});
  document.addEventListener('click',function(e){
@@ -3707,16 +3713,19 @@ b.addEventListener('touchmove',function(e){
    var tab=document.querySelector('[data-tab="photos"]');
    if(!tab||!tab.classList.contains('on'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   if(radioMask&&radioMask.style.display==='block'&&sheet.style.transform.indexOf('105%')<0)radioSheetClose();
-   else radioSheetOpen();
+   if(radioOpen)radioSheetClose();else radioSheetOpen();
  },true);
- /* 兜底同步：面板已关但遮罩还留着（选频道/下拉关闭等旧路径）立即藏遮罩并复位 */
- setInterval(function(){if(sheet&&radioMask&&sheet.style.transform.indexOf('105%')>-1&&radioMask.style.display!=='none'){
-   radioMask.style.display='none';sheet.style.bottom='';
-   sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');
-   sheet.style.removeProperty('--kb');sheet.classList.remove('kb-open');
-   [rcName,rcUrl].forEach(function(i){if(i&&document.activeElement===i)i.blur()});
- }},200);
+ /* 自愈兜底：旧路径（选频道/下拉）只写transform=105%视为关闭；打开状态下遮罩/面板被改坏则拉回 */
+ setInterval(function(){if(!sheet||!radioMask)return;
+   if(radioOpen&&sheet.style.transform.indexOf('105%')>-1){radioOpen=false;
+     radioMask.style.display='none';radioReset();
+     [rcName,rcUrl].forEach(function(i){if(i&&document.activeElement===i)i.blur()});return}
+   if(radioOpen){if(radioMask.style.display!=='block')radioMask.style.display='block';
+     if(document.activeElement!==rcName&&document.activeElement!==rcUrl){if(sheet.style.bottom!=='')radioReset();
+       if(sheet.style.display==='none')sheet.style.display='block';
+       if(/translateY\([0-9.]+%\)/.test(sheet.style.transform))sheet.style.transform='translateY(0)'}}
+   else if(radioMask.style.display!=='none')radioMask.style.display='none';
+ },200);
  [rcName,rcUrl].forEach(function(inp){
    if(!inp)return;inp.style.fontSize='16px';
    if(window.__kbAttach)window.__kbAttach(inp,sheet,null);
