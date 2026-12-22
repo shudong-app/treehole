@@ -725,7 +725,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v181</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v182</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -4033,24 +4033,30 @@ function showHist(){
 }
 function askHark(){
   if(!cur)return;
-  var g=cur,posName=['初','二','三','四','五','上'],rel1={兄弟:'兄',父母:'父',官鬼:'官',妻财:'财',子孙:'子'};
-  var compact=[];
-  for(var i=5;i>=0;i--){var r=g.rows[i];
-    compact.push(posName[i]+r.god+rel1[r.rel]+r.br+r.el+(r.shi?'世':'')+(r.ying?'应':'')+(r.kong?'空':'')+(r.moving?'动变'+rel1[r.cRel]+r.cBr+r.cEl:''))}
-  /* 服务端 qa_messages 限200字：消息压缩，要点只留世应旺衰与动变生克，留补充问题空间 */
+  var g=cur,posName=['初','二','三','四','五','上'];
+  /* v182: 全称标注防免费模型误读缩写（首卦实测把四爻动读成五世、月建日辰全认错）；
+     指令随消息走，不动云端；问题为空时先问，不许硬断。服务端限200字，超长先去六神再截要点。 */
   var shiR=g.rows[g.shi-1],yingR=g.rows[g.ying-1],mEl=BR_EL[g.gz.monthBr],dEl=BR_EL[g.gz.dayBr];
-  var sp=['世'+rel1[shiR.rel]+shiR.br+shiR.el+(shiR.kong?'空':'')+'月'+elRel(mEl,shiR.el)+'日'+elRel(dEl,shiR.el),
-          '应'+rel1[yingR.rel]+yingR.br+yingR.el+'世应'+elRel(shiR.el,yingR.el)];
+  var sp=['世月'+elRel(mEl,shiR.el)+'日'+elRel(dEl,shiR.el),'世应'+elRel(shiR.el,yingR.el)];
   g.moving.forEach(function(r){var back=elRel(r.cEl,r.el);
-    sp.push(r.pos+'动'+(back==='生'?'回头生':back==='克'?'回头克':back==='耗'?'克变爻':back==='泄'?'泄于变':'比和'))});
+    sp.push(posName[r.pos-1]+'动'+(back==='生'?'回头生':back==='克'?'回头克':back==='耗'?'克变爻':back==='泄'?'泄于变':'比和'))});
   g.rows.forEach(function(r){
-    if(CHONG[g.gz.monthBr]===r.br)sp.push(r.pos+'月破');
-    else if(CHONG[g.gz.dayBr]===r.br&&!r.moving)sp.push(r.pos+'日冲');
-    if(HE[g.gz.dayBr]===r.br)sp.push(r.pos+'日合')});
+    if(CHONG[g.gz.monthBr]===r.br)sp.push(posName[r.pos-1]+'月破');
+    else if(CHONG[g.gz.dayBr]===r.br&&!r.moving)sp.push(posName[r.pos-1]+'日冲');
+    if(HE[g.gz.dayBr]===r.br)sp.push(posName[r.pos-1]+'日合')});
   if(!g.moving.length)sp.push('静卦');
-  var msg='解卦 '+g.gz.year+g.gz.month+g.gz.day+'空'+g.gz.kong.join('')+' '+g.hex.name+'·'+g.palace+'宫'+g.stage+'世'+g.shi+'应'+g.ying
-    +(g.moving.length?' '+g.moving.map(function(r){return r.pos}).join('/')+'动变'+g.changed.name:' 静')
-    +'。'+compact.join('；')+'。要点：'+sp.join('，')+'。我想问的是：';
+  function buildMsg(withGod,pts){
+    var rows=[];
+    for(var i=5;i>=0;i--){var r=g.rows[i];
+      rows.push(posName[i]+(withGod?r.god:'')+r.rel+r.br+r.el+(r.shi?'世':'')+(r.ying?'应':'')+(r.kong?'空':'')+(r.moving?'动变'+r.cRel+r.cBr+r.cEl:''))}
+    return '解卦（勿改标注；问题空先问）'+g.gz.year+'年'+g.gz.month+'月'+g.gz.day+'日，月建'+g.gz.monthBr+mEl+'日辰'+g.gz.dayBr+dEl+'，空'+g.gz.kong.join('')
+      +'。'+g.hex.name+g.palace+'宫'+g.stage+'，世'+g.shi+'应'+g.ying
+      +(g.moving.length?'，'+g.moving.map(function(r){return posName[r.pos-1]}).join('/')+'动变'+g.changed.name:'，静卦')
+      +'。'+rows.join('，')+'。要点：'+pts.join('，')+'。我想问的是：';
+  }
+  var msg=buildMsg(true,sp);
+  if(msg.length>168)msg=buildMsg(false,sp);
+  while(msg.length>182&&sp.length>2){sp.pop();msg=buildMsg(false,sp)}
   closeGua();
   if(typeof openEchoDm!=='function')return;
   Promise.resolve(openEchoDm()).then(function(){
