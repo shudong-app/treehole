@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v148</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v149</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3425,4 +3425,37 @@ renderDetail=function(toBottom){
  orig(toBottom);
  if(body)body.querySelectorAll('img').forEach(function(im){var h=hs[im.src];if(h&&!im.complete){im.style.height=h+'px';im.onload=function(){im.style.height=''}}});
 };})();
+</script><script>
+/* v149 点赞原地更新：只改按钮，不重绘列表/详情，照片不闪 */
+(function(){
+ document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-like],[data-dlike],[data-plike],[data-dplike]');
+  if(!t||t.disabled)return;
+  var photo=!!(t.dataset.plike||t.dataset.dplike);
+  var id=t.dataset.like||t.dataset.dlike||t.dataset.plike||t.dataset.dplike;
+  if(!id||typeof sb==='undefined'||typeof user==='undefined'||!user)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var store=photo?photoLikes:likes;
+  var ex=(store[id]||[]).find(function(x){return x.user_id===user.id});
+  if(ex)store[id]=store[id].filter(function(x){return x.user_id!==user.id});
+  else(store[id]=store[id]||[]).push({user_id:user.id});
+  function paint(){
+   var lk=store[id]||[],liked=lk.some(function(x){return x.user_id===user.id});
+   document.querySelectorAll('[data-like="'+id+'"],[data-dlike="'+id+'"],[data-plike="'+id+'"],[data-dplike="'+id+'"]').forEach(function(b){
+    b.classList.toggle('liked',liked);
+    b.innerHTML=(typeof heartSvg==='function'?heartSvg(liked):'♥')+(lk.length||'');
+   });
+  }
+  paint();
+  var q=photo?(ex?sb.from('photo_likes').delete().eq('photo_id',id).eq('user_id',user.id):sb.from('photo_likes').insert({photo_id:id,user_id:user.id}))
+             :(ex?sb.from('message_likes').delete().eq('message_id',id).eq('user_id',user.id):sb.from('message_likes').insert({message_id:id,user_id:user.id}));
+  Promise.resolve(q).then(function(r){
+   if(r&&r.error){ /* 回滚 */
+    if(ex)(store[id]=store[id]||[]).push({user_id:user.id});
+    else store[id]=(store[id]||[]).filter(function(x){return x.user_id!==user.id});
+    paint();if(typeof toast==='function')toast('点赞失败');
+   }
+  }).catch(function(){});
+ },true);
+})();
 </script></body></html>
