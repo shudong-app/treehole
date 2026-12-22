@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v173</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v174</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2886,9 +2886,15 @@ for(var i=0;i<24;i++){var b=document.createElement('i');b.style.animationDelay=(
 var chs=document.getElementById('radioChs');
 CHS.forEach(function(c,i){var btn=document.createElement('button');btn.type='button';btn.className='radio-ch'+(i===0?' on':'');btn.textContent=c.name;btn.onclick=function(){cur=i;document.querySelectorAll('.radio-ch').forEach(function(x,j){x.classList.toggle('on',j===i)});document.getElementById('radioName').textContent=c.name;document.getElementById('radioSub').textContent=c.sub;play()};chs.appendChild(btn)});
 var playBtn=document.getElementById('radioPlay'),state=document.getElementById('radioState');
-function play(){state.textContent='连接中…';audio.src=CHS[cur].url;audio.play().then(function(){state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing')}).catch(function(){state.textContent='这个频道连不上，换一个试试';playBtn.textContent='▶';wave.classList.remove('playing')})}
-playBtn.onclick=function(){if(audio.paused)play();else{audio.pause();audio.removeAttribute('src');audio.load();state.textContent='已暂停';playBtn.textContent='▶';wave.classList.remove('playing')}};
-window.__radioPlayUrl=function(name,sub,url){document.getElementById('radioName').textContent=name;document.getElementById('radioSub').textContent=sub;state.textContent='连接中…';audio.src=url;audio.play().then(function(){state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing')}).catch(function(){state.textContent='这个频道连不上，换一个试试'})};audio.addEventListener('error',function(){if(!audio.paused||audio.src){state.textContent='这个频道连不上，换一个试试';playBtn.textContent='▶';wave.classList.remove('playing')}});
+/* v174 播放反馈：点击立即变暂停图标+弦线拨动（textContent驱动既有轮询），10秒未出声明确提示可重试；连接中再点=取消，不再重启连接 */
+var rSeq=0,rTimer=null,rConnecting=false;
+function rFail(seq){if(seq!==rSeq)return;rConnecting=false;clearTimeout(rTimer);audio.pause();audio.removeAttribute('src');audio.load();state.textContent='这个频道连不上';playBtn.textContent='▶';wave.classList.remove('playing');if(window.toast)toast('这个频道连不上，点播放重试')}
+function rStart(url){var seq=++rSeq;rConnecting=true;state.textContent='连接中…';playBtn.textContent='❚❚';wave.classList.add('playing');audio.src=url;clearTimeout(rTimer);rTimer=setTimeout(function(){rFail(seq)},10000);var pr=audio.play();if(pr&&pr.catch)pr.catch(function(e){if(seq===rSeq&&(!e||e.name!=='AbortError'))rFail(seq)})}
+audio.addEventListener('playing',function(){rConnecting=false;clearTimeout(rTimer);state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing')});
+audio.addEventListener('error',function(){if(rConnecting||!audio.paused)rFail(rSeq)});
+function play(){rStart(window.__curRadioUrl||CHS[cur].url)}
+playBtn.onclick=function(){if(rConnecting||!audio.paused){rSeq++;rConnecting=false;clearTimeout(rTimer);audio.pause();audio.removeAttribute('src');audio.load();state.textContent='已暂停';playBtn.textContent='▶';wave.classList.remove('playing')}else play()};
+window.__radioPlayUrl=function(name,sub,url){document.getElementById('radioName').textContent=name;document.getElementById('radioSub').textContent=sub;rStart(url)};
 })();
 </script><script>
 (function(){
