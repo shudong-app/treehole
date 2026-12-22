@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v132</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v133</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3506,4 +3506,8 @@ var play=document.getElementById('radioPlay');
 setInterval(function(){var playing=play&&/⏸|❚/.test(play.textContent);
  d.style.animationPlayState=playing?'running':'paused';
  d.style.opacity=playing?'':'0.3';},500);})();
-</script></body></html>
+</script><style>
+/* v133 横线移到三键下方，金点随线下移 */
+#radioPill{top:calc(62vh - 67px)!important}
+#radioDot{top:calc(62vh - 52px)!important}
+</style></body></html>
