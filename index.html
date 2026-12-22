@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v124</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v125</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3383,17 +3383,16 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 (function(){
  // 耳机页下拉关闭
  var sheet=document.getElementById('radioSheet');if(!sheet)return;
- var sy=null,dy=0;
- sheet.addEventListener('touchstart',function(e){sy=e.touches[0].clientY;dy=0},{passive:true});
+ var sy=null,dy=0,atTopStart=false;
+ sheet.addEventListener('touchstart',function(e){sy=e.touches[0].clientY;dy=0;atTopStart=true;
+   sheet.querySelectorAll('div').forEach(function(d){if(d.scrollTop>4)atTopStart=false})},{passive:true});
  sheet.addEventListener('touchmove',function(e){
-   if(sy===null)return;dy=e.touches[0].clientY-sy;
-   var scrolled=false;
-   sheet.querySelectorAll('div').forEach(function(d){if(d.scrollTop>4)scrolled=true});
-   if(dy>0&&!scrolled){sheet.style.transition='none';sheet.style.transform='translateY('+dy+'px)'}
+   if(sy===null||!atTopStart)return;dy=e.touches[0].clientY-sy;
+   if(dy>0){sheet.style.transition='none';sheet.style.transform='translateY('+dy+'px)'}
  },{passive:true});
  sheet.addEventListener('touchend',function(){
    sheet.style.transition='transform .32s cubic-bezier(.22,1,.36,1)';
-   if(dy>90){sheet.style.transform='translateY(105%)';
+   if(atTopStart&&dy>90){sheet.style.transform='translateY(105%)';
      var mask=sheet.nextElementSibling;
      setTimeout(function(){if(mask)mask.style.display='none'},320);
    }else if(dy>0){sheet.style.transform='translateY(0)'}
@@ -3413,4 +3412,23 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 </style><script>
 (function(){var box=document.getElementById('radioBox');if(!box||document.getElementById('radioPill'))return;
 var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill);})();
+</script><style>
+/* v125 胶囊收小下移，频道名收字号字距 */
+#radioPill{width:220px!important;height:60px!important;top:52%!important}
+#radioPlay{top:52%!important;width:60px!important;height:60px!important}
+#radioPrev{left:calc(50% - 96px)!important;top:calc(52% + 30px)!important}
+#radioNext{right:calc(50% - 96px)!important;top:calc(52% + 30px)!important}
+#radioChanName{font-size:19px!important;letter-spacing:4px!important;text-indent:4px!important}
+</style><script>
+(function(){
+ // 频道名去掉旧拆字空格，只留字距
+ var nameEl=document.getElementById('radioChanName');
+ if(nameEl)setInterval(function(){if(/\s/.test(nameEl.textContent))nameEl.textContent=nameEl.textContent.replace(/\s+/g,'')},300);
+ // 统一关闭出口：面板收起时遮罩必藏（选台/下拉/点遮罩都一样）
+ var sheet=document.getElementById('radioSheet');if(!sheet)return;
+ var mask=sheet.nextElementSibling;
+ setInterval(function(){
+   if(mask&&sheet.style.transform.indexOf('105%')>-1&&mask.style.display!=='none')mask.style.display='none';
+ },250);
+})();
 </script></body></html>
