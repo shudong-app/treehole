@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v144</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v145</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3407,4 +3407,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 </style><style>
 /* v142 大图查看器层级高于详情页（旧规则 viewer50 < detail58 被盖住） */
 .viewer{z-index:65!important}
+</style><style>
+/* v145 详情/私信不透明：去掉淡入透出列表重影，只保留微上浮 */
+#detailPanel,#dmPanel{opacity:1!important;background:#000!important}
 </style></body></html>
