@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v157</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v158</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3463,4 +3463,17 @@ renderDetail=function(toBottom){
 #dmPanel{position:fixed!important;left:0!important;right:0!important;top:0!important;height:100dvh!important}
 #dmPanel .pf-head{flex:none!important;position:relative!important;z-index:6!important;background:#000!important}
 #dmForm{position:absolute!important;left:0!important;right:0!important;bottom:var(--kb,0px)!important;z-index:5!important;background:#000!important}
-</style></body></html>
+</style><style>
+/* v158 私信防平移：正文不把手势传给系统 */
+#dmBody{overscroll-behavior:contain!important}
+</style><script>
+(function(){var b=document.getElementById('dmBody');if(!b)return;var sy=0;
+b.addEventListener('touchstart',function(e){sy=e.touches[0].clientY},{passive:true});
+b.addEventListener('touchmove',function(e){
+ var pn=document.getElementById('dmPanel');
+ if(!pn||!pn.classList.contains('kb-open'))return;
+ var dy=e.touches[0].clientY-sy;
+ var atTop=b.scrollTop<=0,atBot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
+ if((atTop&&dy>0)||(atBot&&dy<0))e.preventDefault();
+},{passive:false});})();
+</script></body></html>
