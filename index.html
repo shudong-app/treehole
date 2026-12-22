@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v149</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v150</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -748,7 +748,7 @@ async function init(unlocked){
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
   let loadT,photoT;window.__newCount=0;window.__listTop=0;document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id&&/page|list|posts/i.test(t.id))window.__listTop=t.scrollTop},{capture:true,passive:true});
 const showPill=()=>{const b=$('newPill');if(!b)return;b.textContent=window.__newCount+' 条新帖';b.style.display=window.__newCount?'block':'none'};
-const soonLoad=(payload)=>{const isNew=payload&&payload.eventType==='INSERT'&&payload.new&&payload.new.user_id!==user.id;if(isNew&&window.__listTop>300&&tab==='posts'){window.__newCount++;showPill();return}clearTimeout(loadT);loadT=setTimeout(load,150)};
+const soonLoad=(payload)=>{if(payload&&/likes/.test(payload.table||''))return;const isNew=payload&&payload.eventType==='INSERT'&&payload.new&&payload.new.user_id!==user.id;if(isNew&&window.__listTop>300&&tab==='posts'){window.__newCount++;showPill();return}clearTimeout(loadT);loadT=setTimeout(load,150)};
 $('newPill').onclick=()=>{window.__newCount=0;showPill();load();loadPhotos(true);document.querySelectorAll('[id*=page],[id*=list]').forEach(el=>{try{el.scrollTo({top:0,behavior:'smooth'})}catch(e){}});window.scrollTo({top:0,behavior:'smooth'})};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},150)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>soonLoad(p)).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openDetail('photo',c.photo_id)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');openDetail('post',c.message_id)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
