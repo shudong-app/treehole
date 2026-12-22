@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v129</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v130</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3480,4 +3480,11 @@ var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)
   navigator.clipboard.writeText=function(t){try{if(/自检|键盘/.test(t))t=t+'\n'+measure()}catch(e){}return orig(t)};
  }
 })();
-</script></body></html>
+</script><style>
+/* v130 按实测校准：频道名中心对齐问候句335，胶囊中心62%屏高 */
+#radioChanName{top:calc(43vh - 132px)!important}
+#radioPill{top:calc(62vh - 121px)!important}
+#radioPlay{top:calc(62vh - 121px)!important}
+#radioPrev{top:calc(62vh - 95px)!important}
+#radioNext{top:calc(62vh - 95px)!important}
+</style></body></html>
