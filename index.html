@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v127</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v128</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2912,7 +2912,7 @@ setInterval(function(){
  document.querySelectorAll('#photosView *').forEach(function(el){if(el.children.length===0&&el.textContent.trim()==='暂无照片')el.style.display='none'});
 },400);
 function draw(){
- requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.03;
+ if(!cv.isConnected)return;requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.03;
  var W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
  var layers=[{a:34,sp:1.1,ph:0,op:.95,w:3.4},{a:26,sp:.8,ph:2.1,op:.5,w:2.6},{a:18,sp:1.4,ph:4.2,op:.28,w:2.2}];
  layers.forEach(function(L){
@@ -2959,7 +2959,7 @@ if(sheet){var wrap=document.createElement('div');
 function bar(x,y,w,h,c){if(typeof c==='string'&&c.indexOf('rgba')===0){var g=ctx.createLinearGradient(0,y,0,y+h);var c0=c.replace(/[\d.]+\)$/,'0)');g.addColorStop(0,c0);g.addColorStop(.5,c);g.addColorStop(1,c0);c=g}ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x-w/2,y,w,h,w/2);ctx.fill()}
 function col(u){var d=Math.abs(u-.5)*2;return 'rgba(232,201,138,'+(.95-d*.65)+')'}
 function draw(){
- requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
+ if(!cv.isConnected)return;requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
  var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
  var cx=W/2,cy=H/2;
  function heights(n,base){var a=[];for(var i=0;i<n;i++){var u=n===1?.5:i/(n-1);
@@ -3098,7 +3098,7 @@ if(cv){var ctx=cv.getContext('2d');var play=document.getElementById('radioPlay')
  setInterval(function(){target=(play&&play.textContent.indexOf('❚')>-1)?1:0},300);
  function bar(x,y,w,h,c){if(typeof c==='string'&&c.indexOf('rgba')===0){var g=ctx.createLinearGradient(0,y,0,y+h);var c0=c.replace(/[\d.]+\)$/,'0)');g.addColorStop(0,c0);g.addColorStop(.5,c);g.addColorStop(1,c0);c=g}ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x-w/2,y,w,h,w/2);ctx.fill()}
  function drawNew(){
-  requestAnimationFrame(drawNew);
+  if(!cv.isConnected)return;requestAnimationFrame(drawNew);
   var style=localStorage.getItem('th_radio_style')||'mountain';
   if(['orbit','fall','pulse','twin'].indexOf(style)<0)return;
   t2+=0.016;amp+=(target-amp)*0.035;
@@ -3207,7 +3207,7 @@ document.head.appendChild(st);
 var cv=document.getElementById('radioCanvas2'),nameEl=document.getElementById('radioChanName'),play=document.getElementById('radioPlay');
 var __harkBlock=null;
 function align(){
- var box=document.getElementById('radioBox');if(!box||!cv)return;
+ var box=document.getElementById('radioBox');if(!box||!cv||!cv.isConnected)return;
  var wave=document.getElementById('echoWave'),thread=document.querySelector('.hark-thread');
  if(wave&&thread){var r=wave.getBoundingClientRect(),tr=thread.getBoundingClientRect();
   if(r.height>0&&tr.bottom>r.top)__harkBlock={top:r.top,height:tr.bottom-r.top,width:r.width}}
@@ -3446,4 +3446,12 @@ var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)
  ['radioCanvas','radioWave','radioChs','radioSub','radioName'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove()});
  try{localStorage.removeItem('th_radio_style')}catch(e){}
 })();
-</script></body></html>
+</script><style>
+/* v128 频道名对齐hark问候句，胶囊下移舒适位，去横线 */
+#radioChanName{top:43%!important;font-size:17px!important;font-weight:300!important;letter-spacing:2px!important;text-indent:2px!important}
+#radioThread{display:none!important}
+#radioPill{top:calc(59% - 26px)!important}
+#radioPlay{top:calc(59% - 26px)!important}
+#radioPrev{top:59%!important}
+#radioNext{top:59%!important}
+</style></body></html>
