@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v138</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v139</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3514,4 +3514,7 @@ setInterval(function(){var playing=play&&/⏸|❚/.test(play.textContent);
 /* v138 竖线波形上移对齐hark丝线，去金点 */
 #radioBox>#radioCanvas3{top:calc(10% - 24px)!important}
 #radioDot{display:none!important}
+</style><style>
+/* v139 金点彻底去掉（旧规则特异性更高） */
+#radioBox>#radioDot{display:none!important}
 </style></body></html>
