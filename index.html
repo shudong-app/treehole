@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v147</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v148</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3416,4 +3416,13 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 </style><style>
 /* v147 详情图片不淡入（全局img淡入导致进详情闪） */
 #detailBody img{opacity:1!important;transition:none!important}
-</style></body></html>
+</style><script>
+/* v148 点赞重绘详情时预留图片高度，防照片闪跳 */
+(function(){if(typeof renderDetail!=='function')return;var orig=renderDetail;
+renderDetail=function(toBottom){
+ var body=document.getElementById('detailBody'),hs={};
+ if(body)body.querySelectorAll('img').forEach(function(im){if(im.src&&im.offsetHeight)hs[im.src]=im.offsetHeight});
+ orig(toBottom);
+ if(body)body.querySelectorAll('img').forEach(function(im){var h=hs[im.src];if(h&&!im.complete){im.style.height=h+'px';im.onload=function(){im.style.height=''}}});
+};})();
+</script></body></html>
