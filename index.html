@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v125</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v126</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3153,7 +3153,7 @@ window.__radioShowName=showName;
 var origPlay=window.__radioPlayUrl;
 window.__radioPlayUrl=function(name,sub,url){
  window.__curRadioUrl=url;window.__curRadioName=name;
- nameEl.textContent=name.split('').join(' ');showName(false);
+ nameEl.textContent=name;showName(false);
  document.querySelectorAll('#radioList>div').forEach(function(r){
   var b=r.children[0];if(!b)return;
   var on=b.textContent.replace('● ','')===name;
@@ -3329,17 +3329,12 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  function draw(){requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
   var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
   var cy=H/2,n=bars.length,span=W*0.88,x0=(W-span)/2;
-  var glow=ctx.createRadialGradient(W/2,cy,0,W/2,cy,W*0.34);
-  glow.addColorStop(0,'rgba(212,180,117,'+(0.07+0.06*amp)+')');glow.addColorStop(1,'rgba(212,180,117,0)');
-  ctx.save();ctx.translate(W/2,cy);ctx.scale(1,0.42);ctx.translate(-W/2,-cy);
-  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(W/2,cy,W*0.34,0,7);ctx.fill();ctx.restore();
-  var swell=Math.pow(Math.max(0,Math.sin(t*0.9)),3);
   for(var i=0;i<n;i++){var b=bars[i],u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.65);
    if(Math.random()<0.06)b.tg=(0.25+Math.random()*0.75);
    var wave=0.5+0.5*Math.sin(t*2.6-i*0.42+b.ph*0.3);
-   var goal=(5+(b.tg*0.62+wave*0.38+swell*0.35*env)*H*0.34*env)*amp+6*(1-amp)+3;
+   var goal=(5+(b.tg*0.62+wave*0.38)*H*0.34*env)*amp+6*(1-amp)+3;
    b.v+=(goal-b.h)*0.16;b.v*=0.72;b.h+=b.v;
-   var a=0.22+0.58*env;
+   var a=0.55+0.35*env;
    ctx.fillStyle='rgba(212,180,117,'+a+')';
    ctx.beginPath();ctx.roundRect(x0+span*u-2,cy-b.h,4,b.h*2,2);ctx.fill()}
  }
@@ -3431,4 +3426,12 @@ var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)
    if(mask&&sheet.style.transform.indexOf('105%')>-1&&mask.style.display!=='none')mask.style.display='none';
  },250);
 })();
+</script><style>
+/* v126 胶囊扁长与波形同宽下移 */
+#radioPill{width:min(330px,88vw)!important;height:52px!important;top:56%!important}
+#radioPlay{top:56%!important;width:52px!important;height:52px!important}
+#radioPrev{left:calc(50% - min(165px,44vw) + 12px)!important;top:calc(56% + 26px)!important}
+#radioNext{right:calc(50% - min(165px,44vw) + 12px)!important;top:calc(56% + 26px)!important}
+</style><script>
+(function(){var old=document.getElementById('radioCanvas2');if(old)old.remove();})();
 </script></body></html>
