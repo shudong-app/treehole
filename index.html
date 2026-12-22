@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v122</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v123</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3325,19 +3325,23 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  resize();addEventListener('resize',resize);
  setInterval(function(){target=(play.textContent.indexOf('❚')>-1)?1:0;if(!cv.width)resize()},300);
  cv.addEventListener('click',function(){play.click()});
+ var bars=[];for(var bi=0;bi<36;bi++)bars.push({h:8,v:0,tg:20,ph:Math.random()*6.28});
  function draw(){requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
   var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
-  var cy=H/2,n=56,span=W*0.92,x0=(W-span)/2;
-  var glow=ctx.createRadialGradient(W/2,cy,0,W/2,cy,W*0.42);
-  glow.addColorStop(0,'rgba(212,180,117,'+(0.10+0.08*amp)+')');glow.addColorStop(1,'rgba(212,180,117,0)');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-  for(var i=0;i<n;i++){var u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.7);
-   var v=(0.22+0.78*env)*(0.55+0.45*Math.pow(Math.sin(t*1.6+i*0.55),2));
-   var h=(8+v*(H*0.46)*amp)+(1-amp)*8;
-   var a=0.35+0.65*env;
-   var g=ctx.createLinearGradient(0,cy-h,0,cy+h);
-   g.addColorStop(0,'rgba(212,180,117,0)');g.addColorStop(.5,'rgba(212,180,117,'+a+')');g.addColorStop(1,'rgba(212,180,117,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x0+span*u-2.8,cy-h,5.6,h*2,2.8);ctx.fill()}
+  var cy=H/2,n=bars.length,span=W*0.88,x0=(W-span)/2;
+  var glow=ctx.createRadialGradient(W/2,cy,0,W/2,cy,W*0.34);
+  glow.addColorStop(0,'rgba(212,180,117,'+(0.07+0.06*amp)+')');glow.addColorStop(1,'rgba(212,180,117,0)');
+  ctx.save();ctx.translate(W/2,cy);ctx.scale(1,0.42);ctx.translate(-W/2,-cy);
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(W/2,cy,W*0.34,0,7);ctx.fill();ctx.restore();
+  var swell=Math.pow(Math.max(0,Math.sin(t*0.9)),3);
+  for(var i=0;i<n;i++){var b=bars[i],u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.65);
+   if(Math.random()<0.06)b.tg=(0.25+Math.random()*0.75);
+   var wave=0.5+0.5*Math.sin(t*2.6-i*0.42+b.ph*0.3);
+   var goal=(6+(b.tg*0.62+wave*0.38+swell*0.35*env)*H*0.40*env)*amp+7*(1-amp)+3;
+   b.v+=(goal-b.h)*0.16;b.v*=0.72;b.h+=b.v;
+   var a=0.30+0.70*env;
+   ctx.fillStyle='rgba(212,180,117,'+a+')';
+   ctx.beginPath();ctx.roundRect(x0+span*u-3,cy-b.h,6,b.h*2,3);ctx.fill()}
  }
  draw();
  // 上下首
