@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v165</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v166</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3492,11 +3492,7 @@ b.addEventListener('touchmove',function(e){
 </script><style>
 /* v164 管理员子页层级高于电台页，防点待审核透出电台 */
 #admPage{z-index:80!important;background:#000!important}
-</style><script>
-document.querySelectorAll('[data-admgo]').forEach(function(el){
- el.addEventListener('click',function(e){e.stopPropagation()},true);
-});
-</script><style>
+</style><!-- v166 移除管理员点击拦截 --><style>
 /* v165 照片免审核：隐藏待审核照片入口 */
 .me-row[data-admgo="admReviewSec"]{display:none!important}
 </style></body></html>
