@@ -561,7 +561,20 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 #guaBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2vh 30px calc(40px + env(safe-area-inset-bottom));text-align:center;box-sizing:border-box}
 .gua-think{color:#e6ded0;font-size:16px;font-weight:300;letter-spacing:.22em;text-indent:.22em;margin-top:9vh}
 .gua-note{color:#7d776d;font-size:12px;letter-spacing:.18em;margin-top:14px}
-#guaDot{display:block;margin:56px auto 0;width:14px;height:14px;border-radius:50%;border:0;background:radial-gradient(circle,#f0dcae,#c9b183 70%);box-shadow:0 0 18px rgba(201,177,131,.75);cursor:pointer;animation:harkBreathe 3.2s ease-in-out infinite;padding:0}
+/* v192 摇卦三枚铜钱：CSS绘制香槟金细描边方孔，点六次每点落一爻 */
+#guaCoins{display:flex;justify-content:center;gap:20px;margin:50px auto 0;border:0;background:none;cursor:pointer;padding:12px 16px;-webkit-tap-highlight-color:transparent;perspective:600px}
+#guaCoins:disabled{cursor:default}
+.gua-coin{position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(223,194,140,.8);background:radial-gradient(circle at 38% 34%,rgba(240,220,174,.14),rgba(201,177,131,.04) 62%,transparent);animation:guaCoinGlow 3.2s ease-in-out infinite alternate}
+.gua-coin:nth-child(2){animation-delay:.45s}.gua-coin:nth-child(3){animation-delay:.9s}
+.gua-coin::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid rgba(223,194,140,.32)}
+.gua-coin::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border:1.5px solid rgba(223,194,140,.8);background:#000;z-index:1}
+.gua-coin.back{border-color:#e8dcc0;background:radial-gradient(circle at 38% 34%,rgba(240,220,174,.34),rgba(201,177,131,.14) 62%,transparent)}
+.gua-coin.back::before{background:rgba(223,194,140,.2)}
+.gua-coin.flip{animation:guaCoinFlip .46s cubic-bezier(.33,.66,.4,1) both}
+@keyframes guaCoinGlow{from{box-shadow:0 0 10px rgba(201,177,131,.1)}to{box-shadow:0 0 18px rgba(201,177,131,.26)}}
+@keyframes guaCoinFlip{0%{transform:rotateX(0) translateY(0)}45%{transform:rotateX(88deg) translateY(-7px)}55%{transform:rotateX(94deg) translateY(-7px)}100%{transform:rotateX(180deg) translateY(0)}}
+#guaShakeLines{width:176px;height:156px;margin:34px auto 0}
+@media (prefers-reduced-motion:reduce){.gua-coin{animation:none}.gua-coin.flip{animation-duration:.01s}}
 .gua-lines{width:176px;margin:7vh auto 0}
 .gua-slot{height:26px;display:flex;align-items:center;justify-content:center;gap:20px;position:relative;opacity:0;transform:scaleX(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
 .gua-slot.on{opacity:1;transform:none}
@@ -675,7 +688,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <section class="panel-full" id="guaPanel">
 <div class="pf-head"><button id="guaBack" aria-label="返回" style="display:none">‹</button><span id="guaHeadSpace" style="min-width:36px"></span><h3 id="guaTitle"></h3><button id="guaClose" aria-label="关闭">×</button></div>
 <div id="guaBody">
-<div id="guaIdle"><div class="gua-think">心里想一件事。</div><button type="button" id="guaDot" aria-label="摇卦"></button><div class="gua-note">点金点摇卦 · 每天一卦</div></div>
+<div id="guaIdle"><div class="gua-think">心里想一件事。</div><button type="button" id="guaCoins" aria-label="摇卦"><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span></button><div class="gua-note" id="guaNote">点铜钱摇卦 · 共六摇</div><div id="guaShakeLines"></div></div>
 <div id="guaDone" style="display:none"><div class="gua-think">今日已起</div><div class="gua-note">每天一卦，明天再来</div></div>
 <div id="guaPass" style="display:none"><div class="gua-think">先设个暗号</div><div class="gua-note">暗号对上，明天这卦还找得回来</div><button type="button" id="guaPassGo">去设暗号</button></div>
 <div id="guaCast" style="display:none"><div class="gua-lines" id="guaLines"></div>
@@ -743,7 +756,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v191</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v192</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3946,7 +3959,7 @@ function castToday(){var t=todayKey();if(castMark()===t)return true;
 /* v191 服务器绑身份：后台按身份编号+日期记起卦，删卦/清本地都绕不过；
    本地标记保留兜底（SQL未跑/断网时不拦死）。暗号节奏：第一次不拦，
    起完提醒设暗号；之后没暗号不给起，管理员/hark豁免。 */
-var castState=null,casting=false;
+var castState=null,casting=false,shakeBusy=false,shakeThrows=null,shakeFirstEver=false,shakeSt=null,shakeSlots=[];
 function guaExempt(){try{return !!(typeof isAdmin!=='undefined'&&isAdmin)||(typeof user!=='undefined'&&user&&user.id===ECHO_ID)}catch(e){return false}}
 function localCastState(hasPass){return{today:castToday(),ever:!!castMark()||loadHist().length>0,hasPass:!!hasPass,exempt:guaExempt(),server:false}}
 async function fetchCastState(){
@@ -3968,7 +3981,7 @@ function needPassGate(st){return !!(st&&!st.exempt&&st.ever&&!st.hasPass&&!st.to
 function jumpPass(){closeGua();var nm=$('navMe');if(nm)nm.click();
   setTimeout(function(){var b=$('mePassBox');if(b&&b.style.display==='none')$('mePassRow').click()},450)}
 function showPassGate(){
-  clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
+  clearTimers();resetShake();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
   $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='none';
   $('guaDone').style.display='none';$('guaPass').style.display='';
@@ -3984,7 +3997,81 @@ function clearQuestion(){var q=$('guaQuestion');if(q){if(document.activeElement=
   var pn=$('guaPanel');pn.classList.remove('kb-open');pn.style.setProperty('--kb','0px');
   $('guaBody').style.overflowY=''}
 function slotHTML(r){return (r.yang?'<i class="yang"></i>':'<i class="yin"></i><i class="yin"></i>')+(r.moving?'<span class="mv">'+(r.val===9?'○':'×')+'</span>':'')}
+function resetShake(){/* 摇卦呈现复位：关页/回列表/出结果都走这里，防铜钱卡在翻转态 */
+  shakeBusy=false;
+  var b=$('guaCoins');if(b){b.disabled=false;b.querySelectorAll('.gua-coin').forEach(function(c){c.classList.remove('flip','back');c.style.animationDelay=''})}
+  shakeNote();
+  var sl=$('guaShakeLines');if(sl)sl.innerHTML='';shakeSlots=[];
+}
+function shakeNote(){/* 提示随次数变：共六摇 -> 已落X爻还剩Y摇 */
+  var n=$('guaNote');if(!n)return;
+  var c=shakeThrows?shakeThrows.length:0;
+  n.textContent=c===0?'点铜钱摇卦 · 共六摇'
+    :'已落'+'一二三四五'[c-1]+'爻 · 还剩'+'一二三四五'[5-c]+'摇';
+}
+function partialSave(){try{localStorage.setItem('th_gua_partial_v1',
+  JSON.stringify({date:todayKey(),throws:shakeThrows,firstEver:shakeFirstEver}))}catch(e){}}
+function partialLoad(){try{var p=JSON.parse(localStorage.getItem('th_gua_partial_v1')||'null');
+  if(!p||p.date!==todayKey()||!Array.isArray(p.throws)||p.throws.length<1||p.throws.length>5)return null;
+  for(var i=0;i<p.throws.length;i++){var th=p.throws[i];
+    if(!Array.isArray(th)||th.length!==3||th.some(function(v){return v!==2&&v!==3}))return null}
+  return p}catch(e){return null}}
+function partialClear(){try{localStorage.removeItem('th_gua_partial_v1')}catch(e){}}
+function drawShakeLines(){/* 已落的爻自下而上排好，未落的留空位 */
+  var box=$('guaShakeLines');if(!box)return;box.innerHTML='';shakeSlots=[];
+  for(var i=5;i>=0;i--){var d=document.createElement('div');d.className='gua-slot';
+    if(shakeThrows&&i<shakeThrows.length){var v=shakeThrows[i][0]+shakeThrows[i][1]+shakeThrows[i][2];
+      d.innerHTML=slotHTML({yang:v%2===1,moving:v===6||v===9,val:v});d.classList.add('on')}
+    box.appendChild(d);shakeSlots[i]=d}
+}
+function restoreShake(){/* 中途关页回来接着摇：进度存本机，次数不丢 */
+  if(!shakeThrows){var p=partialLoad();
+    if(p){shakeThrows=p.throws;shakeFirstEver=!!p.firstEver;
+      if(!shakeSt)fetchCastState().then(function(st){shakeSt=st})}}
+  drawShakeLines();shakeNote();
+  var b=$('guaCoins');if(b){b.disabled=false;
+    if(shakeThrows&&shakeThrows.length){var last=shakeThrows[shakeThrows.length-1];
+      b.querySelectorAll('.gua-coin').forEach(function(c,k){c.classList.toggle('back',last[k]===3)})}}
+}
+function throwOnce(){/* v192 点一次摇一爻：三铜钱翻转落面，落一爻；六次齐了出卦 */
+  if(shakeBusy||!shakeThrows||shakeThrows.length>=6)return;
+  if(!$('guaPanel').classList.contains('open')){drawShakeLines();shakeNote();return}
+  shakeBusy=true;
+  var btn=$('guaCoins');btn.disabled=true;
+  var coins=btn.querySelectorAll('.gua-coin');
+  var th=[];for(var k=0;k<3;k++)th.push(Math.random()<0.5?2:3);/* 字2背3 */
+  var j=shakeThrows.length;
+  $('guaNote').textContent='第'+'一二三四五六'[j]+'摇';
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  coins.forEach(function(c,k){
+    c.classList.remove('flip');void c.offsetWidth;
+    c.style.animationDelay=(k*50)+'ms';c.classList.add('flip');
+    timers.push(setTimeout(function(){c.classList.toggle('back',th[k]===3)},rm?10:230+k*50));
+  });
+  timers.push(setTimeout(function(){/* 落爻：关页时 clearTimers 取消这一摇，不计数回来重摇 */
+    shakeThrows.push(th);partialSave();
+    var v=th[0]+th[1]+th[2];
+    if(shakeSlots[j]){shakeSlots[j].innerHTML=slotHTML({yang:v%2===1,moving:v===6||v===9,val:v});
+      shakeSlots[j].classList.add('on')}
+    coins.forEach(function(c){c.classList.remove('flip');c.style.animationDelay=''});
+    if(shakeThrows.length<6){shakeBusy=false;btn.disabled=false;shakeNote();return}
+    /* 六摇齐了：保存出卦（服务器已在第一摇占位，标记与记录分开存） */
+    var lines=shakeThrows.map(function(t){return t[0]+t[1]+t[2]});
+    var now=new Date();curDate=todayKey(now);
+    var hist=loadHist().filter(function(r){return r.date!==curDate});
+    hist.unshift({date:curDate,lines:lines,ts:now.getTime()});saveHist(hist);
+    markCast(curDate);partialClear();
+    var fe=shakeFirstEver,st=shakeSt||{hasPass:false,exempt:guaExempt(),server:false};
+    shakeThrows=null;shakeSt=null;
+    castState={today:true,ever:true,hasPass:st.hasPass,exempt:st.exempt,server:st.server};
+    timers.push(setTimeout(function(){
+      shakeBusy=false;renderGua(build(lines,now),'fade');
+      $('guaPassTip').style.display=(fe&&!st.hasPass&&!st.exempt)?'block':'none';
+    },rm?60:420));
+  },rm?60:560));
+}
 function renderGua(g,animate){
+  resetShake();
   cur=g;setTopic('');clearQuestion();
   var linesEl=$('guaLines');linesEl.innerHTML='';
   var slots=[];
@@ -3997,9 +4084,12 @@ function renderGua(g,animate){
   $('guaTableBtn').textContent='装卦';
   $('guaIdle').style.display='none';$('guaHist').style.display='none';$('guaDone').style.display='none';$('guaPass').style.display='none';$('guaCast').style.display='';
   $('guaResult').classList.remove('on');
-  if(animate){
+  if(animate===true){
     for(var j=0;j<6;j++)(function(j){timers.push(setTimeout(function(){slots[j].classList.add('on')},450*(j+1)))})(j);
     timers.push(setTimeout(function(){$('guaResult').classList.add('on')},450*6+350));
+  }else if(animate==='fade'){/* 摇满进结果页：爻已长好，只淡入结果 */
+    slots.forEach(function(s){s.classList.add('on')});
+    timers.push(setTimeout(function(){$('guaResult').classList.add('on')},60));
   }else{
     slots.forEach(function(s){s.classList.add('on')});
     $('guaResult').classList.add('on');
@@ -4020,7 +4110,7 @@ function openPanel(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function closeGua(){
-  clearTimers();cur=null;fromHist=false;setTopic('');clearQuestion();
+  clearTimers();resetShake();cur=null;fromHist=false;setTopic('');clearQuestion();
   document.querySelectorAll('.gua-hist-row.swiped').forEach(function(x){x.classList.remove('swiped')});
   var pn=$('guaPanel');pn.classList.remove('open','dragging');
   pn.style.transform='';pn.style.opacity='';pn.style.height='';pn.style.top='';
@@ -4029,14 +4119,14 @@ function closeGua(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function showIdle(){
-  clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
+  clearTimers();resetShake();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
   $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaDone').style.display='none';$('guaPass').style.display='none';$('guaIdle').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
-  $('guaBody').scrollTop=0;
+  $('guaBody').scrollTop=0;restoreShake();
 }
 function showDone(){/* 今日已起且记录已删：只提示，不给重起入口 */
-  clearTimers();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
+  clearTimers();resetShake();cur=null;curDate=null;fromHist=false;setTopic('');clearQuestion();
   $('guaResult').classList.remove('on');$('guaTable').className='';$('guaTable').innerHTML='';$('guaSub').textContent='';
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='none';$('guaPass').style.display='none';$('guaDone').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
@@ -4052,47 +4142,45 @@ async function openEntry(){
   if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
     $('guaSub').textContent+=' · 今日已起';fetchCastState();return}
   if(castToday()){showDone();fetchCastState();return}/* 删今日卦/清空后标记还在，今天不能重起 */
+  if(shakeThrows||partialLoad()){showIdle();return}/* 摇到一半关页：回来接着摇，不重新过门 */
   showIdle();
   var st=await fetchCastState();
   if(!$('guaPanel').classList.contains('open')||cur)return;/* 等待期间已关/已起，不串状态 */
   if(st.today){markCast(t);showDone()}/* 服务器说今日已起（换设备/清本地也拦） */
   else if(needPassGate(st))showPassGate();/* 起过又没暗号：先设暗号再起 */
 }
-async function doCast(){
-  if(casting)return;casting=true;
-  try{
-    var st=await fetchCastState();
-    if(st.today||castToday()){/* 双保险：入口页停留/误触金点也不能一天起两次 */
-      var t=todayKey(),today=null;
-      loadHist().forEach(function(r){if(r.date===t)today=r});
-      if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
-        $('guaSub').textContent+=' · 今日已起';}
-      else showDone();
-      return;
-    }
-    if(needPassGate(st)){showPassGate();return}
-    var firstEver=!st.ever;
-    if(st.server&&!st.exempt){/* 服务器原子占位：占到才起，占不到说明今日已起 */
-      try{
-        var r=await sb.rpc('gua_claim_cast');
-        if(r.data==='already'){markCast(todayKey());showDone();return}
-        if(r.data==='need_pass'){showPassGate();return}
-        /* ok 或未知返回都继续，本地标记兜底 */
-      }catch(e){/* 断网不拦死，本地标记兜底 */}
-    }
-    var lines=[];for(var i=0;i<6;i++)lines.push(castLine());
-    var now=new Date();curDate=todayKey(now);
-    var hist=loadHist().filter(function(r){return r.date!==curDate});
-    hist.unshift({date:curDate,lines:lines,ts:now.getTime()});saveHist(hist);
-    markCast(curDate);/* 标记与记录分开存，删卦不删标记 */
-    renderGua(build(lines,now),true);
-    /* 第一次起完顺手提醒设暗号，不挡路；已设/豁免不显示 */
-    $('guaPassTip').style.display=(firstEver&&!st.hasPass&&!st.exempt)?'block':'none';
-    castState={today:true,ever:true,hasPass:st.hasPass,exempt:st.exempt,server:st.server};
-  }finally{casting=false}
+async function doCast(){/* 点铜钱：第一摇先过每天一卦/暗号门并服务器占位，之后每点落一爻 */
+  if(casting||shakeBusy)return;
+  if(!shakeThrows){
+    casting=true;$('guaCoins').disabled=true;
+    try{
+      var st=await fetchCastState();
+      if(st.today||castToday()){/* 双保险：入口页停留/误触铜钱也不能一天起两次 */
+        var t=todayKey(),today=null;
+        loadHist().forEach(function(r){if(r.date===t)today=r});
+        if(today){curDate=today.date;renderGua(build(today.lines,new Date(today.ts)),false);
+          $('guaSub').textContent+=' · 今日已起';}
+        else showDone();
+        return;
+      }
+      if(needPassGate(st)){showPassGate();return}
+      var firstEver=!st.ever;
+      if(st.server&&!st.exempt){/* 服务器原子占位：第一摇占到才开始，占不到说明今日已起 */
+        try{
+          var r=await sb.rpc('gua_claim_cast');
+          if(r.data==='already'){markCast(todayKey());showDone();return}
+          if(r.data==='need_pass'){showPassGate();return}
+          /* ok 或未知返回都继续，本地标记兜底 */
+        }catch(e){/* 断网不拦死，本地标记兜底 */}
+      }
+      shakeThrows=[];shakeFirstEver=firstEver;shakeSt=st;partialSave();drawShakeLines();
+    }finally{casting=false;if(!shakeBusy)$('guaCoins').disabled=false}
+    if(!shakeThrows)return;/* 被每天一卦/暗号门拦下 */
+  }
+  throwOnce();
 }
 function showHist(){
-  clearTimers();cur=null;fromHist=true;setTopic('');clearQuestion();
+  clearTimers();resetShake();cur=null;fromHist=true;setTopic('');clearQuestion();
   $('guaIdle').style.display='none';$('guaCast').style.display='none';$('guaDone').style.display='none';$('guaPass').style.display='none';$('guaHist').style.display='';
   $('guaTitle').textContent='我的卦';$('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   var hist=loadHist(),box=$('guaHistList');
@@ -4250,7 +4338,7 @@ function syncEntry(){
   if(st)st.textContent=hist.length?hist.length+' 卦 ›':'查看 ›';
 }
 $('guaEntry').onclick=openEntry;
-$('guaDot').onclick=doCast;
+$('guaCoins').onclick=doCast;
 $('guaClose').onclick=closeGua;
 $('guaDoneBtn').onclick=closeGua;
 $('guaBack').onclick=showHist;
