@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v131</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v132</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3493,4 +3493,17 @@ var pill=document.createElement('div');pill.id='radioPill';box.appendChild(pill)
 #radioPlay{top:calc(62vh - 119px)!important;height:48px!important}
 #radioPrev{left:calc(50% - 120px)!important}
 #radioNext{right:calc(50% - 120px)!important}
-</style></body></html>
+</style><style>
+/* v132 横线方案：胶囊变hark同款渐变横线，金点呼吸 */
+#radioPill{height:1px!important;top:calc(62vh - 95px)!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,transparent,rgba(201,177,131,.55),transparent)!important}
+#radioDot{position:absolute;left:50%;transform:translateX(-50%);top:calc(62vh - 78px);width:5px;height:5px;border-radius:50%;background:#d4b475;box-shadow:0 0 8px rgba(212,180,117,.8);animation:radioDotBreath 2.6s ease-in-out infinite;z-index:3}
+#radioBox>#radioDot{display:block!important}
+@keyframes radioDotBreath{0%,100%{opacity:.35;transform:translateX(-50%) scale(.8)}50%{opacity:1;transform:translateX(-50%) scale(1.15)}}
+</style><script>
+(function(){var box=document.getElementById('radioBox');if(!box||document.getElementById('radioDot'))return;
+var d=document.createElement('div');d.id='radioDot';box.appendChild(d);
+var play=document.getElementById('radioPlay');
+setInterval(function(){var playing=play&&/⏸|❚/.test(play.textContent);
+ d.style.animationPlayState=playing?'running':'paused';
+ d.style.opacity=playing?'':'0.3';},500);})();
+</script></body></html>
