@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v163</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v164</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3489,4 +3489,11 @@ b.addEventListener('touchmove',function(e){
  input.addEventListener('focus',function(){pn.classList.add('kb-open');[120,380,600].forEach(function(ms){setTimeout(lock,ms)})});
  input.addEventListener('blur',function(){pn.classList.remove('kb-open');b.style.overflowY=''});
 })();
+</script><style>
+/* v164 管理员子页层级高于电台页，防点待审核透出电台 */
+#admPage{z-index:80!important;background:#000!important}
+</style><script>
+document.querySelectorAll('[data-admgo]').forEach(function(el){
+ el.addEventListener('click',function(e){e.stopPropagation()},true);
+});
 </script></body></html>
