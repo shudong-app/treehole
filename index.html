@@ -624,7 +624,7 @@ main{height:100svh;box-sizing:border-box}
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v120</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v121</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3299,5 +3299,74 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
   var th=document.createElement('div');th.id='radioThread';th.innerHTML='<i></i>';box.appendChild(th);}
  if(nameEl&&!nameEl.textContent)nameEl.textContent=window.__curRadioName||'爵士';
  cv.addEventListener('click',function(){play.click()});
+})();
+</script><style>
+/* v121 分散式电台：双包络波形定版，上下首，耳机页去波形选择 */
+#radioCanvas2{display:none!important}
+#radioCanvas3{position:absolute;left:50%;transform:translateX(-50%);top:24%;width:min(330px,88vw);height:12%;cursor:pointer}
+#radioChanName{top:44%!important}
+#radioThread{top:calc(44% + 66px)!important;width:120px!important;background:linear-gradient(90deg,transparent,rgba(201,177,131,.55),transparent)!important}
+#radioThread i{display:none!important}
+#radioPlay{top:58%!important;width:76px!important;height:76px!important;border:1px solid rgba(212,180,117,.85)!important;border-radius:50%!important;background:rgba(212,180,117,.07)!important}
+#radioPlay::before{top:50%!important;transform:translate(-42%,-50%)!important;width:24px;height:28px}
+#radioPlay.playing::before{transform:translate(-50%,-50%)!important;width:22px;height:26px;background:linear-gradient(90deg,#e8c98a 0 7px,transparent 7px 15px,#e8c98a 15px 22px)}
+.radio-skip{position:absolute;top:calc(58% + 38px);transform:translateY(-50%);width:52px;height:52px;border:0;background:transparent;color:#a99f8d;cursor:pointer;padding:0;z-index:3}
+.radio-skip svg{display:block;margin:0 auto}
+#radioPrev{left:12%}#radioNext{right:12%}
+</style><script>
+(function(){
+ var box=document.getElementById('radioBox'),play=document.getElementById('radioPlay');
+ if(!box||!play)return;
+ localStorage.setItem('th_radio_style','mountain');
+ // 双包络波形（定版，不再可选）
+ var cv=document.createElement('canvas');cv.id='radioCanvas3';box.appendChild(cv);
+ var ctx=cv.getContext('2d'),amp=0,target=0,t=0;
+ function resize(){var r=cv.getBoundingClientRect();if(r.width){cv.width=Math.round(r.width*2);cv.height=Math.round(r.height*2)}}
+ resize();addEventListener('resize',resize);
+ setInterval(function(){target=(play.textContent.indexOf('❚')>-1)?1:0;if(!cv.width)resize()},300);
+ cv.addEventListener('click',function(){play.click()});
+ function draw(){requestAnimationFrame(draw);t+=0.016;amp+=(target-amp)*0.035;
+  var W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
+  var cy=H/2,n=56,span=W*0.92,x0=(W-span)/2;
+  var glow=ctx.createRadialGradient(W/2,cy,0,W/2,cy,W*0.42);
+  glow.addColorStop(0,'rgba(212,180,117,'+(0.10+0.08*amp)+')');glow.addColorStop(1,'rgba(212,180,117,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  for(var i=0;i<n;i++){var u=i/(n-1);var env=Math.pow(Math.sin(u*Math.PI),0.7);
+   var v=(0.22+0.78*env)*(0.55+0.45*Math.pow(Math.sin(t*1.6+i*0.55),2));
+   var h=(6+v*(H*0.42)*amp)+(1-amp)*6;
+   var a=0.35+0.65*env;
+   var g=ctx.createLinearGradient(0,cy-h,0,cy+h);
+   g.addColorStop(0,'rgba(212,180,117,0)');g.addColorStop(.5,'rgba(212,180,117,'+a+')');g.addColorStop(1,'rgba(212,180,117,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x0+span*u-2.8,cy-h,5.6,h*2,2.8);ctx.fill()}
+ }
+ draw();
+ // 上下首
+ function skipBtn(id,dir,label){var b=document.createElement('button');b.type='button';b.id=id;b.className='radio-skip';b.setAttribute('aria-label',label);
+  b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="'+(dir<0?'M18 5v14L8 12zM6 5h2v14H6z':'M6 5v14l10-7zM16 5h2v14h-2z')+'"/></svg>';
+  box.appendChild(b);return b}
+ var prev=skipBtn('radioPrev',-1,'上一频道'),next=skipBtn('radioNext',1,'下一频道');
+ function step(dir){
+  function go(list){if(!list.length)return;var idx=list.findIndex(function(c){return c.url===window.__curRadioUrl||c.name===window.__curRadioName});
+   var c=list[(idx+dir+list.length)%list.length];window.__radioPlayUrl&&window.__radioPlayUrl(c.name,'',c.url)}
+  var mine=[];try{mine=JSON.parse(localStorage.getItem('th_radio_mine')||'[]')}catch(e){}
+  if(typeof sb!=='undefined'){sb.from('radio_channels').select('*').order('sort').then(function(r){go((r.data||[]).concat(mine))})}
+  else go(mine);
+ }
+ prev.onclick=function(){step(-1)};next.onclick=function(){step(1)};
+ // 耳机页去掉波形选择页（第二页）与对应页点
+ var sheet=document.getElementById('radioSheet');
+ if(sheet){sheet.querySelectorAll(':scope > div').forEach(function(d){
+   if(getComputedStyle(d).overflowX==='auto'&&d.children.length>=3){
+     d.children[1].style.display='none';
+   }});
+  var dots=sheet.lastElementChild;
+  if(dots&&dots.children.length===3){dots.children[1].style.display='none';
+   sheet.querySelectorAll(':scope > div').forEach(function(d){
+    if(getComputedStyle(d).overflowX==='auto'){d.addEventListener('scroll',function(){
+     var idx=Math.round(d.scrollLeft/d.clientWidth);
+     dots.children[0].style.background=idx===0?'#e8c98a':'#3a352c';
+     dots.children[2].style.background=idx===0?'#3a352c':'#e8c98a';
+    },{passive:true})}})}
+ }
 })();
 </script></body></html>
