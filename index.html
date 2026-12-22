@@ -561,8 +561,11 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 #guaBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2vh 30px calc(40px + env(safe-area-inset-bottom));text-align:center;box-sizing:border-box}
 .gua-think{color:#e6ded0;font-size:16px;font-weight:300;letter-spacing:.22em;text-indent:.22em;margin-top:9vh}
 .gua-note{color:#7d776d;font-size:12px;letter-spacing:.18em;margin-top:14px}
+/* v193 摇卦布局：想一件事在上、爻在上面长、提示在铜钱上方、铜钱在下面拇指区 */
+#guaIdle{display:flex;flex-direction:column;min-height:100%}
+#guaIdle .gua-note{margin-top:auto;padding-top:30px}
 /* v192 摇卦三枚铜钱：CSS绘制香槟金细描边方孔，点六次每点落一爻 */
-#guaCoins{display:flex;justify-content:center;gap:20px;margin:50px auto 0;border:0;background:none;cursor:pointer;padding:12px 16px;-webkit-tap-highlight-color:transparent;perspective:600px}
+#guaCoins{display:flex;justify-content:center;gap:20px;flex:none;margin:16px auto 2vh;border:0;background:none;cursor:pointer;padding:12px 16px;-webkit-tap-highlight-color:transparent;perspective:600px}
 #guaCoins:disabled{cursor:default}
 .gua-coin{position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(223,194,140,.8);background:radial-gradient(circle at 38% 34%,rgba(240,220,174,.14),rgba(201,177,131,.04) 62%,transparent);animation:guaCoinGlow 3.2s ease-in-out infinite alternate}
 .gua-coin:nth-child(2){animation-delay:.45s}.gua-coin:nth-child(3){animation-delay:.9s}
@@ -573,7 +576,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .gua-coin.flip{animation:guaCoinFlip .46s cubic-bezier(.33,.66,.4,1) both}
 @keyframes guaCoinGlow{from{box-shadow:0 0 10px rgba(201,177,131,.1)}to{box-shadow:0 0 18px rgba(201,177,131,.26)}}
 @keyframes guaCoinFlip{0%{transform:rotateX(0) translateY(0)}45%{transform:rotateX(88deg) translateY(-7px)}55%{transform:rotateX(94deg) translateY(-7px)}100%{transform:rotateX(180deg) translateY(0)}}
-#guaShakeLines{width:176px;height:156px;margin:34px auto 0}
+#guaShakeLines{width:176px;height:156px;flex:none;margin:46px auto 0}
 @media (prefers-reduced-motion:reduce){.gua-coin{animation:none}.gua-coin.flip{animation-duration:.01s}}
 .gua-lines{width:176px;margin:7vh auto 0}
 .gua-slot{height:26px;display:flex;align-items:center;justify-content:center;gap:20px;position:relative;opacity:0;transform:scaleX(.6);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
@@ -688,7 +691,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <section class="panel-full" id="guaPanel">
 <div class="pf-head"><button id="guaBack" aria-label="返回" style="display:none">‹</button><span id="guaHeadSpace" style="min-width:36px"></span><h3 id="guaTitle"></h3><button id="guaClose" aria-label="关闭">×</button></div>
 <div id="guaBody">
-<div id="guaIdle"><div class="gua-think">心里想一件事。</div><button type="button" id="guaCoins" aria-label="摇卦"><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span></button><div class="gua-note" id="guaNote">点铜钱摇卦 · 共六摇</div><div id="guaShakeLines"></div></div>
+<div id="guaIdle"><div id="guaShakeLines"></div><div class="gua-note" id="guaNote">点铜钱摇卦 · 共六摇</div><button type="button" id="guaCoins" aria-label="摇卦"><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span><span class="gua-coin" aria-hidden="true"></span></button></div>
 <div id="guaDone" style="display:none"><div class="gua-think">今日已起</div><div class="gua-note">每天一卦，明天再来</div></div>
 <div id="guaPass" style="display:none"><div class="gua-think">先设个暗号</div><div class="gua-note">暗号对上，明天这卦还找得回来</div><button type="button" id="guaPassGo">去设暗号</button></div>
 <div id="guaCast" style="display:none"><div class="gua-lines" id="guaLines"></div>
@@ -756,7 +759,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v192</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v193</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
