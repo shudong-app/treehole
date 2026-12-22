@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v172</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v173</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3124,19 +3124,25 @@ function loadServer(){
 /* v111: unified renderer below */
 // 添加：管理员加=全站频道；访客加=个人频道
 var addBtn=document.getElementById('rcAdd');
-if(addBtn){var origAdd=addBtn.onclick;
+if(addBtn){
+ /* v173: 保存不再被试播 play() 卡住（直播流 play() 可能长时间不返回，表现为点添加没反应）；先保存并立即反馈 */
  addBtn.onclick=function(){
+  var name=document.getElementById('rcName').value.trim(),url=document.getElementById('rcUrl').value.trim(),msg=document.getElementById('rcMsg');
+  if(!name||!/^https:\/\//.test(url)){msg.textContent='名字和 https 地址都要填';return}
+  if(addBtn.disabled)return;addBtn.disabled=true;msg.textContent='保存中…';
+  function done(text,ok){addBtn.disabled=false;msg.textContent=text;
+   if(ok){document.getElementById('rcName').value='';document.getElementById('rcUrl').value='';
+    if(window.__radioRenderList)window.__radioRenderList()}}
   if(typeof isAdmin!=='undefined'&&isAdmin&&typeof sb!=='undefined'){
-   var name=document.getElementById('rcName').value.trim(),url=document.getElementById('rcUrl').value.trim(),msg=document.getElementById('rcMsg');
-   if(!name||!/^https:\/\//.test(url)){msg.textContent='名字和 https 地址都要填';return}
-   msg.textContent='试播中…';var t=new Audio();t.src=url;
-   t.play().then(function(){t.pause();
-    sb.from('radio_channels').insert({name:name,url:url,sort:99}).then(function(r){
-     msg.textContent=r.error?'添加失败':'已添加，所有人都能听';
-     if(!r.error){document.getElementById('rcName').value='';document.getElementById('rcUrl').value='';if(window.__radioRenderList)window.__radioRenderList()}
-    })})
-   .catch(function(){msg.textContent='这个地址播不出来，换一个试试'});
-  }else if(origAdd){origAdd()}
+   sb.from('radio_channels').insert({name:name,url:url,sort:99}).then(function(r){
+    done(r.error?('添加失败：'+(r.error.message||'请重试')):'已添加，所有人都能听',!r.error);
+   }).catch(function(){done('添加失败：网络问题，请重试',false)});
+  }else{
+   try{var mine=[];try{mine=JSON.parse(localStorage.getItem(mineKey)||'[]')}catch(e){}
+    mine.push({name:name,url:url});localStorage.setItem(mineKey,JSON.stringify(mine));
+    done('已保存到我的频道',true);
+   }catch(e){done('保存失败，请重试',false)}
+  }
  };
  addBtn.textContent='保存';
 }
