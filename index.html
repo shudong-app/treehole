@@ -581,6 +581,10 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .gua-topics{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:40px}
 .gua-topics button{border:0;border-bottom:1px solid transparent;background:none;cursor:pointer;font-size:14px;font-weight:300;letter-spacing:.24em;text-indent:.24em;padding:8px 2px;color:#7d776d}
 .gua-topics button.on{color:#c9b183;border-bottom-color:rgba(201,177,131,.65)}
+.gua-ask{margin:20px auto 0;max-width:340px}
+#guaQuestion{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #2a261e;border-radius:0;color:#e6ded0;font-size:16px;font-weight:300;letter-spacing:.06em;text-align:center;padding:10px 4px;outline:none;-webkit-appearance:none;appearance:none}
+#guaQuestion::placeholder{color:#57534b}
+#guaQuestion:focus{border-bottom-color:rgba(201,177,131,.65)}
 #guaTable{display:none;text-align:left;max-width:420px;margin:36px auto 0}
 #guaTable.on{display:block}
 .gua-thead{color:#b7ae9c;font-size:13px;line-height:2;letter-spacing:.06em;text-align:center}
@@ -668,6 +672,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div id="guaCast" style="display:none"><div class="gua-lines" id="guaLines"></div>
 <div class="gua-result" id="guaResult"><div class="gua-name" id="guaName"></div><div class="gua-sub" id="guaSub"></div><div class="gua-ci" id="guaCi"></div><div class="gua-hark" id="guaHark"></div>
 <div class="gua-topics" id="guaTopics" aria-label="想问的方面"><button type="button" data-topic="工作" aria-pressed="false">工作</button><button type="button" data-topic="感情" aria-pressed="false">感情</button><button type="button" data-topic="财运" aria-pressed="false">财运</button><button type="button" data-topic="健康" aria-pressed="false">健康</button><button type="button" data-topic="出行" aria-pressed="false">出行</button></div>
+<div class="gua-ask"><input type="text" id="guaQuestion" maxlength="60" placeholder="想问什么，写一句" autocomplete="off" enterkeyhint="send"></div>
 <div class="gua-acts"><button type="button" id="guaTableBtn">装卦</button><button type="button" id="guaAskBtn" class="gold">问 hark</button><button type="button" id="guaDoneBtn">收下</button></div>
 <div id="guaTable"></div></div></div>
 <div id="guaHist" style="display:none"><div class="gua-hist" id="guaHistList"></div></div>
@@ -729,7 +734,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v183</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v184</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3952,9 +3957,12 @@ function setTopic(t){topic=t||'';var bs=document.querySelectorAll('#guaTopics bu
   bs.forEach(function(b){var on=b.getAttribute('data-topic')===topic;
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function clearQuestion(){var q=$('guaQuestion');if(q){if(document.activeElement===q)q.blur();q.value=''}
+  var pn=$('guaPanel');pn.classList.remove('kb-open');pn.style.setProperty('--kb','0px');
+  $('guaBody').style.overflowY=''}
 function slotHTML(r){return (r.yang?'<i class="yang"></i>':'<i class="yin"></i><i class="yin"></i>')+(r.moving?'<span class="mv">'+(r.val===9?'○':'×')+'</span>':'')}
 function renderGua(g,animate){
-  cur=g;setTopic('');
+  cur=g;setTopic('');clearQuestion();
   var linesEl=$('guaLines');linesEl.innerHTML='';
   var slots=[];
   for(var i=5;i>=0;i--){var d=document.createElement('div');d.className='gua-slot';d.innerHTML=slotHTML(g.rows[i]);linesEl.appendChild(d);slots[i]=d}
@@ -3989,7 +3997,7 @@ function openPanel(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function closeGua(){
-  clearTimers();cur=null;fromHist=false;setTopic('');
+  clearTimers();cur=null;fromHist=false;setTopic('');clearQuestion();
   var pn=$('guaPanel');pn.classList.remove('open','dragging');
   pn.style.transform='';pn.style.opacity='';pn.style.height='';pn.style.top='';
   $('guaTable').className='';$('guaTable').innerHTML='';
@@ -3997,7 +4005,7 @@ function closeGua(){
   try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}
 }
 function showIdle(){
-  clearTimers();cur=null;fromHist=false;setTopic('');
+  clearTimers();cur=null;fromHist=false;setTopic('');clearQuestion();
   $('guaCast').style.display='none';$('guaHist').style.display='none';$('guaIdle').style.display='';
   $('guaBack').style.display='none';$('guaHeadSpace').style.display='';$('guaTitle').textContent='';
   $('guaBody').scrollTop=0;
@@ -4020,7 +4028,7 @@ function doCast(){
   renderGua(build(lines,now),true);
 }
 function showHist(){
-  clearTimers();cur=null;fromHist=true;setTopic('');
+  clearTimers();cur=null;fromHist=true;setTopic('');clearQuestion();
   $('guaIdle').style.display='none';$('guaCast').style.display='none';$('guaHist').style.display='';
   $('guaTitle').textContent='我的卦';$('guaBack').style.display='none';$('guaHeadSpace').style.display='';
   var hist=loadHist(),box=$('guaHistList');
@@ -4040,7 +4048,7 @@ function showHist(){
 }
 function askHark(){
   if(!cur)return;
-  var askTopic=topic;/* closeGua 会清点选，先存下再拼消息 */
+  var askTopic=($('guaQuestion').value||'').trim()||topic;/* 输入优先于点选；closeGua 会清状态，先存下再拼消息 */
   var g=cur,posName=['初','二','三','四','五','上'];
   /* v182: 全称标注防免费模型误读缩写（首卦实测把四爻动读成五世、月建日辰全认错）；
      指令随消息走，不动云端；问题为空时先问，不许硬断。服务端限200字，超长先去六神再截要点。 */
@@ -4063,8 +4071,9 @@ function askHark(){
       +'。'+rows.join('，')+'。要点：'+pts.join('，')+'。我想问的是：'+askTopic;
   }
   var msg=buildMsg(true,sp);
-  if(msg.length>168)msg=buildMsg(false,sp);
-  while(msg.length>182&&sp.length>2){sp.pop();msg=buildMsg(false,sp)}
+  if(msg.length>200)msg=buildMsg(false,sp);
+  while(msg.length>200&&sp.length>1){sp.pop();msg=buildMsg(false,sp)}
+  if(msg.length>200){var suffix='。我想问的是：'+askTopic;msg=msg.slice(0,200-suffix.length)+suffix}/* 截装卦保问题，总长不超200 */
   closeGua();
   if(typeof openEchoDm!=='function')return;
   Promise.resolve(openEchoDm()).then(function(){
@@ -4097,6 +4106,25 @@ $('guaTableBtn').onclick=function(){
   else{if(cur)t.innerHTML=tableHTML(cur);t.className='on';this.textContent='收起';
     setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'nearest'})},60)}
 };
+/* 键盘定版：全屏页标题固定(flex头)，fitPanels缩面板高不顶页，输入框在滚动区内贴键盘上方；
+   kb-open标记+短内容锁滚动+边缘拦截同私信；关闭必失焦清kb-open/--kb(clearQuestion) */
+(function(){var q=$('guaQuestion'),pn=$('guaPanel'),b=$('guaBody');
+  if(window.__kbAttach)window.__kbAttach(q,pn,null);
+  function lock(){if(!pn.classList.contains('kb-open')){b.style.overflowY='';return}
+    var kb=parseFloat(pn.style.getPropertyValue('--kb'))||0;
+    b.style.overflowY=(b.scrollHeight<=b.clientHeight+kb+2)?'hidden':''}
+  q.addEventListener('focus',function(){pn.classList.add('kb-open');
+    [120,380,600].forEach(function(ms){setTimeout(function(){lock();
+      q.scrollIntoView({block:'center'})},ms)})});
+  q.addEventListener('blur',function(){pn.classList.remove('kb-open');b.style.overflowY='';
+    pn.style.setProperty('--kb','0px')});
+  q.addEventListener('input',function(){if(q.value.trim())setTopic('')});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();askHark()}});
+  var sy=0;b.addEventListener('touchstart',function(e){sy=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchmove',function(e){if(!pn.classList.contains('kb-open'))return;
+    var dy=e.touches[0].clientY-sy,atTop=b.scrollTop<=0,atBot=b.scrollTop+b.clientHeight>=b.scrollHeight-1;
+    if(b.style.overflowY==='hidden'||(atTop&&dy>0)||(atBot&&dy<0))e.preventDefault()},{passive:false});
+})();
 if(typeof panelSwipe==='function')panelSwipe('guaPanel',closeGua);
 syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua};
