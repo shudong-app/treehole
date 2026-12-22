@@ -673,7 +673,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v176</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v177</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3670,24 +3670,26 @@ b.addEventListener('touchmove',function(e){
 (function(){
  var sheet=document.getElementById('radioSheet'),nameEl=document.getElementById('radioChanName'),play=document.getElementById('radioPlay');
  var rcName=document.getElementById('rcName'),rcUrl=document.getElementById('rcUrl'),rcAdd=document.getElementById('rcAdd');
+ /* v177 添加页键盘：抬到键盘上方同时缩高到可视区，不整张顶出屏幕 */
+ function rcKbApply(){if(!sheet)return;var vv=window.visualViewport;if(!vv)return;
+   var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+   if(kb>80){sheet.style.bottom=kb+'px';
+     sheet.style.setProperty('height',Math.max(240,vv.height-12)+'px','important');
+     sheet.style.setProperty('max-height',Math.max(240,vv.height-12)+'px','important');
+     if(rcAdd)setTimeout(function(){rcAdd.scrollIntoView({block:'nearest'})},60);
+   }else rcKbReset();}
+ function rcKbReset(){if(!sheet)return;sheet.style.bottom='';
+   sheet.style.removeProperty('height');sheet.style.removeProperty('max-height');}
  [rcName,rcUrl].forEach(function(inp){
    if(!inp)return;inp.style.fontSize='16px';
    if(window.__kbAttach)window.__kbAttach(inp,sheet,null);
-   inp.addEventListener('focus',function(){[120,380,650].forEach(function(ms){setTimeout(function(){
-     var vv=window.visualViewport;
-     if(vv&&sheet)sheet.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';
-     if(rcAdd)rcAdd.scrollIntoView({block:'nearest'});
-   },ms)})});
+   inp.addEventListener('focus',function(){[120,380,650].forEach(function(ms){setTimeout(rcKbApply,ms)})});
    inp.addEventListener('blur',function(){setTimeout(function(){
-     if(document.activeElement!==rcName&&document.activeElement!==rcUrl&&sheet)sheet.style.bottom='';
+     if(document.activeElement!==rcName&&document.activeElement!==rcUrl)rcKbReset();
    },250)});
  });
  if(window.visualViewport)visualViewport.addEventListener('resize',function(){
-   if(!sheet)return;
-   if(document.activeElement===rcName||document.activeElement===rcUrl){
-     sheet.style.bottom=Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop)+'px';
-     if(rcAdd)rcAdd.scrollIntoView({block:'nearest'});
-   }
+   if(document.activeElement===rcName||document.activeElement===rcUrl)rcKbApply();
  });
  function setMedia(name,state){
    if(!('mediaSession' in navigator))return;
