@@ -1,4 +1,4 @@
-/* v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、猫说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -12,11 +12,11 @@ place();window.addEventListener('resize',place);
 /* 问候句只显示：捕获阶段拦截点击（qaDoor 每10分钟重设 onclick，拦截在父层最稳） */
 status.style.cursor='default';
 qa.addEventListener('click',function(e){if(e.target===status||status.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
-/* 猫说话气泡 */
+/* hark 说话气泡 */
 var bubble=document.createElement('div');bubble.id='petSay';
 bubble.style.cssText='position:absolute;left:50%;transform:translateX(-50%) translateY(4px);color:rgba(201,177,131,.85);font-size:'+CFG.font+'px;font-weight:300;letter-spacing:.14em;text-indent:.14em;white-space:nowrap;opacity:0;transition:opacity .6s ease,transform .6s ease;pointer-events:none;z-index:6';
 qa.insertBefore(bubble,cv);place();
-var LINES=['尾巴是我的枕头','他守夜，我守他','睡醒了再说','这里安静，我喜欢','梦里有鱼','别吵，我在听','爪子借你枕一下','夜里的话，轻一点','我陪他，也陪你','打个盹，马上好','耳朵动了，是听见了','蜷起来，世界就小了','有心事，慢慢说','我不问，你也不用答','月亮还没睡，我先睡','守着这里，很久了','醒着的时候，我也在','呼噜是我的回信','今天也辛苦了','坐一会儿吧'];
+var LINES=['我守夜，你睡吧','尾巴是我的枕头','睡醒了再说','这里安静，我喜欢','梦里有鱼','别吵，我在听','爪子借你枕一下','夜里的话，轻一点','我陪着你','打个盹，马上好','耳朵动了，是听见了','蜷起来，世界就小了','有心事，慢慢说','我不问，你也不用答','月亮还没睡，我先睡','守着这里，很久了','醒着的时候，我也在','呼噜是我的回信','今天也辛苦了','坐一会儿吧'];
 var DREAM=['Z','Z z','……鱼','Z','呼……','Z z z'];
 var sayT=0,lastLine=-1;
 function say(txt,force){if(!CFG.speak&&!force)return;bubble.textContent=txt;bubble.style.opacity='1';bubble.style.transform='translateX(-50%) translateY(0)';clearTimeout(sayT);sayT=setTimeout(function(){bubble.style.opacity='0';bubble.style.transform='translateX(-50%) translateY(4px)'},CFG.dur*1000)}
@@ -93,7 +93,7 @@ var cfgLoaded=false,cfgTry=0;
 function applyCfg(){if(CFG.lines&&CFG.lines.length)LINES=CFG.lines;if(CFG.dream&&CFG.dream.length)DREAM=CFG.dream;place()}
 function clamp(v,lo,hi,d){v=parseFloat(v);return isNaN(v)?d:Math.min(hi,Math.max(lo,v))}
 function parseCfg(m){
- if(m.pet_lines)CFG.lines=m.pet_lines.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+ if(m.pet_lines)CFG.lines=m.pet_lines.split('\n').map(function(x){return x.trim().replace('他守夜，我守他','我守夜，你睡吧').replace('我陪他，也陪你','我陪着你')}).filter(Boolean);
  if(m.pet_dream)CFG.dream=m.pet_dream.split('\n').map(function(x){return x.trim()}).filter(Boolean);
  if(m.pet_speak!=null)CFG.speak=m.pet_speak!=='0';
  if(m.pet_guide!=null)CFG.guide=m.pet_guide!=='0';
@@ -126,10 +126,10 @@ function fillAdmin(){if(!admFields)return;
  var lab='color:#a99f8d;font-size:13px;margin:18px 0 8px';
  var line='display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;color:#f3ead9';
  sec.innerHTML='<div class="adm-sub" style="margin-top:0">小猫</div>'
-  +'<div style="'+lab+'">白天台词（一行一句）</div><textarea id="petLines" rows="8" style="'+ta+'"></textarea>'
-  +'<div style="'+lab+'">夜里梦话（一行一句）</div><textarea id="petDream" rows="4" style="'+ta+'"></textarea>'
+  +'<div style="'+lab+'">hark 的话（白天，一行一句）</div><textarea id="petLines" rows="8" style="'+ta+'"></textarea>'
+  +'<div style="'+lab+'">hark 的梦话（夜里，一行一句）</div><textarea id="petDream" rows="4" style="'+ta+'"></textarea>'
   +'<div style="margin-top:10px">'
-  +'<div style="'+line+'"><span>猫说话</span><button type="button" id="petSpeak" style="background:none;border:0;color:#d4b475;font-size:15px;padding:4px 0">开</button></div>'
+  +'<div style="'+line+'"><span>hark 说话</span><button type="button" id="petSpeak" style="background:none;border:0;color:#d4b475;font-size:15px;padding:4px 0">开</button></div>'
   +'<div style="'+line+'"><span>首次「点我」引导</span><button type="button" id="petGuide" style="background:none;border:0;color:#d4b475;font-size:15px;padding:4px 0">开</button></div>'
   +'<div style="'+line+'"><span>说话间隔（秒，30–600）</span><input id="petInterval" type="number" min="30" max="600" style="'+inp+'"></div>'
   +'<div style="'+line+'"><span>显示时长（秒，2–10）</span><input id="petDur" type="number" min="2" max="10" style="'+inp+'"></div>'

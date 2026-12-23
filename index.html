@@ -640,6 +640,13 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 .sr-dot{width:8px;height:8px;border-radius:50%;flex:none}
 .sr-text{margin-top:7px;color:#e8e2d5;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .sr-empty{color:#6f6a61;font-size:14px;text-align:center;padding:44px 0}
+.sr-sec{display:flex;align-items:center;justify-content:space-between;color:#8f887d;font-size:12px;letter-spacing:.18em;padding:20px 2px 4px}
+.sr-sec button{border:0;background:none;color:#6f6a61;font-size:12px;letter-spacing:.1em;cursor:pointer;padding:6px 2px}
+.sr-recent{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #1d1d1d;background:none;color:#e8e2d5;cursor:pointer;padding:15px 2px;font:inherit;font-size:15px}
+.sr-recent svg{flex:none;color:#6f6a61}
+.sr-person{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #1d1d1d;background:none;color:#f3ead9;cursor:pointer;padding:15px 2px;font:inherit}
+.sr-person b{font-size:15px;font-weight:600}
+.sr-person .sr-go{margin-left:auto;color:#6f6a61;font-size:12px;letter-spacing:.1em}
 </style>
 </head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
@@ -782,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v225</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v226</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1686,21 +1693,28 @@ $('passList').onclick=async e=>{
 };
 $('adminLogout').onclick=async()=>{await sb.auth.signOut();sessionStorage.removeItem('treehole_code');location.reload()};
 
-/* v207 搜索独立页: 打开聚焦顶部输入框, 结果在面板内; 取消=清空关闭回原页, 右滑关闭保留关键词(红点提示, 同旧规矩) */
+/* v207 搜索独立页 + v226 优化: 自动聚焦/最近搜过/实时结果/人+帖子两段; 取消清空、右滑保留+红点不变 */
+function srRecent(){try{const a=JSON.parse(localStorage.getItem('th_search_recent')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x).slice(0,8):[]}catch(e){return[]}}
+window.__saveSearchRecent=function(){const q=$('search').value.trim();if(!q)return;const a=[q,...srRecent().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);try{localStorage.setItem('th_search_recent',JSON.stringify(a))}catch(e){}};
 window.__renderSearch=function(){
   const box=$('searchResults');if(!box)return;
   const q=$('search').value.trim().toLowerCase();
-  if(!q){box.innerHTML='';return}
+  if(!q){const a=srRecent();box.innerHTML=a.length?`<div class="sr-sec"><span>最近搜过</span><button type="button" data-sr-clear>清空</button></div>`+a.map(x=>`<button type="button" class="sr-recent" data-sr-recent="${esc(x)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(x)}</span></button>`).join(''):'';return}
   const posts=messages.filter(m=>(isAdmin||!m.is_hidden)).map(m=>({kind:'post',at:m.created_at,id:m.id,nick:m.nickname,uid:m.user_id,admin:m.is_admin,text:(m.content&&m.content!=='留声'?m.content:'')+(m.photo_path?' [照片]':'')+(m.audio_path?' [留声]':'')}));
   const pics=(typeof photos!=='undefined'?photos:[]).filter(x=>!messages.some(m=>m.photo_path===x.path)&&(x.status==='approved'||isAdmin||x.user_id===user.id)&&((x.caption||'').toLowerCase().includes(q)||x.nickname.toLowerCase().includes(q))).map(x=>({kind:'photo',at:x.created_at,id:x.id,nick:x.nickname,uid:x.user_id,admin:x.is_admin,text:(x.caption||'[照片]')}));
   const items=[...posts,...pics].sort((a,b)=>b.at.localeCompare(a.at));
-  box.innerHTML=items.length?items.map(it=>`<button type="button" class="sr-item" data-sr="${it.kind}:${it.id}"><span class="sr-meta"><span class="sr-dot" style="background:${nickColor(it.uid)}"></span><b>${esc(it.nick)}</b>${sealHtml(it.admin)}<time>${when(it.at)}</time></span><span class="sr-text">${esc(it.text||'[照片]')}</span></button>`).join(''):'<div class="sr-empty">没有找到</div>';
+  const people=[];const seen=new Set();
+  [...posts,...pics].forEach(it=>{if(it.uid&&it.uid!==user.id&&!seen.has(it.uid)&&(it.nick||'').toLowerCase().includes(q)){seen.add(it.uid);people.push(it)}});
+  if(user.id!==ECHO_ID&&'hark'.includes(q)&&!seen.has(ECHO_ID))people.unshift({uid:ECHO_ID,nick:'hark',admin:false});
+  if(!items.length&&!people.length){box.innerHTML='<div class="sr-empty">没有找到</div>';return}
+  box.innerHTML=(people.length?`<div class="sr-sec"><span>人</span></div>`+people.map(it=>`<button type="button" class="sr-person" data-sr-person="${it.uid}" data-nick="${esc(it.nick)}"><span class="sr-dot" style="background:${nickColor(it.uid)}"></span><b>${esc(it.nick)}</b>${sealHtml(it.admin)}<span class="sr-go">私信 ›</span></button>`).join(''):'')
+    +(items.length?`<div class="sr-sec"><span>帖子</span></div>`+items.map(it=>`<button type="button" class="sr-item" data-sr="${it.kind}:${it.id}"><span class="sr-meta"><span class="sr-dot" style="background:${nickColor(it.uid)}"></span><b>${esc(it.nick)}</b>${sealHtml(it.admin)}<time>${when(it.at)}</time></span><span class="sr-text">${esc(it.text||'[照片]')}</span></button>`).join(''):'');
 };
-function openSearch(){$('searchPanel').classList.add('open');document.body.classList.add('searching');syncBodyLock();if(window.__renderSearch)window.__renderSearch();setTimeout(()=>$('search').focus({preventScroll:true}),60)}
+function openSearch(){$('searchPanel').classList.add('open');document.body.classList.add('searching');syncBodyLock();if(window.__renderSearch)window.__renderSearch();$('search').focus({preventScroll:true});requestAnimationFrame(()=>$('search').focus({preventScroll:true}))}
 function closeSearchPanel(clear){
   $('search').blur();
   if(clear){$('search').value='';$('searchBox').classList.remove('has-text');setNavBadge('navSearch',0);load()}
-  else{setNavBadge('navSearch',$('search').value.trim()?1:0);const bd=$('navSearch').querySelector('.nav-badge');if(bd)bd.textContent=''}
+  else{window.__saveSearchRecent();setNavBadge('navSearch',$('search').value.trim()?1:0);const bd=$('navSearch').querySelector('.nav-badge');if(bd)bd.textContent=''}
   $('searchPanel').classList.remove('open');document.body.classList.remove('searching');
   $('searchPanel').style.height='';$('searchPanel').style.top='';syncBodyLock();
 }
@@ -1710,8 +1724,12 @@ $('navSearch').onclick=openSearch;
 $('searchCancel').onclick=e=>{e.preventDefault();closeSearchPanel(true)};
 $('searchClear').onclick=e=>{e.preventDefault();$('search').value='';$('searchBox').classList.remove('has-text');if(window.__renderSearch)window.__renderSearch();load();$('search').focus()};
 $('search').addEventListener('input',()=>{$('searchBox').classList.toggle('has-text',!!$('search').value);if(!$('search').value.trim()&&window.__renderSearch)window.__renderSearch()});
-$('search').addEventListener('keydown',e=>{if(e.key==='Escape')closeSearchPanel(true);if(e.key==='Enter')$('search').blur()});
-$('searchResults').onclick=e=>{const b=e.target.closest('[data-sr]');if(!b)return;const i=b.dataset.sr.indexOf(':');$('search').blur();openDetail(b.dataset.sr.slice(0,i),b.dataset.sr.slice(i+1))};
+$('search').addEventListener('keydown',e=>{if(e.key==='Escape')closeSearchPanel(true);if(e.key==='Enter'){window.__saveSearchRecent();$('search').blur()}});
+$('searchResults').onclick=e=>{
+  if(e.target.closest('[data-sr-clear]')){try{localStorage.removeItem('th_search_recent')}catch(err){}window.__renderSearch();$('search').focus();return}
+  const r=e.target.closest('[data-sr-recent]');if(r){$('search').value=r.dataset.srRecent;$('searchBox').classList.add('has-text');window.__saveSearchRecent();msgLimit=100;load();$('search').focus();return}
+  const per=e.target.closest('[data-sr-person]');if(per){window.__saveSearchRecent();const uid=per.dataset.srPerson,nick=per.dataset.nick;closeSearchPanel(false);if(uid===ECHO_ID)openEchoDm();else openDmThread(uid,nick);return}
+  const b=e.target.closest('[data-sr]');if(!b)return;window.__saveSearchRecent();const i=b.dataset.sr.indexOf(':');$('search').blur();openDetail(b.dataset.sr.slice(0,i),b.dataset.sr.slice(i+1))};
 
 
 $('closeLogin').onclick=()=>$('loginPanel').classList.remove('open');
@@ -4509,8 +4527,8 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v225"></script>
-<script src="./radio-sleep.js?v225"></script>
-<script src="./pet.js?v225"></script>
-<script src="./qian.js?v225"></script>
+<script src="./bgm.js?v226"></script>
+<script src="./radio-sleep.js?v226"></script>
+<script src="./pet.js?v226"></script>
+<script src="./qian.js?v226"></script>
 </body></html>
