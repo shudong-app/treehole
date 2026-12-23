@@ -1,0 +1,230 @@
+/* 树洞帖子 BGM v194（独立文件，不进单文件 index.html）
+   歌单：Kevin MacLeod (incompetech.com)，Creative Commons BY 授权，署名见选歌面板底部。
+   曲目存 Supabase photos 桶 bgm/ 前缀，签名链接播放；帖子 messages.bgm 存曲目 id。
+   旧规则核对（rules-map.md）：只动发布面板(sheet 区)与详情页(detail 区)；
+   不碰电台/键盘/口令/hark/私信/管理员/暗号区，不删承重节点，不加全局隐藏，
+   不拦截旧入口点击（只监听自有按钮与面板 class 变化），不改层级。
+   降级：bgm.sql 未跑时，映射查询失败自动吞掉，普通发帖/看帖不受影响。 */
+(function () {
+  'use strict';
+  var SONGS = [
+    { id: 'bgm01', name: '夜里冥想', orig: 'Meditation Impromptu 01' },
+    { id: 'bgm02', name: '慢慢呼吸', orig: 'Meditation Impromptu 02' },
+    { id: 'bgm03', name: '安静下来', orig: 'Meditation Impromptu 03' },
+    { id: 'bgm04', name: '萨蒂 · 慢板', orig: 'Gymnopedie No 1' },
+    { id: 'bgm05', name: '疗愈', orig: 'Healing' },
+    { id: 'bgm06', name: '浮空之城', orig: 'Floating Cities' },
+    { id: 'bgm07', name: '安静的荒原', orig: 'Peaceful Desolation' },
+    { id: 'bgm08', name: '长音', orig: 'Long Note One' },
+    { id: 'bgm09', name: '风吹过', orig: 'Windswept' },
+    { id: 'bgm10', name: '霜之圆舞', orig: 'Frost Waltz' }
+  ];
+  var byId = {}; SONGS.forEach(function (s) { byId[s.id] = s; s.path = 'bgm/' + s.id + '.mp3'; });
+  var $ = function (id) { return document.getElementById(id); };
+  var signedUrls = {}, signedAt = 0, mapCache = null, mapAt = 0;
+  var audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0.45;
+  var preview = new Audio(); preview.loop = true; preview.volume = 0.45;
+  var curPostId = null, curSongId = null, wantPlay = false;
+  var muted = false; try { muted = localStorage.getItem('th_bgm_muted') === '1'; } catch (e) {}
+
+  var style = document.createElement('style');
+  style.textContent =
+    '#bgmBtn{color:#b9c1ba}#bgmBtn.on{color:#dfc28c}' +
+    '#bgmPicker{display:none;padding:10px 0 4px}' +
+    '#bgmPicker.open{display:block}' +
+    '#bgmPicker .bgm-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:#f3ead9;font-size:15px;padding:11px 2px;cursor:pointer;text-align:left}' +
+    '#bgmPicker .bgm-row .bgm-mark{color:#dfc28c;font-size:13px;min-width:18px;text-align:right}' +
+    '#bgmPicker .bgm-row.sel{color:#dfc28c}' +
+    '#bgmPicker .bgm-none{color:#7d776d}' +
+    '#bgmPicker .bgm-credit{color:#5c554b;font-size:11px;padding:10px 2px 2px}' +
+    '#bgmMute{border:0;background:none;color:#7d776d;font-size:17px;cursor:pointer;padding:8px 10px;line-height:1;min-width:36px}' +
+    '#bgmMute.on{color:#dfc28c}';
+  document.head.appendChild(style);
+
+  function sbRef() { try { return (typeof sb !== 'undefined') ? sb : null; } catch (e) { return null; } }
+
+  function signAll(force) {
+    var client = sbRef(); if (!client) return Promise.resolve(false);
+    if (!force && signedAt && Date.now() - signedAt < 50 * 60 * 1000 && Object.keys(signedUrls).length) return Promise.resolve(true);
+    var paths = SONGS.map(function (s) { return s.path; });
+    return client.storage.from('photos').createSignedUrls(paths, 3600).then(function (r) {
+      var ok = false;
+      (r.data || []).forEach(function (d, i) { if (d && d.signedUrl) { signedUrls[paths[i]] = d.signedUrl; ok = true; } });
+      if (ok) signedAt = Date.now();
+      return ok;
+    }).catch(function () { return false; });
+  }
+
+  function fetchMap(force) {
+    var client = sbRef(); if (!client) return Promise.resolve(null);
+    if (!force && mapCache && Date.now() - mapAt < 60000) return Promise.resolve(mapCache);
+    return client.from('messages').select('id,bgm').not('bgm', 'is', null).limit(500).then(function (r) {
+      if (r.error) return null; /* bgm.sql 未跑：降级，不报错 */
+      var m = {}; (r.data || []).forEach(function (row) { if (byId[row.bgm]) m[row.id] = row.bgm; });
+      mapCache = m; mapAt = Date.now(); return m;
+    }).catch(function () { return null; });
+  }
+
+  /* ---------- 发布面板：选歌 ---------- */
+  function clearSel() {
+    window.__bgmSel = null; preview.pause(); preview.removeAttribute('src');
+    var btn = $('bgmBtn'); if (btn) btn.classList.remove('on');
+    document.querySelectorAll('#bgmPicker .bgm-row').forEach(function (r) {
+      r.classList.remove('sel'); var mk = r.querySelector('.bgm-mark'); if (mk) mk.textContent = '';
+    });
+  }
+  function selectSong(id) {
+    if (window.__bgmSel === id) { clearSel(); return; }
+    window.__bgmSel = id;
+    var btn = $('bgmBtn'); if (btn) btn.classList.add('on');
+    document.querySelectorAll('#bgmPicker .bgm-row').forEach(function (r) {
+      var on = r.dataset.bgm === id; r.classList.toggle('sel', on);
+      var mk = r.querySelector('.bgm-mark'); if (mk) mk.textContent = on ? '♪' : '';
+    });
+    signAll(false).then(function () {
+      if (window.__bgmSel !== id) return;
+      var url = signedUrls[byId[id].path];
+      if (url) { preview.src = url; preview.play().catch(function () {}); }
+    });
+  }
+  function initPicker() {
+    var sheet = $('sheet'), voiceBox = $('voiceBox');
+    if (!sheet || !voiceBox || $('bgmPicker')) return;
+    var picker = document.createElement('div'); picker.id = 'bgmPicker';
+    picker.innerHTML = '<button type="button" class="bgm-row bgm-none" data-bgm=""><span>不配音乐</span><span class="bgm-mark"></span></button>' +
+      SONGS.map(function (s) {
+        return '<button type="button" class="bgm-row" data-bgm="' + s.id + '"><span>' + s.name + '</span><span class="bgm-mark"></span></button>';
+      }).join('') +
+      '<div class="bgm-credit">音乐 Kevin MacLeod · incompetech.com（CC BY）</div>';
+    voiceBox.parentNode.insertBefore(picker, voiceBox.nextSibling);
+
+    var footLeft = document.querySelector('#sheet .sheet-foot span');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'bgmBtn'; btn.className = 'mic-btn'; btn.setAttribute('aria-label', '配乐');
+    btn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    if (footLeft) footLeft.appendChild(btn);
+
+    /* 保住键盘焦点：与发布钮 mousedown preventDefault 同一先例，不与键盘模块对抗 */
+    [btn, picker].forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    });
+    btn.addEventListener('click', function () {
+      var open = picker.classList.toggle('open');
+      if (open) signAll(false);
+      if (!open) preview.pause();
+    });
+    picker.addEventListener('click', function (e) {
+      var row = e.target.closest('.bgm-row'); if (!row) return;
+      if (!row.dataset.bgm) { clearSel(); picker.classList.remove('open'); return; }
+      selectSong(row.dataset.bgm);
+    });
+    /* 明确取消（点遮罩/×）清选择；发布成功后 sheet 关闭且正文已清，也清 */
+    ['backdrop', 'sheetClose'].forEach(function (id) {
+      var el = $(id); if (el) el.addEventListener('click', function () { clearSel(); picker.classList.remove('open'); });
+    });
+    new MutationObserver(function () {
+      if (!sheet.classList.contains('open')) {
+        preview.pause(); picker.classList.remove('open');
+        var c = $('content'); if (c && !c.value.trim()) clearSel();
+      }
+    }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ---------- 详情页：自动播 / 退出停 / 静音键 ---------- */
+  function muteBtn() {
+    var head = document.querySelector('#detailPanel .pf-head');
+    if (!head) return null;
+    var b = $('bgmMute');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'bgmMute';
+      b.setAttribute('aria-label', '背景音乐开关'); b.textContent = '♪'; b.style.display = 'none';
+      var slot = head.querySelector('span'); if (slot) slot.replaceWith(b); else head.appendChild(b);
+      b.addEventListener('click', function () {
+        if (!curSongId) return;
+        if (!audio.paused) {
+          audio.pause(); wantPlay = false; muted = true;
+          try { localStorage.setItem('th_bgm_muted', '1'); } catch (e) {}
+        } else {
+          muted = false; wantPlay = true;
+          try { localStorage.setItem('th_bgm_muted', '0'); } catch (e) {}
+          playCur();
+        }
+        syncMuteBtn();
+      });
+    }
+    return b;
+  }
+  function syncMuteBtn() {
+    var b = muteBtn(); if (!b) return;
+    b.style.display = curSongId ? '' : 'none';
+    b.classList.toggle('on', !!curSongId && !audio.paused);
+    b.style.textDecoration = (curSongId && audio.paused) ? 'line-through' : '';
+  }
+  function playCur() {
+    if (!curSongId) return;
+    var url = signedUrls[byId[curSongId].path];
+    if (!url) { signAll(true).then(function () { if (wantPlay) playCur(); }); return; }
+    if (audio.src !== url) audio.src = url;
+    audio.play().then(syncMuteBtn).catch(function () { syncMuteBtn(); /* 自动播被拦：静音键点一下播 */ });
+  }
+  function stopBgm() {
+    wantPlay = false; curPostId = null; curSongId = null;
+    audio.pause(); try { audio.currentTime = 0; } catch (e) {}
+    syncMuteBtn();
+  }
+  function detailState() {
+    try { return (typeof detail !== 'undefined') ? detail : null; } catch (e) { return null; }
+  }
+  function syncDetail() {
+    var panel = $('detailPanel'); if (!panel) return;
+    if (!panel.classList.contains('open')) { if (curPostId) stopBgm(); return; }
+    var d = detailState();
+    if (!d || d.type !== 'post') { if (curPostId) stopBgm(); return; }
+    if (d.id === curPostId) { syncMuteBtn(); return; }
+    curPostId = d.id; curSongId = null; wantPlay = false; audio.pause(); syncMuteBtn();
+    fetchMap(false).then(function (m) {
+      if (curPostId !== d.id) return;
+      var song = m && m[d.id];
+      if (!song && (!m || Date.now() - mapAt > 5000)) {
+        return fetchMap(true).then(function (m2) {
+          if (curPostId !== d.id) return;
+          song = m2 && m2[d.id]; if (song) startSong(song);
+        });
+      }
+      if (song) startSong(song);
+    });
+  }
+  function startSong(song) {
+    curSongId = song; wantPlay = !muted; syncMuteBtn();
+    if (wantPlay) playCur();
+  }
+  function initDetail() {
+    var panel = $('detailPanel'); if (!panel) return;
+    new MutationObserver(syncDetail).observe(panel, { attributes: true, attributeFilter: ['class'] });
+    var body = $('detailBody');
+    if (body) new MutationObserver(syncDetail).observe(body, { childList: true });
+    var dm = $('dmPanel');
+    if (dm) new MutationObserver(function () {
+      if (dm.classList.contains('open')) { audio.pause(); syncMuteBtn(); }
+      else if (curSongId && wantPlay) playCur();
+    }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function init() {
+    initPicker(); initDetail(); muteBtn();
+    /* 进门后预签名，详情打开时同步 play()，保住 iOS 手势上下文 */
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var gate = $('gate');
+      if (sbRef() && (!gate || !gate.classList.contains('open'))) {
+        signAll(false).then(function (ok) { if (ok) { clearInterval(t); fetchMap(false); } });
+      }
+      if (tries > 60) clearInterval(t);
+    }, 2000);
+    setInterval(function () { if (signedAt) signAll(false); }, 10 * 60 * 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm };
+})();

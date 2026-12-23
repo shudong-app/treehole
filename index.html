@@ -759,7 +759,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v193</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v194</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1086,6 +1086,7 @@ $('form').onsubmit=async e=>{
     const row={user_id:user.id,nickname,gender:'secret',content:content||(pendingVoice&&!pendingFile?'留声':''),is_admin:isAdmin};
     if(photoPath){row.photo_path=photoPath;row.photo_status='approved'}
     if(audioPath){row.audio_path=audioPath;row.audio_dur=pendingVoice.dur}
+    if(window.__bgmSel)row.bgm=window.__bgmSel;
     let ins=await sb.from('messages').insert(row);
     if(ins.error&&!row.content){row.content=' ';ins=await sb.from('messages').insert(row)}
     if(ins.error)throw ins.error;committed=true;
@@ -4382,4 +4383,5 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
+<script src="./bgm.js?v194"></script>
 </body></html>
