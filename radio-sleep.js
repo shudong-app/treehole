@@ -1,4 +1,4 @@
-/* v214 耳机页助眠优化（独立文件，删 index 引用即回滚）
+/* v215 耳机页：左右滑切分类/正在播居中/自然声6个（v214 助眠优化续）（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -19,7 +19,13 @@ var SLEEP_EXTRA=[
  {name:'氛围二台',url:'https://ice.somafm.com/groovesalad2-128-mp3',key:'groovesalad2'},
  {name:'氛围经典',url:'https://ice.somafm.com/gsclassic-128-mp3',key:'gsclassic'},
  {name:'夜流',url:'https://ice.somafm.com/fluid-128-mp3',key:'fluid'},
- {name:'柔声',url:'https://ice.somafm.com/lush-128-mp3',key:'lush'}
+ {name:'柔声',url:'https://ice.somafm.com/lush-128-mp3',key:'lush'},
+ {name:'雨声',url:'./sleep/rain.mp3',key:'sleep/rain',nat:1},
+ {name:'海浪',url:'./sleep/ocean.mp3',key:'sleep/ocean',nat:1},
+ {name:'篝火',url:'./sleep/fire.mp3',key:'sleep/fire',nat:1},
+ {name:'夜虫',url:'./sleep/crickets.mp3',key:'sleep/crickets',nat:1},
+ {name:'风声',url:'./sleep/wind.mp3',key:'sleep/wind',nat:1},
+ {name:'远雷',url:'./sleep/thunder.mp3',key:'sleep/thunder',nat:1}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
@@ -28,7 +34,7 @@ var CATS=[['all','全部'],['sleep','助眠'],['music','音乐'],['radio','电�
 
 function catOf(c){
  var n=(c.name||'')+' '+(c.url||'');
- if(/氛围|深空|沉眠|迷雾|夜行|空间站|休斯顿|助眠|雨声|篝火|海浪|白噪音|星云|深夜|暗夜|夜流|柔声|dronezone|deepspaceone|groovesalad|spacestation|missioncontrol|dz2|synphaera|n5md|darkzone|gsclassic|fluid|lush/i.test(n))return'sleep';
+ if(/氛围|深空|沉眠|迷雾|夜行|空间站|休斯顿|助眠|雨声|篝火|海浪|白噪音|夜虫|风声|远雷|星云|深夜|暗夜|夜流|柔声|dronezone|deepspaceone|groovesalad|spacestation|missioncontrol|dz2|synphaera|n5md|darkzone|gsclassic|fluid|lush|sleep\//i.test(n))return'sleep';
  if(/爵士|古典|流行|民谣|女声|灵魂|独立|八零|旧时光|音乐|文艺|jazz|classical/i.test(n))return'music';
  return'radio';
 }
@@ -41,10 +47,10 @@ var st=document.createElement('style');
 st.textContent=
 '#radioSheet.rs-on{display:flex!important;flex-direction:column!important;overflow:hidden!important}'+
 '#radioSheet.rs-on>div{height:auto!important;max-height:none!important}'+
-'#radioSheet .rs-head{flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 2px 14px;cursor:pointer}'+
+'#radioSheet .rs-head{flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2px 2px 14px;cursor:pointer}'+
 '#radioSheet .rs-now{font-size:20px;font-weight:300;letter-spacing:2px;color:#e8c98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
 '#radioSheet .rs-now.idle{color:#7d776d}'+
-'#radioSheet .rs-wave{display:flex;align-items:flex-end;gap:3px;height:16px;flex:none;margin-left:14px}'+
+'#radioSheet .rs-wave{display:flex;align-items:flex-end;gap:3px;height:16px;flex:none}'+'#radioSheet .rs-head .rs-wave{margin:8px auto 0;justify-content:center}'+'#radioSheet #radioList .rs-wave{margin-left:14px}'+'#radioSheet .rs-scroll{transition:opacity .18s ease}'+
 '#radioSheet .rs-wave i{width:3px;height:4px;border-radius:2px;background:#c9b183;opacity:.35}'+
 '#radioSheet .rs-wave.on i{opacity:1;animation:rsWave 1s ease-in-out infinite alternate}'+
 '#radioSheet .rs-wave.on i:nth-child(2){animation-delay:.15s}#radioSheet .rs-wave.on i:nth-child(3){animation-delay:.3s}#radioSheet .rs-wave.on i:nth-child(4){animation-delay:.45s}'+
@@ -134,7 +140,7 @@ function drawList(){
   var row=document.createElement('div');
   row.innerHTML='<span class="rs-nm'+(cur?' cur':'')+'">'+esc(c.name)+'</span>'
    +(cur?'<span class="rs-wave on"><i></i><i></i><i></i><i></i></span>'
-        :'<span class="rs-tag">'+catName(catOf(c))+'</span>');
+        :'<span class="rs-tag">'+(c.nat?'自然':catName(catOf(c)))+'</span>');
   row.onclick=function(){playChan(c)};
   list.appendChild(row);
  });
@@ -144,7 +150,7 @@ function withSleepExtra(data){
  var out=(data||[]).slice();
  SLEEP_EXTRA.forEach(function(x){
   if(!out.some(function(c){return new RegExp('[/-]'+x.key+'(-|/|$)').test(c.url||'')}))
-   out.push({name:x.name,url:x.url,sort:999});
+   out.push({name:x.name,url:x.url,sort:999,nat:!!x.nat});
  });
  return out;
 }
@@ -216,6 +222,65 @@ setInterval(function(){
  }
  if(sheet.style.transform.indexOf('105%')<0)drawHead();
 },1000);
+
+/* 自然声循环：电台 audio 在闭包内未暴露，借 play 钩子捕获实例。
+   __radioPlayUrl 同步触发 audio.play()，pendingLoop 只作用于紧随的那次 play，
+   不碰 bgm/留声的 audio；切普通频道恢复 loop=false，暂停/继续 loop 保持。 */
+var pendingLoop=null,radioAudio=null;
+var origAudioPlay=HTMLAudioElement.prototype.play;
+HTMLAudioElement.prototype.play=function(){
+ if(pendingLoop!==null){radioAudio=this;this.loop=pendingLoop;pendingLoop=null}
+ return origAudioPlay.apply(this,arguments);
+};
+var origPlay2=window.__radioPlayUrl;
+if(origPlay2)window.__radioPlayUrl=function(name,sub,url){
+ pendingLoop=/\/sleep\/[a-z]+\.mp3/.test(url||'');
+ origPlay2(name,sub,url);
+ if(pendingLoop!==null){ /* play 未同步发生（异常路径）：直接改已捕获实例 */
+  if(radioAudio)radioAudio.loop=pendingLoop;
+  pendingLoop=null;
+ }
+};
+
+/* 左右滑切分类：横向占优（dx>72 且 dx>|dy|*1.4，同 v208）才切；
+   竖向滚动与下拉关闭（手指落下列表顶部才触发）不抢。切后内容淡入、标签同步，
+   到头不循环。横向锁定后 preventDefault 并复位下拉位移，滑后抑制误点。 */
+var swX=null,swY=0,swLock=false,swMoved=false;
+function switchCat(dir){
+ var idx=CATS.findIndex(function(c){return c[0]===curCat});
+ var next=idx+dir;
+ if(next<0||next>=CATS.length)return;
+ curCat=CATS[next][0];scroll.scrollTop=0;
+ scroll.style.opacity='0';
+ drawList();
+ requestAnimationFrame(function(){scroll.style.opacity='1'});
+}
+sheet.addEventListener('touchstart',function(e){
+ if(e.touches.length!==1){swX=null;return}
+ swX=e.touches[0].clientX;swY=e.touches[0].clientY;swLock=false;swMoved=false;
+},{passive:true});
+sheet.addEventListener('touchmove',function(e){
+ if(swX===null||e.touches.length!==1)return;
+ var dx=e.touches[0].clientX-swX,dy=e.touches[0].clientY-swY;
+ if(!swLock&&Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)*1.4)swLock=true;
+ if(swLock){
+  e.preventDefault();
+  if(sheet.style.transform&&sheet.style.transform.indexOf('translateY(105%')<0)
+   sheet.style.transform='translateY(0)';
+  if(Math.abs(dx)>72&&Math.abs(dx)>Math.abs(dy)*1.4&&!swMoved){
+   swMoved=true;switchCat(dx<0?1:-1);
+  }
+ }
+},{passive:false});
+sheet.addEventListener('touchend',function(){
+ if(swMoved){
+  var kill=function(ev){ev.stopPropagation();ev.preventDefault();
+   document.removeEventListener('click',kill,true)};
+  document.addEventListener('click',kill,true);
+  setTimeout(function(){document.removeEventListener('click',kill,true)},350);
+ }
+ swX=null;swLock=false;
+},{passive:true});
 
 render();
 })();
