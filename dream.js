@@ -10,7 +10,7 @@ if($('dreamEntry'))return;
 
 /* 入口：插在猫日记之前，显隐跟随 pet.js 守门（观察 guaEntry 样式同步），夜里永不出 */
 var guaBtn=$('guaEntry');if(!guaBtn)return;
-var entry=document.createElement('button');entry.type='button';entry.id='dreamEntry';entry.textContent='说梦';
+var entry=document.createElement('button');entry.type='button';entry.id='dreamEntry';entry.textContent='说　梦';
 entry.style.cssText='display:none;margin:-6px auto 0;border:0;background:none;color:rgba(201,177,131,.78);font-size:13px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px;transition:opacity .5s ease;opacity:0';
 var boxBtn=$('boxEntry');
 guaBtn.parentNode.insertBefore(entry,boxBtn||guaBtn.nextSibling);
