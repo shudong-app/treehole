@@ -782,7 +782,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v209</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v210</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -1050,7 +1050,7 @@ fab.onclick=()=>setOpen(!sheet.classList.contains('open'));
 const clearPending=()=>{pendingFile=null;$('photoFile').value='';$('photoPreviewWrap').style.display='none';$('photoPreview').style.display='none';$('photoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('videoPreview').removeAttribute('src');$('caption').style.display='none';$('caption').value='';$('content').style.display='';document.querySelector('.chars').style.visibility='';$('send').disabled=false;$('send').textContent='发布'};
 backdrop.onclick=()=>{setOpen(false);clearPending()};$('sheetClose').onclick=()=>{document.activeElement&&document.activeElement.blur();setTimeout(()=>{setOpen(false);clearPending()},50)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
-// 面板贴合键盘高度；关闭只由×/遮罩/Esc触发，失焦只收键盘（v209）
+// 面板贴合键盘高度；关闭由×/遮罩/Esc/键盘完成触发，点空白无变化（v210）
 if(window.visualViewport){
   const fit=()=>{const vv=window.visualViewport;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
     document.documentElement.style.setProperty('--vv-top',vv.offsetTop+'px');
@@ -1096,7 +1096,30 @@ if(window.visualViewport){
 }
 $('send').addEventListener('mousedown',e=>e.preventDefault());
 ['content','caption'].forEach(id=>window.__kbAttach&&window.__kbAttach($(id),sheet,document.querySelector('#sheet .sheet-foot')));['content','caption'].forEach(id=>window.__taGuard&&window.__taGuard($(id),185));window.__taGuard&&window.__taGuard($('qaText'),160);window.__taGuard&&window.__taGuard($('dmText'),160);
-/* v209: 正文失焦只收键盘不关发布页（点空白/键盘完成面板留，关闭走×）；旧 blur 关面板逻辑已删 */
+/* v210 发布页三态（覆盖 v209 失焦不关）：点空白无变化键盘不收；键盘「完成」关页留草稿；×关页。
+   区分原理：点空白/按钮/输入框必先有页面内 pointerdown，键盘「完成」（及下滑收键盘）
+   没有页面内触摸、只有 blur。故空白触摸 preventDefault 保焦点；blur 且近 700ms 无页面内
+   触摸、焦点未转到页内其它输入框，才判为键盘完成→关页（不 clearPending，草稿/照片/选歌保留）。
+   程序化 blur（点麦克风/照片/配乐/昵称/×）都紧跟页面内触摸，不误关；三界面互斥不变。 */
+(()=>{let lastTap=0;
+  const blank=e=>!e.target.closest('button,input,textarea,select,a,label,[contenteditable],#bgmPicker,#voiceBox,#photoPreviewWrap,#videoPreview');
+  ['pointerdown','touchstart','mousedown'].forEach(ev=>sheet.addEventListener(ev,e=>{
+    lastTap=Date.now();
+    const ae=document.activeElement;
+    if(sheet.classList.contains('open')&&ae&&sheet.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&blank(e))e.preventDefault();
+  },{passive:false}));
+  ['content','caption'].forEach(id=>$(id).addEventListener('blur',e=>{
+    if(e.relatedTarget&&sheet.contains(e.relatedTarget))return;
+    setTimeout(()=>{
+      if(!sheet.classList.contains('open'))return;
+      if(Date.now()-lastTap<700)return;
+      const ae=document.activeElement;
+      if(ae&&sheet.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+      localStorage.setItem('treehole_draft',$('content').value);
+      setOpen(false);
+    },80);
+  }));
+})();
 $('content').oninput=()=>{$('chars').textContent=$('content').value.length;document.querySelector('.chars').classList.toggle('warn',$('content').value.length>270);localStorage.setItem('treehole_draft',$('content').value)};
 $('form').onsubmit=async e=>{
   e.preventDefault();
@@ -4446,5 +4469,5 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v209"></script>
+<script src="./bgm.js?v210"></script>
 </body></html>
