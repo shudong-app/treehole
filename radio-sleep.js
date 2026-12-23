@@ -20,12 +20,12 @@ var SLEEP_EXTRA=[
  {name:'氛围经典',url:'https://ice.somafm.com/gsclassic-128-mp3',key:'gsclassic'},
  {name:'夜流',url:'https://ice.somafm.com/fluid-128-mp3',key:'fluid'},
  {name:'柔声',url:'https://ice.somafm.com/lush-128-mp3',key:'lush'},
- {name:'雨声',url:'./sleep/rain.mp3',key:'sleep/rain',nat:1},
- {name:'海浪',url:'./sleep/ocean.mp3',key:'sleep/ocean',nat:1},
- {name:'篝火',url:'./sleep/fire.mp3',key:'sleep/fire',nat:1},
- {name:'夜虫',url:'./sleep/crickets.mp3',key:'sleep/crickets',nat:1},
- {name:'风声',url:'./sleep/wind.mp3',key:'sleep/wind',nat:1},
- {name:'远雷',url:'./sleep/thunder.mp3',key:'sleep/thunder',nat:1}
+ {name:'雨声',url:new URL('./sleep/rain.mp3',location.href).href,key:'sleep/rain',nat:1},
+ {name:'海浪',url:new URL('./sleep/ocean.mp3',location.href).href,key:'sleep/ocean',nat:1},
+ {name:'篝火',url:new URL('./sleep/fire.mp3',location.href).href,key:'sleep/fire',nat:1},
+ {name:'夜虫',url:new URL('./sleep/crickets.mp3',location.href).href,key:'sleep/crickets',nat:1},
+ {name:'风声',url:new URL('./sleep/wind.mp3',location.href).href,key:'sleep/wind',nat:1},
+ {name:'远雷',url:new URL('./sleep/thunder.mp3',location.href).href,key:'sleep/thunder',nat:1}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
@@ -92,7 +92,7 @@ sheet.appendChild(scroll);sheet.appendChild(timer);
 
 var curCat='all',chans=[],timerMin=0,timerEnd=0,timerArmed=false,wasPlaying=false;
 
-function recentList(){try{return JSON.parse(localStorage.getItem('th_radio_recent')||'[]')}catch(e){return[]}}
+function recentList(){try{return JSON.parse(localStorage.getItem('th_radio_recent')||'[]').map(function(x){if(x&&x.url&&x.url.indexOf('./')===0)x.url=new URL(x.url,location.href).href;return x})}catch(e){return[]}}
 function pushRecent(name,url){
  if(!name||!url)return;
  var r=recentList().filter(function(x){return x.url!==url});
