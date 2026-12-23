@@ -1,4 +1,4 @@
-/* v239 电台探头整猫倾斜（哥哥批准）：弃用 v238 cat-head.png 提取图（硬裁不自然），改回整猫 cat.png。
+/* v240 修探头串页：切页/滑页/点猫跳转立即藏，只在电台页探。v239 电台探头整猫倾斜（哥哥批准）：弃用 v238 cat-head.png 提取图（硬裁不自然），改回整猫 cat.png。
    hark 串门电台页，从右边缘探出半个头+两耳间背部线条，探出时慢慢斜12度（头歪、耳朵朝里，偷听感），
    停3秒耳朵抖一下（原动画扭曲同 pet.js），缩回时摆正。爪子在头左下方，靠斜向渐隐沉进黑底藏住，不硬裁。
    独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位（#radioBox>* 全局隐藏规则管不到），
@@ -7,7 +7,7 @@
    间隔 settings pet_peek（秒，0关，默认45），管理员「小猫」页可改。点猫跳 hark 页。只在电台页可见时跑。 */
 (function(){
 if(document.getElementById('peekCat'))return;
-var interval=45,loaded=false,tryAt=0,timer=0,peeking=false;
+var interval=45,loaded=false,tryAt=0,timer=0,peeking=false,peekTimers=[];
 var wrap=document.createElement('div');wrap.id='peekCat';
 wrap.setAttribute('aria-label','hark 来探头，点他去 hark 页');
 /* 整猫510x308，显示122x74（同 hark 页猫宽）；藏起右移132px全在屏外，探出右移80px露约42px。
@@ -69,20 +69,42 @@ function radioVisible(){
  if(sheet&&sheet.style.transform.indexOf('105%')<0&&sheet.style.transform!=='')return false;
  return true;
 }
+function hideNow(){ /* 切页/滑页/跳转立即藏，不串到帖子页/hark页 */
+ peekTimers.forEach(clearTimeout);peekTimers=[];
+ wrap.style.transition='none';
+ wrap.style.transform='translateX(132px) rotate(0deg)';
+ wrap.style.pointerEvents='none';wrap.style.visibility='hidden';
+ peeking=false;animating=false;cancelAnimationFrame(raf);
+ requestAnimationFrame(function(){wrap.style.transition='transform 1.2s cubic-bezier(.22,1,.36,1)';wrap.style.visibility=''});
+}
 function peek(){
  if(peeking||interval<=0||!radioVisible())return false;
- peeking=true;
+ peeking=true;wrap.style.visibility='';
  wrap.style.pointerEvents='auto';
  wrap.style.transform='translateX(80px) rotate(-12deg)'; /* 露出约42px：半个头+两耳间背部线条，斜12度偷听感 */
  if(src&&!animating){animating=true;raf=requestAnimationFrame(frame)}
- setTimeout(function(){earStart=performance.now()},1400); /* 停顿时耳朵抖一下（原动画） */
- setTimeout(function(){
+ peekTimers.push(setTimeout(function(){earStart=performance.now()},1400)); /* 停顿时耳朵抖一下（原动画） */
+ peekTimers.push(setTimeout(function(){
   wrap.style.transform='translateX(132px) rotate(0deg)'; /* 缩回摆正 */
   wrap.style.pointerEvents='none';
-  setTimeout(function(){peeking=false;animating=false;cancelAnimationFrame(raf)},1250);
- },1200+3000);
+  peekTimers.push(setTimeout(function(){peeking=false;animating=false;cancelAnimationFrame(raf)},1250));
+ },1200+3000));
  return true;
 }
+/* 守页：tab 的 on 一变（切到帖子/hark）或耳机面板打开，立即藏；滑页拖动中也藏 */
+(function guard(){
+ var tabs=document.getElementById('tabs');
+ if(tabs&&window.MutationObserver)new MutationObserver(function(){if(peeking&&!radioVisible())hideNow()})
+  .observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});
+ setInterval(function(){if(peeking&&!radioVisible())hideNow()},250);
+ var sx=null,sy=null;
+ addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+ addEventListener('touchmove',function(e){
+  if(!peeking||sx==null||e.touches.length!==1)return;
+  var dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+  if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))hideNow();
+ },{passive:true});
+})();
 function schedule(ms){clearTimeout(timer);timer=setTimeout(loop,ms)}
 function loop(){
  if(interval<=0){schedule(5000);return} /* 关了也慢查，管理员改开后不用刷新 */
@@ -94,7 +116,7 @@ var downX=null;
 wrap.addEventListener('pointerdown',function(e){downX=e.clientX});
 wrap.addEventListener('click',function(e){
  if(downX!=null&&Math.abs(e.clientX-downX)>10){downX=null;return}
- downX=null;
+ downX=null;hideNow(); /* 先藏再跳，hark页不见探头 */
  var qa=document.querySelector('[data-tab="qa"]');if(qa)qa.click();
 });
 
