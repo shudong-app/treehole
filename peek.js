@@ -1,5 +1,5 @@
-/* v243 电台探头睁眼猫（哥哥批准）：睁眼猫头透明动态图 cat-head.webp（288px源图，显示96px，
-   清晰度提一档）替换闭眼版。两段探入偷听感：先探一点只露耳朵停一下、斜10度耳朵朝里、
+/* v244 电台探头猫头缩小（哥哥真机：太大了）：睁眼猫头透明动态图 cat-head.webp（288px源图，
+   显示60px，与 hark 页猫头大小一致——hark 猫宽122px、猫头面宽约36px，本图60px时面宽约38px）。两段探入偷听感：先探一点只露耳朵停一下、斜6度耳朵朝里、
    再往里探露出一只睁眼，停3秒、眨一下（动态图4.9秒处闭眼帧，探头开始重启动画对齐），缩回摆正。
    只在电台页才加载图片、才出现；串页守卫同 v240
    （切页/滑页/点猫跳转立即藏）。独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位
@@ -10,15 +10,15 @@ if(document.getElementById('peekCat'))return;
 var interval=45,loaded=false,tryAt=0,timer=0,peeking=false,peekTimers=[];
 var wrap=document.createElement('div');wrap.id='peekCat';
 wrap.setAttribute('aria-label','hark 来探头，点他去 hark 页');
-/* 猫头288x238，显示96x80；藏起右移106px全在屏外，一段探入右移68px露约28px（左耳），
-   二段右移40px露约56px（左耳+一只睁眼，眼睛在图左起约35-53px）。支点取左耳下方，
-   斜-10度时耳朵朝里探。top上移10px抵消图变高，中心仍与频道名同高。 */
-wrap.style.cssText='position:fixed;right:0;top:calc(34vh - 10px);width:96px;height:80px;z-index:10;'
- +'transform:translateX(106px) rotate(0deg);transform-origin:24px 42px;'
+/* 猫头288x238，显示60x50（v243为96x80，同比缩小）；藏起右移70px全在屏外，一段探入右移42px
+   露约18px（左耳），二段右移25px露约35px（左耳+一只睁眼，眼睛同比在图左起约22-33px，仍全露）。
+   支点同比取左耳下方，斜-6度时耳朵朝里探。top下移15px抵消图变矮，中心仍与频道名同高。 */
+wrap.style.cssText='position:fixed;right:0;top:calc(34vh + 5px);width:60px;height:50px;z-index:10;'
+ +'transform:translateX(70px) rotate(0deg);transform-origin:15px 26px;'
  +'transition:transform .9s cubic-bezier(.22,1,.36,1);'
  +'pointer-events:none;touch-action:pan-x;-webkit-tap-highlight-color:transparent;cursor:pointer';
 var img=document.createElement('img');img.alt='';
-img.style.cssText='display:block;width:96px;height:80px';
+img.style.cssText='display:block;width:60px;height:50px';
 wrap.appendChild(img);document.body.appendChild(wrap);
 /* 只在电台页才加载猫头图，不在帖子/hark页抢加载；sw 缓存优先，二次打开不走网络 */
 var imgLoaded=false,imgLoading=false;
@@ -26,7 +26,7 @@ function loadHead(){
  if(imgLoaded||imgLoading)return;imgLoading=true;
  img.onload=function(){imgLoaded=true;imgLoading=false};
  img.onerror=function(){imgLoading=false};
- img.src=new URL('./cat-head.webp?v243',location.href).href; /* 带版本号避开sw缓存优先拿到旧闭眼图 */
+ img.src=new URL('./cat-head.webp?v244',location.href).href; /* 带版本号避开sw缓存优先拿到旧图 */
 }
 
 function radioVisible(){
@@ -42,7 +42,7 @@ function radioVisible(){
 function hideNow(){ /* 切页/滑页/跳转立即藏，不串到帖子页/hark页 */
  peekTimers.forEach(clearTimeout);peekTimers=[];
  wrap.style.transition='none';
- wrap.style.transform='translateX(106px) rotate(0deg)';
+ wrap.style.transform='translateX(70px) rotate(0deg)';
  wrap.style.pointerEvents='none';wrap.style.visibility='hidden';
  peeking=false;
  requestAnimationFrame(function(){wrap.style.transition='transform .9s cubic-bezier(.22,1,.36,1)';wrap.style.visibility=''});
@@ -57,16 +57,16 @@ function peek(){
  fresh.src=img.src;wrap.replaceChild(fresh,img);img=fresh;
  /* 一段：探一点，微微斜，像听见动静 */
  wrap.style.transition='transform .9s cubic-bezier(.22,1,.36,1)';
- wrap.style.transform='translateX(68px) rotate(-4deg)';
- /* 停一下，再斜10度往里凑近听 */
+ wrap.style.transform='translateX(42px) rotate(-3deg)';
+ /* 停一下，再斜6度往里凑近听 */
  peekTimers.push(setTimeout(function(){
   wrap.style.transition='transform .8s cubic-bezier(.22,1,.36,1)';
-  wrap.style.transform='translateX(40px) rotate(-10deg)';
+  wrap.style.transform='translateX(25px) rotate(-6deg)';
  },1500));
  /* 停3秒，动态图在4.9秒眨一下，随后缩回摆正 */
  peekTimers.push(setTimeout(function(){
   wrap.style.transition='transform 1.1s cubic-bezier(.22,1,.36,1)';
-  wrap.style.transform='translateX(106px) rotate(0deg)';
+  wrap.style.transform='translateX(70px) rotate(0deg)';
   wrap.style.pointerEvents='none';
   peekTimers.push(setTimeout(function(){peeking=false},1150));
  },1500+800+3000));
