@@ -789,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v248</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v249</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -921,7 +921,7 @@ async function init(unlocked){
     if(!ok){sessionStorage.removeItem('treehole_code');hideSplash();setTimeout(()=>$('gateCode').focus({preventScroll:true}),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
-  sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname','admin_dot_style','badge_on']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||'';if(r.key==='admin_dot_style'&&DOT_STYLES.includes(r.value))adminDotStyle=r.value;if(r.key==='badge_on')badgeOn=r.value!=='0'});syncIdentity();renderDotStyleBtns();renderBadgeToggle();render();renderPhotos()});
+  sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname','admin_dot_style','badge_on','app_version']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||'';if(r.key==='admin_dot_style'&&DOT_STYLES.includes(r.value))adminDotStyle=r.value;if(r.key==='badge_on')badgeOn=r.value!=='0';if(r.key==='app_version'&&window.__checkForceUpdate)window.__checkForceUpdate(r.value)});syncIdentity();renderDotStyleBtns();renderBadgeToggle();render();renderPhotos()});
   loadAnnouncement();loadPhotos();
   await load(true);$('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';hideSplash();ensureAutoNickUnique();
   let loadT,photoT;window.__newCount=0;window.__listTop=0;document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id&&/page|list|posts/i.test(t.id))window.__listTop=t.scrollTop},{capture:true,passive:true});
@@ -930,7 +930,7 @@ const soonLoad=(payload)=>{if(payload&&/likes/.test(payload.table||''))return;co
 $('newPill').onclick=()=>{window.__newCount=0;showPill();load();loadPhotos(true);document.querySelectorAll('[id*=page],[id*=list]').forEach(el=>{try{el.scrollTo({top:0,behavior:'smooth'})}catch(e){}});window.scrollTo({top:0,behavior:'smooth'})};const soonPhotos=()=>{clearTimeout(photoT);photoT=setTimeout(()=>{loadPhotos(true);checkBadge()},150)};
   sb.channel('treehole-live').on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>soonLoad(p)).on('postgres_changes',{event:'*',schema:'public',table:'photos'},soonPhotos).on('postgres_changes',{event:'*',schema:'public',table:'photo_comments'},payload=>{soonPhotos();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const ph=photos.find(x=>x.id===c.photo_id);if(ph&&ph.user_id===user.id)showNotice('你的照片有新回复',()=>{switchTab('photos');openDetail('photo',c.photo_id)})}}).on('postgres_changes',{event:'*',schema:'public',table:'comments'},payload=>{soonLoad();const c=payload.new;if(payload.eventType==='INSERT'&&c&&c.user_id!==user.id){const post=messages.find(m=>m.id===c.message_id);if(post&&post.user_id===user.id)showNotice('你的留言有新回复',()=>{switchTab('posts');openDetail('post',c.message_id)})}})
     .on('postgres_changes',{event:'*',schema:'public',table:'message_likes'},soonLoad).on('postgres_changes',{event:'*',schema:'public',table:'content_reports'},()=>checkBadge())
-    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},()=>{loadAnnouncement();loadAdminDotStyle();loadBadgeOn()}).subscribe();
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},p=>{loadAnnouncement();loadAdminDotStyle();loadBadgeOn();if(p.new&&p.new.key==='app_version'&&window.__checkForceUpdate)window.__checkForceUpdate(p.new.value)}).subscribe();
   checkBadge();dmInit();loadQa();qaInitLive();setInterval(()=>{if(document.hidden)return;if(tab==='posts'){load();loadPhotos(true)}else if(tab==='photos')loadPhotos(true)},60000);
 }
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -1741,7 +1741,43 @@ $('loginForm').onsubmit=async e=>{
   location.reload();
 };
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(()=>{});
+/* v249 强制更新1+2: 服务器 settings.app_version 大于本地版本则清缓存强制刷新;
+   SW 自动更新(updateViaCache none+skipWaiting+controllerchange刷新+定时/回前台/联网检查)。
+   编辑中(发布面板开/输入框聚焦)延后刷新不打断; 同目标最多尝试2次防刷新死循环。
+   以后每版部署后须把 settings.app_version 更新为新版号(见 force-update-v249.sql)。 */
+(function(){
+  const localVer=parseInt(((document.getElementById('appVer')||{}).textContent||'').replace(/\D/g,''),10)||0;
+  let reloading=false,pendingTarget=0;
+  const busy=()=>{const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open'))return true;const ae=document.activeElement;return !!(ae&&(/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||ae.isContentEditable))};
+  async function forceReload(target){
+    if(reloading)return;
+    if(busy()){pendingTarget=Math.max(pendingTarget,target||0);setTimeout(()=>forceReload(pendingTarget),5000);return}
+    const key='th_force_'+(target||'sw');
+    let tries=0;try{tries=parseInt(sessionStorage.getItem(key)||'0',10)||0}catch(e){}
+    if(target&&tries>=2)return; /* 已刷两次仍旧版: 停, 防死循环, 下次打开再试 */
+    try{sessionStorage.setItem(key,String(tries+1))}catch(e){}
+    reloading=true;
+    try{
+      if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}
+      if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='treehole-media-v1').map(k=>caches.delete(k)))}
+    }catch(e){}
+    location.reload();
+  }
+  window.__checkForceUpdate=v=>{const sv=parseInt(String(v||'').replace(/\D/g,''),10);if(sv&&localVer&&sv>localVer)forceReload(sv)};
+  async function pollVersion(){try{const{data}=await sb.from('settings').select('value').eq('key','app_version').maybeSingle();if(data)window.__checkForceUpdate(data.value)}catch(e){}}
+  setInterval(()=>{if(!document.hidden)pollVersion()},5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollVersion()});
+  if('serviceWorker' in navigator){
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)forceReload(0)});
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{
+      const check=()=>r.update().catch(()=>{});
+      check();setInterval(()=>{if(!document.hidden)check()},30*60*1000);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+      window.addEventListener('online',check);
+    }).catch(()=>{});
+  }
+})();
 // 检查更新会清掉主缓存，iOS 上新 SW 有时没及时重建；页面自己补建，保证离线/弱网有缓存可用
 if(window.caches){const _v=(document.getElementById('appVer')||{}).textContent;if(_v)caches.has('treehole-'+_v).then(has=>{if(!has)return caches.open('treehole-'+_v).then(c=>c.add('./index.html'))}).catch(()=>{})}
 let vz={scale:1,x:0,y:0};
@@ -4542,11 +4578,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 #qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
 #qaView>.qa-status{margin-top:calc(9vh + 145px)}
 </style>
-<script src="./bgm.js?v248"></script>
-<script src="./radio-sleep.js?v248"></script>
-<script src="./pet.js?v248"></script>
-<script src="./qian.js?v248"></script>
-<script src="./box.js?v248"></script>
-<script src="./dream.js?v248"></script>
-<script src="./peek.js?v248"></script>
+<script src="./bgm.js?v249"></script>
+<script src="./radio-sleep.js?v249"></script>
+<script src="./pet.js?v249"></script>
+<script src="./qian.js?v249"></script>
+<script src="./box.js?v249"></script>
+<script src="./dream.js?v249"></script>
+<script src="./peek.js?v249"></script>
 </body></html>
