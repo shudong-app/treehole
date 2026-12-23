@@ -1,4 +1,10 @@
-/* 树洞帖子 BGM v196（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v197（独立文件，不进单文件 index.html）
+   v197 三界面互斥（选照片/录音/音乐）：开一个关另两个，只关界面不删已选内容
+   （全元素帖照片+留声+配乐组合保留；录音中切换界面停录音保留已录段，
+   关发布面板停录音并丢弃）。录音/留声回放/视频预览播放时暂停试听与电台，
+   且电台恢复被 hold 挡住不中途唤醒，结束后才恢复。index 只加录音钩子
+   （__recording/__stopRec/th-rec-* 事件），不拦截旧入口点击（捕获监听只做
+   互斥副作用，不 preventDefault/stopPropagation），不改键盘/电台定版。
    v196 选歌面板修复：原面板在发布面板文档流内往下排，键盘弹起时歌名被固定定位的
    发布行压住重叠。改浮层：绝对定位贴发布行上方（发布行贴键盘，面板随之贴键盘上方），
    不透明黑底、限高内部滚动（10 首+不配音乐全可达），不与发布行/正文重叠；
@@ -34,6 +40,8 @@
   var preview = new Audio(); preview.loop = true; preview.volume = 0.45;
   var curPostId = null, curSongId = null, wantPlay = false;
   var radioPausedByBgm = false, resumeTimer = null, dmOpen = false;
+  var holdRec = false, holdVoice = false, holdVideo = false, photoHidden = false;
+  function soundHeld() { return holdRec || holdVoice || holdVideo; }
   var muted = false; try { muted = localStorage.getItem('th_bgm_muted') === '1'; } catch (e) {}
 
   var style = document.createElement('style');
@@ -66,18 +74,64 @@
     if (window.__radioStop) window.__radioStop(); /* 停播并复位图标；当前频道 __curRadioUrl 不清，恢复时续播同频道 */
   }
   function scheduleResumeRadio() {
-    if (!radioPausedByBgm || dmOpen) return;
+    if (!radioPausedByBgm || dmOpen || soundHeld()) return; /* 录音/回放中不唤醒电台 */
     clearTimeout(resumeTimer);
     /* 延迟恢复：切帖/私信往返时配乐马上续播就不让电台闪响 */
     resumeTimer = setTimeout(function () {
       resumeTimer = null;
-      if (!radioPausedByBgm || dmOpen) return;
+      if (!radioPausedByBgm || dmOpen || soundHeld()) return;
       if (!audio.paused || !preview.paused) return; /* 配乐还在响，不恢复 */
       radioPausedByBgm = false;
       if (!radioPlaying()) { var b = $('radioPlay'); if (b) b.click(); } /* 走电台自己的 play()，续播当前频道 */
     }, curPostId ? 1500 : 500); /* 详情内切帖/静音多等一会，退出详情快速恢复 */
   }
   function bgmAudible() { return !audio.paused || !preview.paused; }
+
+  /* ---------- 三界面互斥 v197：选照片 / 录音 / 音乐，开一个关另两个 ----------
+     只关界面、停声音，不删已选内容：照片 pendingFile、留声 pendingVoice、
+     配乐 __bgmSel 都保留（全元素帖组合不变）。录音中切换界面停录音保留已录段。 */
+  function closePicker() {
+    var p = $('bgmPicker'); if (p) p.classList.remove('open');
+    preview.pause();
+  }
+  function pauseSheetMedia() {
+    var v = $('voicePreview'); if (v) v.pause();
+    var vd = $('videoPreview'); if (vd) vd.pause();
+  }
+  function hidePhotoUI() { /* 录音界面打开时藏照片预览防溢出压住录音区，照片本身保留 */
+    var w = $('photoPreviewWrap'), vd = $('videoPreview');
+    if (vd) vd.pause();
+    if ((w && w.style.display !== 'none') || (vd && vd.style.display !== 'none')) {
+      photoHidden = true;
+      if (w) w.style.display = 'none';
+      if (vd) vd.style.display = 'none';
+    }
+  }
+  function restorePhotoUI() {
+    if (!photoHidden) return;
+    photoHidden = false;
+    var w = $('photoPreviewWrap'), vd = $('videoPreview'), img = $('photoPreview');
+    if (vd && vd.getAttribute('src')) {
+      if (w) w.style.display = 'block';
+      if (img) img.style.display = 'none';
+      vd.style.display = 'block';
+    } else if (w && img && img.getAttribute('src')) {
+      w.style.display = 'block'; img.style.display = 'block';
+    } /* 无 src 说明照片已被清掉，不恢复 */
+  }
+  function closeVoiceUI() { /* 关录音界面保留已录留声（不用 resetVoice，它会删 pendingVoice） */
+    pauseSheetMedia();
+    if (window.__recording && window.__recording()) window.__stopRec(false);
+    var box = $('voiceBox');
+    if (box && box.style.display === 'block') {
+      box.style.display = 'none';
+      var m = $('micBtn'); if (m) m.style.opacity = '';
+      var s = $('send'); if (s) s.disabled = false;
+    }
+  }
+  function openMusicUI() { closeVoiceUI(); restorePhotoUI(); }
+  function openVoiceUI() { closePicker(); hidePhotoUI(); }
+  function openPhotoUI() { closePicker(); closeVoiceUI(); restorePhotoUI(); }
 
   function signAll(force) {
     var client = sbRef(); if (!client) return Promise.resolve(false);
@@ -120,7 +174,7 @@
     signAll(false).then(function () {
       if (window.__bgmSel !== id) return;
       var url = signedUrls[byId[id].path];
-      if (url) { preview.src = url; pauseRadio(); preview.play().catch(function () { scheduleResumeRadio(); }); }
+      if (url) { pauseSheetMedia(); preview.src = url; pauseRadio(); preview.play().catch(function () { scheduleResumeRadio(); }); }
     });
   }
   function initPicker() {
@@ -147,22 +201,79 @@
     /* 面板内滚动：只截断冒泡，避开 .sheet 全局 touchmove preventDefault，不拦截自身滚动 */
     picker.addEventListener('touchmove', function (e) { e.stopPropagation(); }, { passive: true });
     btn.addEventListener('click', function () {
+      var willOpen = !picker.classList.contains('open');
+      if (willOpen) openMusicUI(); /* 开音乐关录音界面，照片预览恢复（面板浮层盖住不重叠） */
       var open = picker.classList.toggle('open');
       if (open) signAll(false);
       if (!open) preview.pause();
+    });
+    /* 三界面互斥入口：捕获阶段只做互斥副作用，不拦截旧处理函数。
+       photoBtn→开照片关音乐+录音；micBtn 开录音→关音乐+藏照片预览，
+       micBtn 关录音（旧逻辑删留声）→恢复照片预览；recBtn 开始录音→关音乐。 */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#photoBtn')) openPhotoUI();
+      else if (e.target.closest('#micBtn')) {
+        var box = $('voiceBox');
+        if (box && box.style.display !== 'block') openVoiceUI();
+        else { pauseSheetMedia(); restorePhotoUI(); }
+      } else if (e.target.closest('#recBtn')) {
+        if (!(window.__recording && window.__recording())) { closePicker(); restorePhotoUI(); }
+      }
+    }, true);
+    /* micBtn 旧处理在 document 冒泡阶段（先于本监听注册）：重开录音界面时
+       若已有留声，旧逻辑把发布钮禁用，补回可用（留声保留可直接发布） */
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#micBtn')) return;
+      var vp = $('voicePreview');
+      if (vp && vp.style.display === 'block' && vp.getAttribute('src')) {
+        var s = $('send'); if (s) s.disabled = false;
+      }
+    });
+    /* 选图完成（含照片页 + 直选路径）：关音乐+录音界面，预览由旧逻辑显示 */
+    var pf = $('photoFile');
+    if (pf) {
+      pf.addEventListener('change', function () { closePicker(); closeVoiceUI(); photoHidden = false; });
+      pf.addEventListener('cancel', function () { restorePhotoUI(); });
+    }
+    /* 声音互斥：录音/留声回放/视频预览播放时暂停试听与电台，
+       hold 挡住电台恢复，结束/暂停后才恢复（防录进配乐/电台中途唤醒） */
+    var vp2 = $('voicePreview'), vd2 = $('videoPreview');
+    if (vp2) {
+      vp2.addEventListener('play', function () { holdVoice = true; preview.pause(); pauseRadio(); });
+      ['pause', 'ended'].forEach(function (ev) {
+        vp2.addEventListener(ev, function () { holdVoice = false; scheduleResumeRadio(); });
+      });
+    }
+    if (vd2) {
+      vd2.addEventListener('play', function () { holdVideo = true; preview.pause(); pauseRadio(); });
+      ['pause', 'ended'].forEach(function (ev) {
+        vd2.addEventListener(ev, function () { holdVideo = false; scheduleResumeRadio(); });
+      });
+    }
+    window.addEventListener('th-rec-start', function () {
+      holdRec = true; closePicker(); restorePhotoUI(); pauseSheetMedia(); preview.pause(); pauseRadio();
+    });
+    ['th-rec-stop', 'th-rec-error'].forEach(function (ev) {
+      window.addEventListener(ev, function () { holdRec = false; scheduleResumeRadio(); });
     });
     picker.addEventListener('click', function (e) {
       var row = e.target.closest('.bgm-row'); if (!row) return;
       if (!row.dataset.bgm) { clearSel(); picker.classList.remove('open'); return; }
       selectSong(row.dataset.bgm);
     });
-    /* 明确取消（点遮罩/×）清选择；发布成功后 sheet 关闭且正文已清，也清 */
+    /* 明确取消（点遮罩/×）清选择并停录音丢弃；发布成功后 sheet 关闭且正文已清，也清 */
     ['backdrop', 'sheetClose'].forEach(function (id) {
-      var el = $(id); if (el) el.addEventListener('click', function () { clearSel(); picker.classList.remove('open'); });
+      var el = $(id); if (el) el.addEventListener('click', function () {
+        clearSel(); picker.classList.remove('open'); pauseSheetMedia();
+        if (window.__stopRec) window.__stopRec(true);
+      });
     });
     new MutationObserver(function () {
       if (!sheet.classList.contains('open')) {
-        preview.pause(); picker.classList.remove('open');
+        /* 所有关闭路径（遮罩/×/Esc/键盘完成/发布）统一：停试听、停回放、停录音丢弃 */
+        preview.pause(); picker.classList.remove('open'); pauseSheetMedia();
+        if (window.__stopRec) window.__stopRec(true);
+        restorePhotoUI();
         var c = $('content'); if (c && !c.value.trim()) clearSel();
       }
     }).observe(sheet, { attributes: true, attributeFilter: ['class'] });
@@ -272,5 +383,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm };
+  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm, openMusicUI: openMusicUI, openVoiceUI: openVoiceUI, openPhotoUI: openPhotoUI };
 })();

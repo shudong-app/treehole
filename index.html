@@ -759,7 +759,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v196</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v197</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -944,6 +944,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-voic
   voiceAudio.onended=()=>{voiceAudio=null;voicePlayingPath=null;render();if(detail)renderDetail(false)};
   voiceAudio.play().catch(()=>toast('播放失败'));render();if(detail)renderDetail(false)});
 function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').style.opacity='';$('voiceBox').style.display='none';$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒'}
+/* v197 互斥钩子（bgm.js 用）：查/停录音，discard=true 时停后丢弃不写回 */
+window.__recording=function(){return !!(mediaRec&&mediaRec.state==='recording')};
+window.__stopRec=function(discard){if(mediaRec&&mediaRec.state==='recording'){window.__recDiscard=!!discard;mediaRec.stop();return true}return false};
 document.addEventListener('click',async e=>{
   if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice()}else{box.style.display='block';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
   if(!e.target.closest('#recBtn'))return;
@@ -953,13 +956,14 @@ document.addEventListener('click',async e=>{
     mediaRec=new MediaRecorder(stream,{mimeType:mime});recChunks=[];recStart=Date.now();
     mediaRec.ondataavailable=ev=>{if(ev.data.size)recChunks.push(ev.data)};
     mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);
+      if(window.__recDiscard){window.__recDiscard=false;pendingVoice=null;$('voicePreview').pause();$('voicePreview').style.display='none';$('voicePreview').removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('send').disabled=false;window.dispatchEvent(new Event('th-rec-stop'));return}
       const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
       const blob=new Blob(recChunks,{type:mime});pendingVoice={blob,dur,mime};$('send').disabled=false;
       $('voicePreview').src=URL.createObjectURL(blob);$('voicePreview').style.display='block';
-      $('recBtn').textContent='重录';$('recBtn').classList.remove('rec');$('recTime').textContent=dur+'秒'};
-    mediaRec.start();$('recBtn').textContent='停止';$('recBtn').classList.add('rec');$('voicePreview').style.display='none';
+      $('recBtn').textContent='重录';$('recBtn').classList.remove('rec');$('recTime').textContent=dur+'秒';window.dispatchEvent(new Event('th-rec-stop'))};
+    mediaRec.start();$('recBtn').textContent='停止';$('recBtn').classList.add('rec');$('voicePreview').style.display='none';window.dispatchEvent(new Event('th-rec-start'));
     recTimer=setInterval(()=>{const sec=Math.floor((Date.now()-recStart)/1000);$('recTime').textContent=sec+'秒';if(sec>=60&&mediaRec.state==='recording')mediaRec.stop()},250);
-  }catch(err){toast('需要麦克风权限，在浏览器设置里允许')}});
+  }catch(err){window.dispatchEvent(new Event('th-rec-error'));toast('需要麦克风权限，在浏览器设置里允许')}});
 function applyFolds(root,expanded){root.querySelectorAll('.content,.caption').forEach(el=>{const btn=el.nextElementSibling;if(!btn||!btn.classList.contains('fold-btn'))return;const lh=parseFloat(getComputedStyle(el).lineHeight)||28;if(el.scrollHeight>lh*5.5){btn.style.display='';if(expanded&&expanded.includes(btn.dataset.fold)){btn.textContent='收起'}else{el.classList.add('fold');btn.textContent='展开'}}else{btn.style.display='none'}})}
 function streamFig(path,cap){const isVid=/\.(mp4|webm|mov)$/i.test(path);return `<figure class="stream-fig" data-mphoto="${path}">${isVid?`<video muted playsinline preload="metadata" src="${signed[path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(path)]||signed[path]||''}" alt="${esc(cap||'照片')}" onerror="this.onerror=null;refreshSigned('${path}',this)">`}</figure>`}
 function streamPhoto(x){
@@ -4383,5 +4387,5 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v196"></script>
+<script src="./bgm.js?v197"></script>
 </body></html>
