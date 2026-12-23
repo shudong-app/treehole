@@ -1,4 +1,4 @@
-/* v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -37,7 +37,7 @@ function trigger(a){start[a]=performance.now()}
 var pressT=0,longPressed=false;
 cv.addEventListener('pointerdown',function(){longPressed=false;pressT=setTimeout(function(){longPressed=true;trigger('deep')},550)});
 ['pointerup','pointercancel','pointerleave'].forEach(function(ev){cv.addEventListener(ev,function(){clearTimeout(pressT)})});
-cv.addEventListener('click',function(){if(longPressed){longPressed=false;return}trigger('ear');trigger('tail');sayRandom();if(!night()){guaOpen=!guaOpen;applyGua()}});
+cv.addEventListener('click',function(){if(longPressed){longPressed=false;return}trigger('ear');trigger('tail');if(!night()){guaOpen=!guaOpen;applyGua()}});
 (function auto(){setTimeout(function(){if(running)trigger(Math.random()<.5?'ear':'tail');auto()},6000+Math.random()*9000)})();
 function visible(){
   if(document.hidden||!intersecting)return false;
