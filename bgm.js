@@ -1,4 +1,12 @@
-/* 树洞帖子 BGM v198（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v199（独立文件，不进单文件 index.html）
+   v199 配乐管理 B+C：歌单改服务器表 bgm_songs 动态读（旧 10 首 SQL 迁移，
+   id/path 不变）；管理员清单加「配乐管理」页（只动管理员区，仿电台健康监测
+   入口注入法）：B 上传 mp3 填歌名（文件进 photos 桶 bgm/，上限 20MB）、
+   C 贴 https 直链加歌（添加前试播检测，不过标红仍保存、由管理员删留，
+   同电台添加定版）；列表可试听/删除（删上传曲连文件一起删；已配此曲的
+   帖子自动静默不报错）。表未建/SQL 未跑时回退旧 10 首硬编码，选歌/详情
+   照常；管理页操作会报具体失败原因。输入框 16px 接统一键盘模块，
+   关闭必失焦清 kb-open/--kb（同电台健康页）。
    v198 三图标全金色统一（照片/麦克风/配乐同 #c9b183，选中/已选亮金 #e8c98a）；
    录音改浮层贴发布行上方（与选歌浮层同几何 bottom:66px，不透明黑底），
    点麦克风收键盘（旧逻辑 blur 不变），圆钮居中、录音红点+计时、点圆钮停止；
@@ -28,7 +36,7 @@
    降级：bgm.sql 未跑时，映射查询失败自动吞掉，普通发帖/看帖不受影响。 */
 (function () {
   'use strict';
-  var SONGS = [
+  var FALLBACK = [
     { id: 'bgm01', name: '夜里冥想', orig: 'Meditation Impromptu 01' },
     { id: 'bgm02', name: '慢慢呼吸', orig: 'Meditation Impromptu 02' },
     { id: 'bgm03', name: '安静下来', orig: 'Meditation Impromptu 03' },
@@ -40,7 +48,10 @@
     { id: 'bgm09', name: '风吹过', orig: 'Windswept' },
     { id: 'bgm10', name: '霜之圆舞', orig: 'Frost Waltz' }
   ];
-  var byId = {}; SONGS.forEach(function (s) { byId[s.id] = s; s.path = 'bgm/' + s.id + '.mp3'; });
+  FALLBACK.forEach(function (s) { s.path = 'bgm/' + s.id + '.mp3'; });
+  var SONGS = FALLBACK.slice(), byId = {}, songsFromServer = false;
+  function rebuildIndex() { byId = {}; SONGS.forEach(function (s) { byId[s.id] = s; }); }
+  rebuildIndex();
   var $ = function (id) { return document.getElementById(id); };
   var signedUrls = {}, signedAt = 0, mapCache = null, mapAt = 0;
   var audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0.45;
@@ -80,7 +91,17 @@
     '#bgmPicker .bgm-none{color:#7d776d}' +
     '#bgmPicker .bgm-credit{color:#5c554b;font-size:11px;padding:10px 2px 2px}' +
     '#bgmMute{border:0;background:none;color:#7d776d;font-size:17px;cursor:pointer;padding:8px 10px;line-height:1;min-width:36px}' +
-    '#bgmMute.on{color:#dfc28c}';
+    '#bgmMute.on{color:#dfc28c}' +
+    /* v199 配乐管理页（管理员区） */
+    '#admBgmSec .bgm-adm-inp{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:16px;outline:none}' +
+    '#admBgmSec .bgm-adm-btn{margin-top:10px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px;cursor:pointer}' +
+    '#admBgmSec .bgm-adm-btn:disabled{opacity:.45}' +
+    '#admBgmSec .bgm-adm-msg{font-size:12px;color:#a99f8d;margin-top:10px;min-height:16px;line-height:1.6}' +
+    '#admBgmSec .bgm-adm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}' +
+    '#admBgmSec .bgm-adm-row .nm{flex:1;min-width:0;color:#f3ead9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#admBgmSec .bgm-adm-row .nm.bad{color:#c96a5a}' +
+    '#admBgmSec .bgm-adm-row .src{color:#888;font-size:12px;flex:none}' +
+    '#admBgmSec .bgm-adm-row button{background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer;padding:4px 0;flex:none}';
   document.head.appendChild(style);
 
   function sbRef() { try { return (typeof sb !== 'undefined') ? sb : null; } catch (e) { return null; } }
@@ -238,10 +259,29 @@
     syncVoiceUI();
   }
 
+  function songUrl(song) { /* 直链曲直接用 url，上传曲用签名链接 */
+    if (!song) return null;
+    if (song.url) return song.url;
+    return signedUrls[song.path] || null;
+  }
+  function loadSongs(force) { /* 歌单动态读 bgm_songs；表未建/失败回退硬编码 10 首 */
+    var client = sbRef(); if (!client) return Promise.resolve(false);
+    try {
+    return client.from('bgm_songs').select('id,name,orig,path,url,sort').order('sort').then(function (r) {
+      if (r.error || !r.data) return false;
+      SONGS = r.data; songsFromServer = true; rebuildIndex();
+      signedAt = 0; /* 新曲目需重新签名 */
+      renderPickerRows(); signAll(false);
+      if (window.__bgm) window.__bgm.songs = SONGS;
+      return true;
+    }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
   function signAll(force) {
     var client = sbRef(); if (!client) return Promise.resolve(false);
     if (!force && signedAt && Date.now() - signedAt < 50 * 60 * 1000 && Object.keys(signedUrls).length) return Promise.resolve(true);
-    var paths = SONGS.map(function (s) { return s.path; });
+    var paths = SONGS.filter(function (s) { return s.path; }).map(function (s) { return s.path; });
+    if (!paths.length) return Promise.resolve(true);
     return client.storage.from('photos').createSignedUrls(paths, 3600).then(function (r) {
       var ok = false;
       (r.data || []).forEach(function (d, i) { if (d && d.signedUrl) { signedUrls[paths[i]] = d.signedUrl; ok = true; } });
@@ -255,7 +295,7 @@
     if (!force && mapCache && Date.now() - mapAt < 60000) return Promise.resolve(mapCache);
     return client.from('messages').select('id,bgm').not('bgm', 'is', null).limit(500).then(function (r) {
       if (r.error) return null; /* bgm.sql 未跑：降级，不报错 */
-      var m = {}; (r.data || []).forEach(function (row) { if (byId[row.bgm]) m[row.id] = row.bgm; });
+      var m = {}; (r.data || []).forEach(function (row) { if (row.bgm) m[row.id] = row.bgm; });
       mapCache = m; mapAt = Date.now(); return m;
     }).catch(function () { return null; });
   }
@@ -278,21 +318,27 @@
     });
     signAll(false).then(function () {
       if (window.__bgmSel !== id) return;
-      var url = signedUrls[byId[id].path];
+      var url = songUrl(byId[id]);
       if (url) { pauseSheetMedia(); preview.src = url; pauseRadio(); preview.play().catch(function () { scheduleResumeRadio(); }); }
     });
+  }
+  function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function renderPickerRows() { /* 歌单变化（服务器读回/管理员增删）后重绘选歌面板，保留当前选择 */
+    var picker = $('bgmPicker'); if (!picker) return;
+    var sel = window.__bgmSel;
+    picker.innerHTML = '<button type="button" class="bgm-row bgm-none" data-bgm=""><span>不配音乐</span><span class="bgm-mark"></span></button>' +
+      SONGS.map(function (s) {
+        return '<button type="button" class="bgm-row' + (s.id === sel ? ' sel' : '') + '" data-bgm="' + escHtml(s.id) + '"><span>' + escHtml(s.name) + '</span><span class="bgm-mark">' + (s.id === sel ? '♪' : '') + '</span></button>';
+      }).join('') +
+      '<div class="bgm-credit">音乐 Kevin MacLeod · incompetech.com（CC BY）</div>';
   }
   function initPicker() {
     var sheet = $('sheet'), voiceBox = $('voiceBox');
     if (!sheet || !voiceBox || $('bgmPicker')) return;
     initVoiceFloat();
     var picker = document.createElement('div'); picker.id = 'bgmPicker';
-    picker.innerHTML = '<button type="button" class="bgm-row bgm-none" data-bgm=""><span>不配音乐</span><span class="bgm-mark"></span></button>' +
-      SONGS.map(function (s) {
-        return '<button type="button" class="bgm-row" data-bgm="' + s.id + '"><span>' + s.name + '</span><span class="bgm-mark"></span></button>';
-      }).join('') +
-      '<div class="bgm-credit">音乐 Kevin MacLeod · incompetech.com（CC BY）</div>';
     voiceBox.parentNode.insertBefore(picker, voiceBox.nextSibling);
+    renderPickerRows();
 
     var footLeft = document.querySelector('#sheet .sheet-foot span');
     var btn = document.createElement('button');
@@ -310,7 +356,7 @@
       var willOpen = !picker.classList.contains('open');
       if (willOpen) openMusicUI(); /* 开音乐关录音界面，照片预览恢复（面板浮层盖住不重叠） */
       var open = picker.classList.toggle('open');
-      if (open) signAll(false);
+      if (open) { loadSongs(false); signAll(false); }
       if (!open) preview.pause();
       syncIcons();
     });
@@ -418,7 +464,11 @@
   }
   function playCur() {
     if (!curSongId) return;
-    var url = signedUrls[byId[curSongId].path];
+    if (!byId[curSongId]) { /* 曲子已被管理员删除：静默，不报错 */
+      loadSongs(false).then(function () { if (wantPlay && byId[curSongId]) playCur(); else syncMuteBtn(); });
+      return;
+    }
+    var url = songUrl(byId[curSongId]);
     if (!url) { signAll(true).then(function () { if (wantPlay) playCur(); }); return; }
     if (audio.src !== url) audio.src = url;
     pauseRadio();
@@ -474,14 +524,246 @@
     a.addEventListener('playing', function () { pauseRadio(); });
   });
 
+  /* ---------- v199 配乐管理（管理员区，B 上传 mp3 + C https 直链） ----------
+     入口注入法仿电台健康监测：meAdminGroup 内加行（访客不可见），
+     页面节点停 admPark，openAdmPage 打开；不碰电台/键盘定版，
+     输入接统一键盘模块，关闭必失焦清 kb-open/--kb。 */
+  function isAdminNow() { try { return typeof isAdmin !== 'undefined' && !!isAdmin; } catch (e) { return false; } }
+  function badBgmSet() { try { return JSON.parse(localStorage.getItem('th_bgm_bad') || '[]'); } catch (e) { return []; } }
+  function setBadBgm(id, isBad) {
+    var b = badBgmSet().filter(function (x) { return x !== id; });
+    if (isBad) b.push(id);
+    try { localStorage.setItem('th_bgm_bad', JSON.stringify(b)); } catch (e) {}
+  }
+  function probeUrl(url) { /* 直链试播检测，同电台 probe：能播才算正常 */
+    return new Promise(function (res) {
+      var a = new Audio(); a.muted = true; a.preload = 'auto'; var done = false;
+      var t = setTimeout(function () { finish(false); }, 7000);
+      function finish(ok) { if (done) return; done = true; clearTimeout(t); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} res(ok); }
+      a.oncanplay = function () { finish(true); };
+      a.onplaying = function () { finish(true); };
+      a.onerror = function () { finish(false); };
+      a.src = url; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+  }
+  function initAdminBgm() {
+    var group = $('meAdminGroup');
+    if (!group || $('admBgmSec')) return;
+    var rows = group.querySelectorAll('.me-row'), anchor = null;
+    rows.forEach(function (r) { if (r.textContent.indexOf('电台健康监测') > -1) anchor = r; });
+    if (!anchor) anchor = group.querySelector('[data-admgo="admOverviewSec"]');
+    if (!anchor) return;
+    var row = document.createElement('div'); row.className = 'me-row';
+    row.innerHTML = '<b>配乐管理</b><span>›</span>';
+    anchor.after(row);
+    var sec = document.createElement('div'); sec.id = 'admBgmSec'; sec.style.display = 'none';
+    sec.innerHTML =
+      '<div class="adm-sub" style="margin-top:0">上传音乐</div>' +
+      '<input id="admBgmUpName" class="bgm-adm-inp" maxlength="30" placeholder="歌名">' +
+      '<input id="admBgmFile" type="file" accept="audio/mpeg,audio/mp3,.mp3" style="display:none">' +
+      '<button id="admBgmPick" type="button" class="bgm-adm-btn">选 mp3 上传</button>' +
+      '<div class="adm-sub">直链加歌</div>' +
+      '<input id="admBgmLinkName" class="bgm-adm-inp" maxlength="30" placeholder="歌名">' +
+      '<input id="admBgmLinkUrl" class="bgm-adm-inp" placeholder="音频直链 https://…mp3" style="margin-top:6px">' +
+      '<button id="admBgmLinkAdd" type="button" class="bgm-adm-btn">添加并检测</button>' +
+      '<div id="admBgmMsg" class="bgm-adm-msg"></div>' +
+      '<div class="adm-sub">歌单</div>' +
+      '<div id="admBgmList"></div>';
+    var park = $('admPark'); if (park) park.appendChild(sec); else document.body.appendChild(sec);
+    var msg = sec.querySelector('#admBgmMsg'), listEl = sec.querySelector('#admBgmList'),
+        upName = sec.querySelector('#admBgmUpName'), fileInp = sec.querySelector('#admBgmFile'),
+        pickBtn = sec.querySelector('#admBgmPick'),
+        linkName = sec.querySelector('#admBgmLinkName'), linkUrl = sec.querySelector('#admBgmLinkUrl'),
+        linkBtn = sec.querySelector('#admBgmLinkAdd');
+    var admPreview = new Audio(); admPreview.volume = 0.45;
+    var admPreviewId = null;
+    function stopAdmPreview() { admPreview.pause(); admPreview.removeAttribute('src'); admPreviewId = null; }
+    function renderAdmList() {
+      var bad = badBgmSet();
+      listEl.innerHTML = '';
+      if (!songsFromServer) {
+        listEl.innerHTML = '<div class="bgm-adm-msg">还没读到服务器歌单（SQL 未跑或网络问题），下面是内置 10 首，暂时不能增删。</div>';
+      }
+      SONGS.forEach(function (s) {
+        var isBad = bad.indexOf(s.id) > -1;
+        var d = document.createElement('div'); d.className = 'bgm-adm-row';
+        var nm = document.createElement('span'); nm.className = 'nm' + (isBad ? ' bad' : '');
+        nm.textContent = s.name + (isBad ? '（异常）' : '');
+        var src = document.createElement('span'); src.className = 'src';
+        src.textContent = s.url ? '直链' : '上传';
+        var play = document.createElement('button'); play.type = 'button';
+        play.textContent = admPreviewId === s.id && !admPreview.paused ? '停' : '试听';
+        play.setAttribute('data-admbgm-play', s.id);
+        var del = document.createElement('button'); del.type = 'button'; del.textContent = '删除';
+        del.setAttribute('data-admbgm-del', s.id);
+        d.appendChild(nm); d.appendChild(src); d.appendChild(play); d.appendChild(del);
+        listEl.appendChild(d);
+      });
+    }
+    function refreshAdm() {
+      return loadSongs(true).then(function (ok) {
+        renderAdmList();
+        return ok;
+      });
+    }
+    row.onclick = function () {
+      if (window.openAdmPage) openAdmPage('配乐管理', sec);
+      msg.textContent = '';
+      refreshAdm();
+    };
+    function nextSort() { return SONGS.reduce(function (m, s) { return Math.max(m, s.sort || 0); }, 0) + 1; }
+    function newId() { return 'bgm' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+    function dupName(name) { return SONGS.some(function (s) { return s.name === name; }); }
+    /* B 上传：选文件即上传（歌名空着用文件名），上限 20MB，只收 mp3 */
+    pickBtn.onclick = function () {
+      if (!isAdminNow()) { msg.textContent = '只有管理员能加歌'; return; }
+      fileInp.click();
+    };
+    fileInp.addEventListener('change', function () {
+      var f = fileInp.files && fileInp.files[0];
+      fileInp.value = '';
+      if (!f) return;
+      if (!/\.mp3$/i.test(f.name) && f.type !== 'audio/mpeg') { msg.textContent = '只收 mp3 文件'; return; }
+      if (f.size > 20 * 1024 * 1024) { msg.textContent = '文件太大了，上限 20MB（现在 ' + (f.size / 1048576).toFixed(1) + 'MB）'; return; }
+      var name = upName.value.trim() || f.name.replace(/\.mp3$/i, '').slice(0, 30);
+      if (dupName(name)) { msg.textContent = '已经有这首歌了'; return; }
+      var client = sbRef(); if (!client) { msg.textContent = '还没连上服务器'; return; }
+      var id = newId(), path = 'bgm/' + id + '.mp3';
+      pickBtn.disabled = true; msg.textContent = '上传中…';
+      client.storage.from('photos').upload(path, f, { contentType: 'audio/mpeg' }).then(function (up) {
+        if (up.error) throw up.error;
+        return client.from('bgm_songs').insert({ id: id, name: name, path: path, sort: nextSort() }).then(function (ins) {
+          if (ins.error) { /* 入库失败清掉刚传的文件，不留孤儿 */
+            return client.storage.from('photos').remove([path]).catch(function () {}).then(function () { throw ins.error; });
+          }
+        });
+      }).then(function () {
+        upName.value = ''; pickBtn.disabled = false;
+        msg.textContent = '已添加「' + name + '」，所有人发帖都能选';
+        refreshAdm();
+      }).catch(function (err) {
+        pickBtn.disabled = false;
+        msg.textContent = '上传失败：' + ((err && err.message) || '网络问题，请重试');
+      });
+    });
+    /* C 直链：先保存再检测，检测不过照样保存标红、可删（同电台添加定版） */
+    linkBtn.onclick = function () {
+      if (!isAdminNow()) { msg.textContent = '只有管理员能加歌'; return; }
+      var name = linkName.value.trim(), url = linkUrl.value.trim();
+      if (!name || !/^https:\/\//.test(url)) { msg.textContent = '歌名和 https 直链都要填'; return; }
+      if (dupName(name) || SONGS.some(function (s) { return s.url === url; })) { msg.textContent = '已经有这首歌了'; return; }
+      var client = sbRef(); if (!client) { msg.textContent = '还没连上服务器'; return; }
+      var id = newId();
+      linkBtn.disabled = true; msg.textContent = '保存中…';
+      client.from('bgm_songs').insert({ id: id, name: name, url: url, sort: nextSort() }).then(function (ins) {
+        if (ins.error) throw ins.error;
+        linkName.value = ''; linkUrl.value = '';
+        msg.textContent = '已保存，检测中…';
+        return refreshAdm().then(function () { return probeUrl(url); });
+      }).then(function (ok) {
+        setBadBgm(id, !ok); renderAdmList();
+        msg.textContent = ok ? '已添加，检测正常，所有人发帖都能选' : '已保存，但检测异常，已标红，可删除';
+        linkBtn.disabled = false;
+      }).catch(function (err) {
+        linkBtn.disabled = false;
+        msg.textContent = '添加失败：' + ((err && err.message) || '网络问题，请重试');
+      });
+    };
+    [upName, linkName, linkUrl].forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (inp === upName) pickBtn.click(); else linkBtn.click();
+      });
+    });
+    /* 试听 / 删除 */
+    sec.addEventListener('click', function (e) {
+      var playBtn = e.target.closest && e.target.closest('[data-admbgm-play]');
+      var delBtn = e.target.closest && e.target.closest('[data-admbgm-del]');
+      if (playBtn) {
+        var s1 = byId[playBtn.getAttribute('data-admbgm-play')];
+        if (!s1) return;
+        if (admPreviewId === s1.id && !admPreview.paused) { stopAdmPreview(); renderAdmList(); return; }
+        signAll(false).then(function () {
+          var url = songUrl(s1);
+          if (!url) { msg.textContent = '这首暂时播不了'; return; }
+          preview.pause(); audio.pause(); pauseRadio();
+          admPreview.src = url; admPreviewId = s1.id;
+          admPreview.play().then(renderAdmList).catch(function () {
+            setBadBgm(s1.id, true); stopAdmPreview(); renderAdmList();
+            msg.textContent = '这首播不了，已标红';
+          });
+        });
+        return;
+      }
+      if (!delBtn) return;
+      if (!isAdminNow()) return;
+      var s2 = byId[delBtn.getAttribute('data-admbgm-del')];
+      if (!s2) return;
+      if (!confirm('删除「' + s2.name + '」？已配这首歌的帖子将不再播放')) return;
+      var client = sbRef(); if (!client) return;
+      delBtn.disabled = true;
+      if (admPreviewId === s2.id) stopAdmPreview();
+      if (window.__bgmSel === s2.id) clearSel();
+      client.from('bgm_songs').delete().eq('id', s2.id).then(function (r) {
+        if (r.error) throw r.error;
+        setBadBgm(s2.id, false);
+        if (s2.path) return client.storage.from('photos').remove([s2.path]).catch(function () {});
+      }).then(function () {
+        msg.textContent = '已删除「' + s2.name + '」';
+        refreshAdm();
+      }).catch(function (err) {
+        delBtn.disabled = false;
+        msg.textContent = '删除失败：' + ((err && err.message) || '请重试');
+      });
+    });
+    admPreview.addEventListener('ended', function () { admPreviewId = null; renderAdmList(); });
+    admPreview.addEventListener('pause', function () { scheduleResumeRadio(); });
+    /* 键盘：接统一模块，关闭必失焦清 kb-open/--kb；关页停试听 */
+    var admPage = $('admPage');
+    var inputs = [upName, linkName, linkUrl];
+    function kbReset() {
+      inputs.forEach(function (i) { if (document.activeElement === i) i.blur(); });
+      if (admPage) {
+        if (admPage.classList.contains('kb-open')) admPage.classList.remove('kb-open');
+        if (admPage.style.getPropertyValue('--kb')) admPage.style.removeProperty('--kb');
+      }
+    }
+    inputs.forEach(function (inp) {
+      if (window.__kbAttach && admPage) window.__kbAttach(inp, admPage, null);
+      inp.addEventListener('focus', function () {
+        if (admPage) admPage.classList.add('kb-open');
+        [120, 380, 600].forEach(function (ms) {
+          setTimeout(function () { inp.scrollIntoView({ block: 'center' }); }, ms);
+        });
+      });
+      inp.addEventListener('blur', function () {
+        setTimeout(function () {
+          if (inputs.indexOf(document.activeElement) < 0) kbReset();
+        }, 250);
+      });
+    });
+    var admClose = $('admPageClose');
+    if (admClose) admClose.addEventListener('click', function () { kbReset(); stopAdmPreview(); });
+    if (admPage && window.MutationObserver) {
+      var wasOpen = false;
+      new MutationObserver(function () {
+        var open = admPage.classList.contains('open');
+        if (open) wasOpen = true;
+        else if (wasOpen) { wasOpen = false; kbReset(); stopAdmPreview(); }
+      }).observe(admPage, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
   function init() {
-    initPicker(); initDetail(); muteBtn();
+    initPicker(); initDetail(); muteBtn(); initAdminBgm();
     /* 进门后预签名，详情打开时同步 play()，保住 iOS 手势上下文 */
     var tries = 0;
     var t = setInterval(function () {
       tries++;
       var gate = $('gate');
       if (sbRef() && (!gate || !gate.classList.contains('open'))) {
+        loadSongs(false);
         signAll(false).then(function (ok) { if (ok) { clearInterval(t); fetchMap(false); } });
       }
       if (tries > 60) clearInterval(t);
@@ -490,5 +772,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm, openMusicUI: openMusicUI, openVoiceUI: openVoiceUI, openPhotoUI: openPhotoUI, closeVoiceFloat: closeVoiceFloat, syncVoiceUI: syncVoiceUI };
+  window.__bgm = { songs: SONGS, loadSongs: loadSongs, renderPickerRows: renderPickerRows, clearSel: clearSel, stop: stopBgm, openMusicUI: openMusicUI, openVoiceUI: openVoiceUI, openPhotoUI: openPhotoUI, closeVoiceFloat: closeVoiceFloat, syncVoiceUI: syncVoiceUI };
 })();
