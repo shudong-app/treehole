@@ -1,4 +1,10 @@
-/* 树洞帖子 BGM v201（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v202（独立文件，不进单文件 index.html）
+   v202 配乐管理添加与检测分开（哥哥要求）：直链「添加并检测」拆为
+   「添加」（只保存入库，不试播、不标红）+ 歌单「检测全部」（逐首
+   静音试播，播不了标红、能播清红，进度显示，可点「停止检测」取消，
+   关页自动停；检测中禁添加/上传/试听/删除防状态打架）。只动 bgm.js
+   配乐管理区（rules-map 分区7 管理员区），标红仍存本机 th_bgm_bad，
+   probeUrl/键盘/层级/电台互斥全不变。
    v201 录音圆钮真正居中+消除闪现。根源（真机反馈：圆钮仍在下面、
    发布区闪一下）：v200 浮层 bottom:66px 贴 sheet 底，而 sheet 高度被
    键盘模块 fit 改成 visualViewport 高度——点麦克风时键盘还开着，浮层
@@ -132,7 +138,10 @@
     '#admBgmSec .bgm-adm-row .nm{flex:1;min-width:0;color:#f3ead9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '#admBgmSec .bgm-adm-row .nm.bad{color:#c96a5a}' +
     '#admBgmSec .bgm-adm-row .src{color:#888;font-size:12px;flex:none}' +
-    '#admBgmSec .bgm-adm-row button{background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer;padding:4px 0;flex:none}';
+    '#admBgmSec .bgm-adm-row button{background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer;padding:4px 0;flex:none}' +
+    /* v202 歌单标题行：左「歌单」右「检测全部」，与添加分开 */
+    '#admBgmSec .bgm-adm-head{display:flex;justify-content:space-between;align-items:center}' +
+    '#admBgmSec .bgm-adm-head .bgm-adm-btn{margin-top:0;padding:6px 16px;font-size:13px}';
   document.head.appendChild(style);
 
   function sbRef() { try { return (typeof sb !== 'undefined') ? sb : null; } catch (e) { return null; } }
@@ -616,18 +625,20 @@
       '<div class="adm-sub">直链加歌</div>' +
       '<input id="admBgmLinkName" class="bgm-adm-inp" maxlength="30" placeholder="歌名">' +
       '<input id="admBgmLinkUrl" class="bgm-adm-inp" placeholder="音频直链 https://…mp3" style="margin-top:6px">' +
-      '<button id="admBgmLinkAdd" type="button" class="bgm-adm-btn">添加并检测</button>' +
+      '<button id="admBgmLinkAdd" type="button" class="bgm-adm-btn">添加</button>' +
       '<div id="admBgmMsg" class="bgm-adm-msg"></div>' +
-      '<div class="adm-sub">歌单</div>' +
+      '<div class="adm-sub bgm-adm-head"><span>歌单</span>' +
+      '<button id="admBgmDetect" type="button" class="bgm-adm-btn">检测全部</button></div>' +
       '<div id="admBgmList"></div>';
     var park = $('admPark'); if (park) park.appendChild(sec); else document.body.appendChild(sec);
     var msg = sec.querySelector('#admBgmMsg'), listEl = sec.querySelector('#admBgmList'),
         upName = sec.querySelector('#admBgmUpName'), fileInp = sec.querySelector('#admBgmFile'),
         pickBtn = sec.querySelector('#admBgmPick'),
         linkName = sec.querySelector('#admBgmLinkName'), linkUrl = sec.querySelector('#admBgmLinkUrl'),
-        linkBtn = sec.querySelector('#admBgmLinkAdd');
+        linkBtn = sec.querySelector('#admBgmLinkAdd'), detectBtn = sec.querySelector('#admBgmDetect');
     var admPreview = new Audio(); admPreview.volume = 0.45;
     var admPreviewId = null;
+    var detecting = false, detectSeq = 0; /* v202 检测全部状态；seq 防取消后旧回调续跑 */
     function stopAdmPreview() { admPreview.pause(); admPreview.removeAttribute('src'); admPreviewId = null; }
     function renderAdmList() {
       var bad = badBgmSet();
@@ -667,6 +678,7 @@
     function dupName(name) { return SONGS.some(function (s) { return s.name === name; }); }
     /* B 上传：选文件即上传（歌名空着用文件名），上限 20MB，只收 mp3 */
     pickBtn.onclick = function () {
+      if (detecting) { msg.textContent = '检测中，先停止检测'; return; }
       if (!isAdminNow()) { msg.textContent = '只有管理员能加歌'; return; }
       fileInp.click();
     };
@@ -697,8 +709,10 @@
         msg.textContent = '上传失败：' + ((err && err.message) || '网络问题，请重试');
       });
     });
-    /* C 直链：先保存再检测，检测不过照样保存标红、可删（同电台添加定版） */
+    /* C 直链（v202 与检测分开）：只保存入库，不试播不标红；
+       能不能播由歌单「检测全部」统一查，标红仍由管理员删留 */
     linkBtn.onclick = function () {
+      if (detecting) { msg.textContent = '检测中，先停止检测'; return; }
       if (!isAdminNow()) { msg.textContent = '只有管理员能加歌'; return; }
       var name = linkName.value.trim(), url = linkUrl.value.trim();
       if (!name || !/^https:\/\//.test(url)) { msg.textContent = '歌名和 https 直链都要填'; return; }
@@ -709,16 +723,51 @@
       client.from('bgm_songs').insert({ id: id, name: name, url: url, sort: nextSort() }).then(function (ins) {
         if (ins.error) throw ins.error;
         linkName.value = ''; linkUrl.value = '';
-        msg.textContent = '已保存，检测中…';
-        return refreshAdm().then(function () { return probeUrl(url); });
-      }).then(function (ok) {
-        setBadBgm(id, !ok); renderAdmList();
-        msg.textContent = ok ? '已添加，检测正常，所有人发帖都能选' : '已保存，但检测异常，已标红，可删除';
+        return refreshAdm();
+      }).then(function () {
+        msg.textContent = '已添加「' + name + '」，所有人发帖都能选；点「检测全部」可查能不能播';
         linkBtn.disabled = false;
       }).catch(function (err) {
         linkBtn.disabled = false;
         msg.textContent = '添加失败：' + ((err && err.message) || '网络问题，请重试');
       });
+    };
+    /* v202 检测全部：逐首静音试播（probeUrl 不变），播不了标红、
+       能播清红；可取消，关页自动停（见下方关闭路径） */
+    function endDetect(text) {
+      detecting = false; detectSeq++;
+      detectBtn.textContent = '检测全部';
+      linkBtn.disabled = false; pickBtn.disabled = false;
+      if (text) msg.textContent = text;
+    }
+    detectBtn.onclick = function () {
+      if (detecting) { endDetect('已停止检测'); return; }
+      if (!isAdminNow()) { msg.textContent = '只有管理员能检测'; return; }
+      if (!SONGS.length) { msg.textContent = '歌单是空的'; return; }
+      detecting = true;
+      var seq = ++detectSeq;
+      detectBtn.textContent = '停止检测';
+      linkBtn.disabled = true; pickBtn.disabled = true;
+      stopAdmPreview(); renderAdmList();
+      var list = SONGS.slice(), i = 0, badCount = 0;
+      function step() {
+        if (!detecting || seq !== detectSeq) return; /* 已取消/关页，旧回调不续跑 */
+        if (i >= list.length) {
+          endDetect(badCount ? '检测完：' + list.length + ' 首，' + badCount + ' 首异常已标红，可删除'
+                             : '检测完：' + list.length + ' 首全部正常');
+          return;
+        }
+        var s = list[i];
+        msg.textContent = '检测中 ' + (i + 1) + '/' + list.length + '「' + s.name + '」…';
+        var url = songUrl(s);
+        (url ? probeUrl(url) : Promise.resolve(false)).then(function (ok) {
+          if (!detecting || seq !== detectSeq) return;
+          setBadBgm(s.id, !ok); if (!ok) badCount++;
+          i++; renderAdmList(); step();
+        });
+      }
+      msg.textContent = '检测中…';
+      signAll(false).then(step).catch(step); /* 上传曲先签名；直链曲不依赖签名，失败也照常测 */
     };
     [upName, linkName, linkUrl].forEach(function (inp) {
       inp.addEventListener('keydown', function (e) {
@@ -729,6 +778,9 @@
     });
     /* 试听 / 删除 */
     sec.addEventListener('click', function (e) {
+      if (detecting && e.target.closest && e.target.closest('[data-admbgm-play],[data-admbgm-del]')) {
+        msg.textContent = '检测中，先停止检测'; return;
+      }
       var playBtn = e.target.closest && e.target.closest('[data-admbgm-play]');
       var delBtn = e.target.closest && e.target.closest('[data-admbgm-del]');
       if (playBtn) {
@@ -795,13 +847,13 @@
       });
     });
     var admClose = $('admPageClose');
-    if (admClose) admClose.addEventListener('click', function () { kbReset(); stopAdmPreview(); });
+    if (admClose) admClose.addEventListener('click', function () { kbReset(); stopAdmPreview(); if (detecting) endDetect(''); });
     if (admPage && window.MutationObserver) {
       var wasOpen = false;
       new MutationObserver(function () {
         var open = admPage.classList.contains('open');
         if (open) wasOpen = true;
-        else if (wasOpen) { wasOpen = false; kbReset(); stopAdmPreview(); }
+        else if (wasOpen) { wasOpen = false; kbReset(); stopAdmPreview(); if (detecting) endDetect(''); }
       }).observe(admPage, { attributes: true, attributeFilter: ['class'] });
     }
   }
