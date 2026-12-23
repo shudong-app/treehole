@@ -789,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v252</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v253</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3158,7 +3158,7 @@ var rSeq=0,rTimer=null,rConnecting=false,rUrl='',rWant=false,rHasPlayed=false,rR
 function rClearTimers(){clearTimeout(rTimer);clearTimeout(rStallTimer);clearTimeout(rStableTimer);rStallTimer=null}
 function rFail(seq){if(seq!==rSeq)return;rWant=false;rHasPlayed=false;rConnecting=false;rClearTimers();audio.pause();audio.removeAttribute('src');audio.load();state.textContent='这个频道连不上';playBtn.textContent='▶';wave.classList.remove('playing');if(window.toast)toast('这个频道连不上，点播放重试')}
 function rReconnect(){if(rRetried){rFail(rSeq);return}rRetried=true;state.textContent='连接中断，正在重连…';if(window.toast)toast('连接中断，正在重连');rStart(rUrl,true)}
-function rStart(url,force){var seq=++rSeq;rUrl=url;rWant=true;rHasPlayed=false;if(!force)rRetried=false;rConnecting=true;state.textContent='连接中…';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStallTimer);rStallTimer=null;clearTimeout(rStableTimer);if(force){audio.removeAttribute('src');audio.load();audio.src=url}else if(audio.src!==url)audio.src=url;clearTimeout(rTimer);rTimer=setTimeout(function(){rFail(seq)},/\/sleep\/[a-z]+\.mp3/.test(url)?60000:10000) /* v252 自然声首次整段下载入本地缓存,连接超时放宽60秒防误判失败 */;var pr=audio.play();if(pr&&pr.catch)pr.catch(function(e){if(seq===rSeq&&(!e||e.name!=='AbortError'))rFail(seq)})}
+function rStart(url,force){var seq=++rSeq;rUrl=url;rWant=true;rHasPlayed=false;if(!force)rRetried=false;rConnecting=true;state.textContent='连接中…';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStallTimer);rStallTimer=null;clearTimeout(rStableTimer);if(force){audio.removeAttribute('src');audio.load();audio.src=url}else if(audio.src!==url)audio.src=url;clearTimeout(rTimer);rTimer=setTimeout(function(){rFail(seq)},/\/sleep\/[a-z]+\.mp3/.test(url)?60000:10000) /* v253 自然声首次整段下载入本地缓存,连接超时放宽60秒防误判失败 */;var pr=audio.play();if(pr&&pr.catch)pr.catch(function(e){if(seq===rSeq&&(!e||e.name!=='AbortError'))rFail(seq)})}
 audio.addEventListener('playing',function(){if(rUrl&&audio.src&&audio.src!==rUrl)return;var seq=rSeq;rConnecting=false;rHasPlayed=true;clearTimeout(rTimer);clearTimeout(rStallTimer);rStallTimer=null;state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStableTimer);rStableTimer=setTimeout(function(){if(seq===rSeq&&rWant&&!audio.paused)rRetried=false},60000)});
 function rStall(){if(!rWant||!rHasPlayed||rConnecting||rStallTimer)return;var seq=rSeq;rStallTimer=setTimeout(function(){rStallTimer=null;if(seq===rSeq&&rWant&&audio.readyState<3)rReconnect()},8000)}
 audio.addEventListener('waiting',rStall);
@@ -4578,11 +4578,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 #qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
 #qaView>.qa-status{margin-top:calc(9vh + 145px)}
 </style>
-<script src="./bgm.js?v252"></script>
-<script src="./radio-sleep.js?v252"></script>
-<script src="./pet.js?v252"></script>
-<script src="./qian.js?v252"></script>
-<script src="./box.js?v252"></script>
-<script src="./dream.js?v252"></script>
-<script src="./peek.js?v252"></script>
+<script src="./bgm.js?v253"></script>
+<script src="./radio-sleep.js?v253"></script>
+<script src="./pet.js?v253"></script>
+<script src="./qian.js?v253"></script>
+<script src="./box.js?v253"></script>
+<script src="./dream.js?v253"></script>
+<script src="./peek.js?v253"></script>
 </body></html>

@@ -1,7 +1,7 @@
-const C='treehole-v252',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v252','./radio-sleep.js?v252','./pet.js?v252','./cat.png','./cat-head.webp?v252','./qian.js?v252','./box.js?v252','./dream.js?v252','./peek.js?v252'])).then(()=>self.skipWaiting()))});
+const C='treehole-v253',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v253','./radio-sleep.js?v253','./pet.js?v253','./cat.png','./cat-head.webp?v253','./qian.js?v253','./box.js?v253','./dream.js?v253','./peek.js?v253'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-/* v252 自然声本地缓存：sleep/*.mp3 在境外托管、国内现拉会断。
+/* v253 自然声放 Supabase 新加坡公开桶 sleep(64kbps瘦身,首次下载更快更稳)+本地缓存：原 GitHub Pages 境外托管、国内现拉会断。
    首次点播整段下载存入持久 media 缓存 M（强制更新/检查更新不清 M，跨版本保留），
    之后播放与 loop 循环全走本地、断网可听；同段并发请求共用一次下载。
    播放器发 Range 请求，按缓存整段切片回 206，URL 不变，电台/最近/上下首逻辑原样。 */
@@ -13,8 +13,13 @@ async function sleepFetch(req){
   if(!hit){
     if(!sleepInflight[key]){
       sleepInflight[key]=(async()=>{
-        const r=await fetch(key);
-        if(!r.ok)throw new Error('sleep fetch '+r.status);
+        let r;
+        try{r=await fetch(key);if(!r.ok)throw new Error('sleep fetch '+r.status)}
+        catch(e){ /* v253 新加坡服务器拉不到时回退 GitHub Pages 原地址(80kbps旧文件仍在仓库) */
+          const fn=key.split('/').pop();
+          r=await fetch(new URL('./sleep/'+fn,self.location.href).href);
+          if(!r.ok)throw e;
+        }
         await cache.put(key,r.clone());
         const sk=(await cache.keys()).filter(k=>k.url.includes('/sleep/'));
         if(sk.length>18)await Promise.all(sk.slice(0,sk.length-18).map(k=>cache.delete(k)));
@@ -44,7 +49,7 @@ async function sleepFetch(req){
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
-  if(u.origin===location.origin&&u.pathname.includes('/sleep/')&&u.pathname.endsWith('.mp3')){
+  if(u.pathname.includes('/sleep/')&&u.pathname.endsWith('.mp3')&&(u.origin===location.origin||u.pathname.includes('/storage/v1/object/public/sleep/'))){
     e.respondWith(sleepFetch(e.request).catch(()=>fetch(e.request)));
     return;
   }

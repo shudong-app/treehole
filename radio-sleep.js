@@ -1,4 +1,4 @@
-/* v252 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中/自然声6个（v214 助眠优化续）（独立文件，删 index 引用即回滚）
+/* v253 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中/自然声6个（v214 助眠优化续）（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -20,24 +20,24 @@ var SLEEP_EXTRA=[
  {name:'氛围经典',url:'https://ice.somafm.com/gsclassic-128-mp3',key:'gsclassic'},
  {name:'夜流',url:'https://ice.somafm.com/fluid-128-mp3',key:'fluid'},
  {name:'柔声',url:'https://ice.somafm.com/lush-128-mp3',key:'lush'},
- {name:'雨声',url:new URL('./sleep/rain.mp3',location.href).href,key:'sleep/rain',nat:1},
- {name:'海浪',url:new URL('./sleep/ocean.mp3',location.href).href,key:'sleep/ocean',nat:1},
- {name:'篝火',url:new URL('./sleep/fire.mp3',location.href).href,key:'sleep/fire',nat:1},
- {name:'夜虫',url:new URL('./sleep/crickets.mp3',location.href).href,key:'sleep/crickets',nat:1},
- {name:'风声',url:new URL('./sleep/wind.mp3',location.href).href,key:'sleep/wind',nat:1},
- {name:'远雷',url:new URL('./sleep/thunder.mp3',location.href).href,key:'sleep/thunder',nat:1},
- {name:'溪流',url:new URL('./sleep/stream.mp3',location.href).href,key:'sleep/stream',nat:1},
- {name:'瀑布',url:new URL('./sleep/waterfall.mp3',location.href).href,key:'sleep/waterfall',nat:1},
- {name:'林间鸟鸣',url:new URL('./sleep/birds.mp3',location.href).href,key:'sleep/birds',nat:1},
- {name:'雨打帐篷',url:new URL('./sleep/tentrain.mp3',location.href).href,key:'sleep/tentrain',nat:1},
- {name:'湖边',url:new URL('./sleep/lake.mp3',location.href).href,key:'sleep/lake',nat:1},
- {name:'夜火车',url:new URL('./sleep/train.mp3',location.href).href,key:'sleep/train',nat:1},
- {name:'咖啡馆',url:new URL('./sleep/cafe.mp3',location.href).href,key:'sleep/cafe',nat:1},
- {name:'风扇',url:new URL('./sleep/fan.mp3',location.href).href,key:'sleep/fan',nat:1},
- {name:'雪夜风声',url:new URL('./sleep/snowwind.mp3',location.href).href,key:'sleep/snowwind',nat:1},
- {name:'蛙鸣',url:new URL('./sleep/frogs.mp3',location.href).href,key:'sleep/frogs',nat:1},
- {name:'白噪音',url:new URL('./sleep/whitenoise.mp3',location.href).href,key:'sleep/whitenoise',nat:1},
- {name:'棕噪音',url:new URL('./sleep/brownnoise.mp3',location.href).href,key:'sleep/brownnoise',nat:1}
+ {name:'雨声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/rain.mp3',key:'sleep/rain',nat:1},
+ {name:'海浪',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/ocean.mp3',key:'sleep/ocean',nat:1},
+ {name:'篝火',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fire.mp3',key:'sleep/fire',nat:1},
+ {name:'夜虫',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/crickets.mp3',key:'sleep/crickets',nat:1},
+ {name:'风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/wind.mp3',key:'sleep/wind',nat:1},
+ {name:'远雷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/thunder.mp3',key:'sleep/thunder',nat:1},
+ {name:'溪流',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/stream.mp3',key:'sleep/stream',nat:1},
+ {name:'瀑布',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/waterfall.mp3',key:'sleep/waterfall',nat:1},
+ {name:'林间鸟鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/birds.mp3',key:'sleep/birds',nat:1},
+ {name:'雨打帐篷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/tentrain.mp3',key:'sleep/tentrain',nat:1},
+ {name:'湖边',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/lake.mp3',key:'sleep/lake',nat:1},
+ {name:'夜火车',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/train.mp3',key:'sleep/train',nat:1},
+ {name:'咖啡馆',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/cafe.mp3',key:'sleep/cafe',nat:1},
+ {name:'风扇',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fan.mp3',key:'sleep/fan',nat:1},
+ {name:'雪夜风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/snowwind.mp3',key:'sleep/snowwind',nat:1},
+ {name:'蛙鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/frogs.mp3',key:'sleep/frogs',nat:1},
+ {name:'白噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/whitenoise.mp3',key:'sleep/whitenoise',nat:1},
+ {name:'棕噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/brownnoise.mp3',key:'sleep/brownnoise',nat:1}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
@@ -253,7 +253,7 @@ if(origPlay2)window.__radioPlayUrl=function(name,sub,url){
   if(radioAudio)radioAudio.loop=pendingLoop;
   pendingLoop=null;
  }
- /* v252 自然声本地缓存: sw.js 首次整段下载存持久缓存后本地 loop 循环, 不再每4分钟境外重连。
+ /* v253 自然声本地缓存: sw.js 首次整段下载存持久缓存后本地 loop 循环, 不再每4分钟境外重连。
     这里只在未缓存时提示稍等(播放已同步启动, 不破坏 iOS 手势播放); 已缓存直接本地出声无提示。 */
  if(isNat&&window.caches&&window.toast){
   caches.open('treehole-media-v1').then(function(c){return c.match(String(url).split('?')[0],{ignoreVary:true})})
