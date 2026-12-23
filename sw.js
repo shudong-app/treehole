@@ -1,5 +1,5 @@
-const C='treehole-v247',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v247','./radio-sleep.js?v247','./pet.js?v247','./cat.png','./cat-head.webp?v247','./qian.js?v247','./box.js?v247','./dream.js?v247','./peek.js?v247'])).then(()=>self.skipWaiting()))});
+const C='treehole-v248',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v248','./radio-sleep.js?v248','./pet.js?v248','./cat.png','./cat-head.webp?v248','./qian.js?v248','./box.js?v248','./dream.js?v248','./peek.js?v248'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

@@ -1,4 +1,4 @@
-/* v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v248 尾巴权重下移收窄+爪子排除区，摇尾不再带动爪子。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -79,7 +79,11 @@ img.onload=function(){
   var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);tl=new Float32Array(n);br=new Float32Array(n);
   for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x,X=x/1.5,Y=y/1.5;
     eR[i]=blob(X,Y,118,86,17,22);eL[i]=blob(X,Y,39,113,19,17);
-    tl[i]=blob(X,Y,170,178,48,13);br[i]=Math.max(0,1-Math.pow((X-140)/130,2));}
+    /* v248 尾巴主权重下移(178→181)收窄(ry13→9)贴尾巴下缘，上缘弱权重.4保留原跟随幅度；
+       爪子排除区：x≤195 权重为0，195→228 平滑渐入，摇尾不再带动左侧爪子。 */
+    var tg=Math.max(0,Math.min(1,(x-195)/33));tg=tg*tg*(3-2*tg);
+    tl[i]=Math.max(blob(X,Y,164,181,46,9),blob(X,Y,172,166,42,7)*.4)*tg;
+    br[i]=Math.max(0,1-Math.pow((X-140)/130,2));}
   ready=true;kick();
 };
 img.src=new URL('./cat.png',location.href).href;
