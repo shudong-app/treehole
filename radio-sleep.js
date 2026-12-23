@@ -25,7 +25,19 @@ var SLEEP_EXTRA=[
  {name:'篝火',url:new URL('./sleep/fire.mp3',location.href).href,key:'sleep/fire',nat:1},
  {name:'夜虫',url:new URL('./sleep/crickets.mp3',location.href).href,key:'sleep/crickets',nat:1},
  {name:'风声',url:new URL('./sleep/wind.mp3',location.href).href,key:'sleep/wind',nat:1},
- {name:'远雷',url:new URL('./sleep/thunder.mp3',location.href).href,key:'sleep/thunder',nat:1}
+ {name:'远雷',url:new URL('./sleep/thunder.mp3',location.href).href,key:'sleep/thunder',nat:1},
+ {name:'溪流',url:new URL('./sleep/stream.mp3',location.href).href,key:'sleep/stream',nat:1},
+ {name:'瀑布',url:new URL('./sleep/waterfall.mp3',location.href).href,key:'sleep/waterfall',nat:1},
+ {name:'林间鸟鸣',url:new URL('./sleep/birds.mp3',location.href).href,key:'sleep/birds',nat:1},
+ {name:'雨打帐篷',url:new URL('./sleep/tentrain.mp3',location.href).href,key:'sleep/tentrain',nat:1},
+ {name:'湖边',url:new URL('./sleep/lake.mp3',location.href).href,key:'sleep/lake',nat:1},
+ {name:'夜火车',url:new URL('./sleep/train.mp3',location.href).href,key:'sleep/train',nat:1},
+ {name:'咖啡馆',url:new URL('./sleep/cafe.mp3',location.href).href,key:'sleep/cafe',nat:1},
+ {name:'风扇',url:new URL('./sleep/fan.mp3',location.href).href,key:'sleep/fan',nat:1},
+ {name:'雪夜风声',url:new URL('./sleep/snowwind.mp3',location.href).href,key:'sleep/snowwind',nat:1},
+ {name:'蛙鸣',url:new URL('./sleep/frogs.mp3',location.href).href,key:'sleep/frogs',nat:1},
+ {name:'白噪音',url:new URL('./sleep/whitenoise.mp3',location.href).href,key:'sleep/whitenoise',nat:1},
+ {name:'棕噪音',url:new URL('./sleep/brownnoise.mp3',location.href).href,key:'sleep/brownnoise',nat:1}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
