@@ -1,5 +1,5 @@
-const C='treehole-v241',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v241','./radio-sleep.js?v241','./pet.js?v241','./cat.png','./cat-head.webp','./qian.js?v241','./box.js?v241','./dream.js?v241','./peek.js?v241'])).then(()=>self.skipWaiting()))});
+const C='treehole-v242',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v242','./radio-sleep.js?v242','./pet.js?v242','./cat.png','./cat-head.webp','./qian.js?v242','./box.js?v242','./dream.js?v242','./peek.js?v242'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
@@ -23,7 +23,7 @@ self.addEventListener('fetch',e=>{
   }
   if(e.request.url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js')){e.respondWith(caches.open(C).then(async cache=>{const hit=await cache.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok)cache.put(e.request,r.clone());return r}));return}
   if(u.origin!==location.origin)return;
-  if(u.pathname.endsWith('gate-bg.webp')||u.pathname.endsWith('gate-title.webp')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));return}
+  if(u.pathname.endsWith('gate-bg.webp')||u.pathname.endsWith('gate-title.webp')||u.pathname.endsWith('cat.png')||u.pathname.endsWith('cat-head.webp')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));return}
   // 网络优先，但最多等 3 秒：国内网络慢/卡住时先用缓存打开，不再卡在进入动画；
   // 网络回来后仍更新缓存，下次打开就是新版。无缓存时继续等网络。
   const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
