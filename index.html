@@ -789,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v226</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v227</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -3586,7 +3586,7 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
  }
  draw();
  function skipBtn(id,dir,label){var b=document.createElement('button');b.type='button';b.id=id;b.className='radio-skip';b.setAttribute('aria-label',label);
-  b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir<0?'M18 5v14L8 12zM6 5v14':'M6 5v14l10-7zM18 5v14')+'"/></svg>';
+  b.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dir<0?'M6 5v14M18.5 6.5v11c0 .9-1 1.4-1.8.9l-6.9-5.5a1.2 1.2 0 0 1 0-1.8l6.9-5.5c.8-.5 1.8 0 1.8.9z':'M5.5 6.5v11c0 .9 1 1.4 1.8.9l6.9-5.5a1.2 1.2 0 0 0 0-1.8L7.3 5.6c-.8-.5-1.8 0-1.8.9zM18 5v14')+'"/></svg>';
   box.appendChild(b);return b}
  var prev=skipBtn('radioPrev',-1,'上一频道'),next=skipBtn('radioNext',1,'下一频道');
  var stepCache=null,stepCacheAt=0;
@@ -3644,6 +3644,16 @@ setInterval(function(){play.classList.toggle('playing',play.textContent.indexOf(
 </script><style>
 /* v141 radioName/radioSub 是旧播放代码承重节点，只藏不删 */
 #radioName,#radioSub{display:none!important}
+
+/* v227 电台三键细线圆角（哥哥选定）：只换图标渲染，位置/尺寸/横线/波形/频道名/播放逻辑不动。
+   特异性 #radioBox>#radioPlay::before 高于 v140 的 #radioPlay::before，压住旧尖角三角与渐变暂停条 */
+#radioBox>#radioPlay{transition:transform .15s ease,opacity .6s}
+#radioBox>#radioPlay:active{transform:translateX(-50%) scale(.92)}
+#radioBox>#radioPlay.playing{opacity:1!important}
+#radioBox>#radioPlay::before{width:30px!important;height:30px!important;transform:translate(-50%,-50%)!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 5.8v12.4c0 .9 1 1.5 1.8 1l9-6.2a1.2 1.2 0 0 0 0-2l-9-6.2c-.8-.5-1.8.1-1.8 1z' fill='none' stroke='%23e8c987' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 8px rgba(232,201,135,.4))!important}
+#radioBox>#radioPlay.playing::before{width:30px!important;height:30px!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 5.5v13M15.5 5.5v13' fill='none' stroke='%23e8c987' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 8px rgba(232,201,135,.4))!important}
+#radioBox>.radio-skip{color:rgba(245,239,228,.8)!important;transition:transform .15s ease}
+#radioBox>.radio-skip:active{transform:translateY(-50%) scale(.92)}
 
 
 /* v142 大图查看器层级高于详情页（旧规则 viewer50 < detail58 被盖住） */
@@ -4527,8 +4537,8 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v226"></script>
-<script src="./radio-sleep.js?v226"></script>
-<script src="./pet.js?v226"></script>
-<script src="./qian.js?v226"></script>
+<script src="./bgm.js?v227"></script>
+<script src="./radio-sleep.js?v227"></script>
+<script src="./pet.js?v227"></script>
+<script src="./qian.js?v227"></script>
 </body></html>
