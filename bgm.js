@@ -1,4 +1,12 @@
-/* 树洞帖子 BGM v199（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v200（独立文件，不进单文件 index.html）
+   v200 面板位置统一：录音浮层与选歌浮层同高同几何贴发布行上方
+   （height:min(224px,calc(100% - 176px))，键盘弹起两面板仍同高），
+   去顶部横线；录音圆钮在面板内垂直居中（flex column center，
+   inline display:block 的旧判定不变，靠 [style*="block"]+!important 转 flex），
+   收紧空白，录完波形/删除在圆钮下方不溢出。照片入口不动：
+   iOS Safari 对 accept=image/* 的 file input 必然先弹系统菜单
+   （照片图库/拍照/选取文件），网页无 API 可直进图库（capture 只直开相机）；
+   且 accept 含视频是 50MB 短视频定版入口，不能为绕菜单删视频。
    v199 配乐管理 B+C：歌单改服务器表 bgm_songs 动态读（旧 10 首 SQL 迁移，
    id/path 不变）；管理员清单加「配乐管理」页（只动管理员区，仿电台健康监测
    入口注入法）：B 上传 mp3 填歌名（文件进 photos 桶 bgm/，上限 20MB）、
@@ -67,8 +75,12 @@
     /* v198 三图标全金色统一：照片/麦克风/配乐同色，选中或已选内容亮金 */
     '#sheet .mic-btn{color:#c9b183}#sheet .mic-btn.on{color:#e8c98a}' +
     '#bgmBtn{color:#c9b183}#bgmBtn.on{color:#e8c98a}' +
-    /* v198 录音浮层：与选歌浮层同几何贴发布行上方，键盘弹起不重叠；圆钮居中 */
-    '#voiceBox{position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;border-top:1px solid rgba(255,255,255,.08);padding:22px 0 16px;text-align:center}' +
+    /* v200 录音浮层：与选歌浮层同高同几何贴发布行上方，去顶部横线，
+       圆钮面板内垂直居中、收紧空白；旧代码以 inline display:block 判定开关，
+       此处只在 block 时转 flex，不改任何判定逻辑 */
+    '#voiceBox{position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;height:min(224px,calc(100% - 176px));box-sizing:border-box;padding:12px 0;text-align:center}' +
+    '#voiceBox[style*="block"]{display:flex!important;flex-direction:column;align-items:center;justify-content:center}' +
+    '#voiceWave{align-self:stretch}' +
     '#recBtn{width:76px;height:76px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}' +
     '#recBtn.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#e08a7a;margin-right:6px;flex:none}' +
     '#recTime{text-align:center}' +
@@ -83,7 +95,7 @@
     '#voiceDel{display:none;border:0;background:none;color:#7d776d;font-size:13px;cursor:pointer;padding:10px 14px 2px;margin:0 auto}' +
     '#voiceDel.open{display:block}' +
     /* 浮层贴发布行上方：sheet 高度已被键盘模块缩到可视区，bottom 66px=发布行高58+间隙8 */
-    '#bgmPicker{display:none;position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;border-top:1px solid rgba(255,255,255,.08);padding:6px 0 4px;max-height:calc(100% - 176px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
+    '#bgmPicker{display:none;position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;padding:6px 0 4px;height:min(224px,calc(100% - 176px));box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
     '#bgmPicker.open{display:block}' +
     '#bgmPicker .bgm-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:#f3ead9;font-size:15px;padding:11px 2px;cursor:pointer;text-align:left}' +
     '#bgmPicker .bgm-row .bgm-mark{color:#dfc28c;font-size:13px;min-width:18px;text-align:right}' +
