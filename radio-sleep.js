@@ -1,4 +1,4 @@
-/* v213 耳机页助眠优化（独立文件，删 index 引用即回滚）
+/* v214 耳机页助眠优化（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -11,7 +11,15 @@ if(!sheet||!list)return;
 var SLEEP_EXTRA=[
  {name:'沉眠',url:'https://ice.somafm.com/dronezone',key:'dronezone'},
  {name:'深空',url:'https://ice.somafm.com/deepspaceone',key:'deepspaceone'},
- {name:'氛围',url:'https://ice.somafm.com/groovesalad',key:'groovesalad'}
+ {name:'氛围',url:'https://ice.somafm.com/groovesalad',key:'groovesalad'},
+ {name:'沉眠二台',url:'https://ice.somafm.com/dz2-128-mp3',key:'dz2'},
+ {name:'星云',url:'https://ice.somafm.com/synphaera-128-mp3',key:'synphaera'},
+ {name:'深夜',url:'https://ice.somafm.com/n5md-128-mp3',key:'n5md'},
+ {name:'暗夜',url:'https://ice.somafm.com/darkzone-128-mp3',key:'darkzone'},
+ {name:'氛围二台',url:'https://ice.somafm.com/groovesalad2-128-mp3',key:'groovesalad2'},
+ {name:'氛围经典',url:'https://ice.somafm.com/gsclassic-128-mp3',key:'gsclassic'},
+ {name:'夜流',url:'https://ice.somafm.com/fluid-128-mp3',key:'fluid'},
+ {name:'柔声',url:'https://ice.somafm.com/lush-128-mp3',key:'lush'}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
@@ -20,7 +28,7 @@ var CATS=[['all','全部'],['sleep','助眠'],['music','音乐'],['radio','电�
 
 function catOf(c){
  var n=(c.name||'')+' '+(c.url||'');
- if(/氛围|深空|沉眠|迷雾|夜行|空间站|休斯顿|助眠|雨声|篝火|海浪|白噪音|dronezone|deepspaceone|groovesalad|spacestation|missioncontrol/i.test(n))return'sleep';
+ if(/氛围|深空|沉眠|迷雾|夜行|空间站|休斯顿|助眠|雨声|篝火|海浪|白噪音|星云|深夜|暗夜|夜流|柔声|dronezone|deepspaceone|groovesalad|spacestation|missioncontrol|dz2|synphaera|n5md|darkzone|gsclassic|fluid|lush/i.test(n))return'sleep';
  if(/爵士|古典|流行|民谣|女声|灵魂|独立|八零|旧时光|音乐|文艺|jazz|classical/i.test(n))return'music';
  return'radio';
 }
@@ -135,7 +143,7 @@ function drawList(){
 function withSleepExtra(data){
  var out=(data||[]).slice();
  SLEEP_EXTRA.forEach(function(x){
-  if(!out.some(function(c){return (c.url||'').indexOf(x.key)>-1}))
+  if(!out.some(function(c){return new RegExp('[/-]'+x.key+'(-|/|$)').test(c.url||'')}))
    out.push({name:x.name,url:x.url,sort:999});
  });
  return out;
