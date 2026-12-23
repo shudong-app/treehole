@@ -28,7 +28,7 @@ function loadHead(){
  if(imgLoaded||imgLoading)return;imgLoading=true;
  img.onload=function(){imgLoaded=true;imgLoading=false};
  img.onerror=function(){imgLoading=false};
- img.src=new URL('./cat-head.webp?v250',location.href).href; /* 带版本号避开sw缓存优先拿到旧图 */
+ img.src=new URL('./cat-head.webp?v251',location.href).href; /* 带版本号避开sw缓存优先拿到旧图 */
 }
 
 function radioVisible(){

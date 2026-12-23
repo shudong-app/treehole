@@ -1,4 +1,4 @@
-/* v250 尾巴中心线渐变权重：根不动、沿弧长渐增、尾尖最动带相位滞后，爪子排除区保留不动。v248 尾巴权重下移收窄+爪子排除区，摇尾不再带动爪子。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v251 hark页猫返回原始版：尾巴权重与摇尾公式恢复 v247 前原版（blob权重），撤销 v248/v250 改动。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -50,13 +50,13 @@ function visible(){
 function frame(t){
   if(!visible()){running=false;return}
   var e=prog('ear',t),w=prog('tail',t),d=prog('deep',t);
-  var ear=Math.sin(e*Math.PI*6)*.2*(1-e),tailEnv=Math.sin(w*Math.PI)*10,tailPh=w*Math.PI*6;
+  var ear=Math.sin(e*Math.PI*6)*.2*(1-e),tail=Math.sin(w*Math.PI*6)*Math.sin(w*Math.PI)*9;
   var k=(1-Math.cos(t/1000*1.6))/2*.045+Math.sin(d*Math.PI)*.07,base=278;
   for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x;
     var sx=x,sy=y<base?base-(base-y)/(1+k*br[i]):y;
     if(eR[i]>.01){var a=ear*eR[i];sx+=-(y-159)*a;sy+=(x-166)*a}
     if(eL[i]>.01){var a2=-ear*.7*eL[i];sx+=-(y-191)*a2;sy+=(x-78)*a2}
-    if(tl[i]>.01)sy+=Math.sin(tailPh-tp[i])*tailEnv*tl[i];
+    if(tl[i]>.01)sy+=tail*tl[i]*Math.max(0,Math.min(1,(345-x)/120));
     sx=Math.max(0,Math.min(W-1.001,sx));sy=Math.max(0,Math.min(H-1.001,sy));
     var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,p=(y0*W+x0)*4,q=p+W*4;
     var pr=0,pg=0,pb=0,pa=0;
@@ -70,28 +70,16 @@ function frame(t){
   g.putImageData(out,0,0);raf=requestAnimationFrame(frame);
 }
 function prog(a,t){var p=(t-start[a])/1000/LEN[a];return p>=0&&p<1?p:0}
-var src,out,o,eR,eL,tl,tp,br;
+var src,out,o,eR,eL,tl,br;
 function kick(){place();loadCfg();guide();if(ready&&!running&&visible()){running=true;raf=requestAnimationFrame(frame)}}
 img.onload=function(){
   g.drawImage(img,0,0);
   var raw=g.getImageData(0,0,W,H).data;src=new Float32Array(raw.length);for(var j=0;j<raw.length;j+=4){var al=raw[j+3]/255;src[j]=raw[j]*al;src[j+1]=raw[j+1]*al;src[j+2]=raw[j+2]*al;src[j+3]=raw[j+3]}out=g.createImageData(W,H);o=out.data;
   var blob=function(x,y,cx,cy,rx,ry){return Math.exp(-(Math.pow((x-cx)/rx,4)+Math.pow((y-cy)/ry,4)))};
-  var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);tl=new Float32Array(n);tp=new Float32Array(n);br=new Float32Array(n);
-  /* v250 尾巴中心线（画布坐标，根→尖）：权重=距中心线平台衰减(≤17全动,17→26渐隐)
-     ×弧长渐变 s^1.35（根≈0、中段≈0.6、尾尖≈1）×爪子排除；tp=s*0.9 相位滞后成波浪。
-     爪子排除：左爪 x152→166 渐入（尾尖 x≥165 保留）；下巴小爪内区 x178–208/y246–268 羽化排除，
-     不碰尾巴上下缘。呼吸/抖耳/深呼吸权重不变。 */
-  var tPts=[[338,175],[348,205],[345,232],[328,252],[295,260],[250,261],[210,260],[185,258],[172,258]];
-  var tSeg=[],tCum=[0],tTot=0;
-  for(var si=0;si<tPts.length-1;si++){var sdx=tPts[si+1][0]-tPts[si][0],sdy=tPts[si+1][1]-tPts[si][1],sl=Math.sqrt(sdx*sdx+sdy*sdy);tSeg.push([sdx,sdy,sl]);tTot+=sl;tCum.push(tTot)}
-  var sm=function(a,b,v){var t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+  var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);tl=new Float32Array(n);br=new Float32Array(n);
   for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x,X=x/1.5,Y=y/1.5;
     eR[i]=blob(X,Y,118,86,17,22);eL[i]=blob(X,Y,39,113,19,17);
-    var bd=1e9,bs=0;
-    for(var sj=0;sj<tSeg.length;sj++){var sg=tSeg[sj],tt=Math.max(0,Math.min(1,((x-tPts[sj][0])*sg[0]+(y-tPts[sj][1])*sg[1])/(sg[2]*sg[2]))),qx=tPts[sj][0]+tt*sg[0],qy=tPts[sj][1]+tt*sg[1],dd=Math.sqrt((x-qx)*(x-qx)+(y-qy)*(y-qy));if(dd<bd){bd=dd;bs=(tCum[sj]+tt*sg[2])/tTot}}
-    var ex=(y>235?sm(152,166,x):1)*(1-sm(174,184,x)*(1-sm(200,212,x))*sm(242,250,y)*(1-sm(264,270,y)));
-    tl[i]=(1-sm(17,26,bd))*Math.pow(bs,1.35)*ex;tp[i]=bs*.9;
-    br[i]=Math.max(0,1-Math.pow((X-140)/130,2));}
+    tl[i]=blob(X,Y,170,178,48,13);br[i]=Math.max(0,1-Math.pow((X-140)/130,2));}
   ready=true;kick();
 };
 img.src=new URL('./cat.png',location.href).href;
