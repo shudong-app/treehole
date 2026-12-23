@@ -1,4 +1,4 @@
-/* v228 hark 的盒子：猫日记+猫收藏合一。每天叼回一样东西+一句日记，按北京时间日期确定性选取，
+/* v229 猫日记（原「他的盒子」改名）：猫日记+猫收藏合一，加页边留言（私下）与爪印。每天叼回一样东西+一句日记，按北京时间日期确定性选取，
    同日全站一致、30天不重复，没人互动也照常。入口点小猫第三项（跟随 pet.js 守门，夜里01-07不出）。
    管理员在「小猫」设置里改日记句（settings box_lines，一行一句对应30样）。删 index 引用即回滚。 */
 (function(){
@@ -57,7 +57,7 @@ function fmtDate(dt){return (dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日'}
 
 /* 入口：插在抽一签之后，显隐跟随 pet.js 守门，夜里永不出 */
 var guaBtn=$('guaEntry');if(!guaBtn)return;
-var entry=document.createElement('button');entry.type='button';entry.id='boxEntry';entry.textContent='他的盒子';
+var entry=document.createElement('button');entry.type='button';entry.id='boxEntry';entry.textContent='猫日记';
 entry.style.cssText='display:none;margin:-6px auto 0;border:0;background:none;color:rgba(201,177,131,.78);font-size:13px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px;transition:opacity .5s ease;opacity:0';
 var qianBtn=$('qianEntry');
 guaBtn.parentNode.insertBefore(entry,(qianBtn||guaBtn).nextSibling);
@@ -69,30 +69,53 @@ function syncEntry(){
 new MutationObserver(syncEntry).observe(guaBtn,{attributes:true,attributeFilter:['style']});
 setInterval(syncEntry,60000);syncEntry();
 
-/* 全屏盒子页：仿 qianPanel（层级63、pf-head 标题固定） */
+/* 全屏猫日记页：仿 qianPanel（层级63、pf-head 标题固定） */
 var css=document.createElement('style');
 css.textContent='#boxPanel{z-index:63!important;background:#000!important}'
 +'#boxPanel .pf-head{background:#000!important;border-bottom:0!important}'
 +'#boxBody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh 34px calc(34px + env(safe-area-inset-bottom));text-align:center;box-sizing:border-box;touch-action:pan-y;user-select:none;-webkit-user-select:none}'
 +'.box-date{color:#7d776d;font-size:12px;letter-spacing:.34em;text-indent:.34em}'
-+'.box-art{width:min(46vw,190px);height:min(46vw,190px);margin:4.5vh 0 3.5vh;filter:drop-shadow(0 0 14px rgba(216,189,138,.28))}'
++'.box-art{width:min(42vw,172px);height:min(42vw,172px);margin:3.5vh 0 3vh;transition:width .3s ease,height .3s ease,margin .3s ease;filter:drop-shadow(0 0 14px rgba(216,189,138,.28))}'
 +'.box-art svg{width:100%;height:100%}'
 +'.box-name{font-family:"Songti SC","STSong",serif;color:#f5eedd;font-size:21px;font-weight:300;letter-spacing:.3em;text-indent:.3em}'
 +'.box-line{color:#cbbfa5;font-size:15px;font-weight:300;letter-spacing:.08em;line-height:1.9;margin-top:16px;max-width:320px}'
-+'.box-page{color:#57534b;font-size:11px;letter-spacing:.3em;text-indent:.3em;margin-top:5vh}'
++'.box-page{color:#57534b;font-size:11px;letter-spacing:.3em;text-indent:.3em;margin-top:3.5vh}'
 +'.box-hint{color:#45413a;font-size:11px;letter-spacing:.24em;text-indent:.24em;margin-top:12px}'
 +'#boxCard{transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;align-items:center}'
 +'#boxCard.out-l{opacity:0;transform:translateX(-26px)}#boxCard.out-r{opacity:0;transform:translateX(26px)}'
++'#boxFoot{flex:none;padding:6px 26px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}'
++'#boxFoot.hide{display:none}'
++'#boxNotes{max-height:20vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px}'
++'.box-note{display:flex;align-items:baseline;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}'
++'.box-note span{flex:1;color:#cbbfa5;font-size:14px;font-weight:300;letter-spacing:.04em;line-height:1.6;word-break:break-word}'
++'.box-note em{font-style:normal;color:#7d776d;font-size:11px;letter-spacing:.14em;flex:none}'
++'.box-note button{flex:none;border:0;background:none;color:#8a8172;font-size:12px;cursor:pointer;padding:4px 2px}'
++'#boxBar{display:flex;align-items:center;gap:12px}'
++'#boxPaw{flex:none;display:flex;align-items:center;gap:6px;border:1px solid rgba(216,189,138,.28);background:none;border-radius:999px;padding:7px 13px;color:#a99f8d;font-size:13px;cursor:pointer;transition:transform .15s ease}'
++'#boxPaw:active{transform:scale(.92)}'
++'#boxPaw svg{width:17px;height:17px}'
++'#boxPaw.on{color:#e8c987;border-color:rgba(232,201,135,.65)}'
++'#boxPaw.on svg ellipse{fill:rgba(232,201,135,.85)}'
++'#boxInput{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.14);color:#f3ead9;font-size:16px;font-weight:300;letter-spacing:.04em;padding:9px 2px;outline:none;border-radius:0}'
++'#boxInput::placeholder{color:#57534b}'
++'#boxSend{flex:none;border:0;background:none;color:#d4b475;font-size:15px;letter-spacing:.18em;cursor:pointer;padding:8px 2px}'
++'#boxPanel.kb-open .box-art{width:86px;height:86px;margin:1vh 0}'
++'#boxPanel.kb-open .box-hint,#boxPanel.kb-open .box-page{display:none}'
 +'@media (prefers-reduced-motion:reduce){#boxCard{transition-duration:.01s}}';
 document.head.appendChild(css);
 var panel=document.createElement('section');panel.className='panel-full';panel.id='boxPanel';
-panel.innerHTML='<div class="pf-head"><span style="min-width:36px"></span><h3>他的盒子</h3><button id="boxClose" aria-label="关闭">×</button></div>'
+panel.innerHTML='<div class="pf-head"><span style="min-width:36px"></span><h3>猫日记</h3><button id="boxClose" aria-label="关闭">×</button></div>'
 +'<div id="boxBody"><div id="boxCard"><div class="box-date" id="boxDate"></div><div class="box-art" id="boxArt"></div>'
 +'<div class="box-name" id="boxName"></div><div class="box-line" id="boxLine"></div></div>'
-+'<div class="box-page" id="boxPage"></div><div class="box-hint">左右滑翻页</div></div>';
++'<div class="box-page" id="boxPage"></div><div class="box-hint">左右滑翻页</div></div>'
++'<div id="boxFoot" class="hide"><div id="boxNotes"></div><div id="boxBar">'
++'<button id="boxPaw" type="button" aria-label="留个爪印"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><ellipse cx="50" cy="68" rx="18" ry="15"/><ellipse cx="25" cy="46" rx="8" ry="11" transform="rotate(-18 25 46)"/><ellipse cx="42" cy="33" rx="8" ry="12" transform="rotate(-6 42 33)"/><ellipse cx="59" cy="33" rx="8" ry="12" transform="rotate(6 59 33)"/><ellipse cx="76" cy="46" rx="8" ry="11" transform="rotate(18 76 46)"/></svg><span id="boxPawN"></span></button>'
++'<input id="boxInput" maxlength="100" placeholder="在边上写一句" autocomplete="off">'
++'<button id="boxSend" type="button">留下</button></div></div>';
 document.body.appendChild(panel);
 
 var offset=0; /* 0=今天，往前翻到29天前 */
+var curDate=''; /* 当前页日期 YYYY-MM-DD（北京时间），留言/爪印按此页 */
 function render(){
  var b=bjDay(offset),i=itemIdx(b.day);
  $('boxDate').textContent=fmtDate(b.date)+(offset===0?' · 今天叼回的':'');
@@ -100,22 +123,25 @@ function render(){
  $('boxName').textContent=ITEMS[i].name;
  $('boxLine').textContent=lineOf(i);
  $('boxPage').textContent=(offset+1)+' / 30';
+ curDate=b.date.toISOString().slice(0,10);
+ loadInteract();
 }
 function flip(dir){ /* dir 1=往前一天（左滑），-1=往后一天（右滑） */
  var n=offset+dir;if(n<0||n>29)return;
  var card=$('boxCard');card.className=dir>0?'out-l':'out-r';card.id='boxCard';
- setTimeout(function(){offset=n;render();card.className='';card.id='boxCard'},240);
+ setTimeout(function(){offset=n;noteDirty=false;var bi=$('boxInput');if(bi){bi.value='';if(document.activeElement===bi)bi.blur()}render();card.className='';card.id='boxCard'},240);
 }
 function openBox(){offset=0;render();panel.classList.add('open');
  try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}}
-function closeBox(){panel.classList.remove('open','dragging');
+function closeBox(){var bi=$('boxInput');if(bi&&document.activeElement===bi)bi.blur();
+ panel.classList.remove('open','dragging','kb-open');panel.style.setProperty('--kb','0px');
  panel.style.transform='';panel.style.opacity='';panel.style.height='';panel.style.top='';
  try{if(typeof syncBodyLock==='function')syncBodyLock()}catch(e){}}
 entry.onclick=openBox;
 $('boxClose').onclick=closeBox;
 /* 手势：左边缘右滑=返回（拖面板），页面内左滑=前一天、右滑=后一天，点左右半边翻页 */
-var sx=null,sy=null,edge=false,moved=false;
-panel.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;edge=sx<28;moved=false},{passive:true});
+var sx=null,sy=null,edge=false,moved=false,footTouch=false;
+panel.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;edge=sx<28;moved=false;footTouch=!!(e.target.closest&&e.target.closest('#boxFoot'))},{passive:true});
 panel.addEventListener('touchmove',function(e){
  if(sx===null)return;var dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
  if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.4)moved=true;
@@ -126,7 +152,8 @@ panel.addEventListener('touchend',function(e){
  if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
  panel.classList.remove('dragging');panel.style.transform='';panel.style.opacity='';
  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4){
-  if(edge&&dx>72)closeBox();
+  if(footTouch&&!edge){/* 页脚留言/爪印区滑动不翻页 */}
+  else if(edge&&dx>72)closeBox();
   else if(dx<0)flip(1);
   else if(!edge)flip(-1);
  }
@@ -136,6 +163,92 @@ $('boxBody').addEventListener('click',function(e){
  if(moved){moved=false;return}
  flip(e.clientX<window.innerWidth/2?-1:1);
 });
+
+
+/* 页边留言（私下：本人/hark/管理员可见，管理员可删）+ 爪印（每人每页一个，总数不露人）。
+   表 diary_notes / diary_paws 未建（SQL 未跑）时整区隐藏，日记照常翻页，不拦死。 */
+var pawOn=false,pawN=0,myNote=null,noteDirty=false,loadTok=0;
+function meId(){try{return (typeof user!=='undefined'&&user)?user.id:null}catch(e){return null}}
+function adm(){try{return !!(typeof isAdmin!=='undefined'&&isAdmin)}catch(e){return false}}
+function drawPaw(){$('boxPaw').classList.toggle('on',pawOn);
+ $('boxPawN').textContent=pawN>0?String(pawN):''}
+function drawNotes(notes){
+ var box=$('boxNotes');box.innerHTML='';
+ notes.forEach(function(n){
+  var row=document.createElement('div');row.className='box-note';
+  var tx=document.createElement('span');tx.textContent=n.content;row.appendChild(tx);
+  if(adm()&&n.user_id!==meId()){var em=document.createElement('em');em.textContent='访客';row.appendChild(em)}
+  if(n.user_id===meId()||adm()){
+   var del=document.createElement('button');del.type='button';del.textContent='删';
+   del.onclick=function(){delNote(n)};row.appendChild(del);
+  }
+  box.appendChild(row);
+ });
+}
+function loadInteract(){
+ var foot=$('boxFoot'),me=meId(),date=curDate,tok=++loadTok;
+ if(!me||typeof sb==='undefined'){foot.classList.add('hide');return}
+ Promise.all([
+  sb.from('diary_notes').select('id,user_id,content,created_at').eq('page_date',date).order('created_at'),
+  sb.from('diary_paws').select('page_date').eq('page_date',date).eq('user_id',me),
+  sb.rpc('diary_paw_count',{p_date:date})
+ ]).then(function(rs){
+  if(tok!==loadTok||date!==curDate)return; /* 已翻页，丢弃旧结果 */
+  if(rs[0].error||rs[1].error||rs[2].error){foot.classList.add('hide');return} /* SQL 未跑 */
+  foot.classList.remove('hide');
+  var notes=rs[0].data||[];
+  myNote=null;notes.forEach(function(n){if(n.user_id===me)myNote=n});
+  drawNotes(notes);
+  pawOn=!!(rs[1].data&&rs[1].data.length);pawN=+rs[2].data||0;drawPaw();
+  var inp=$('boxInput');
+  if(document.activeElement!==inp&&!noteDirty)inp.value=myNote?myNote.content:'';
+  $('boxSend').textContent=myNote?'改好':'留下';
+ }).catch(function(){if(tok===loadTok)foot.classList.add('hide')});
+}
+function delNote(n){
+ sb.from('diary_notes').delete().eq('id',n.id).then(function(r){
+  if(r.error){if(window.toast)toast('没删掉，稍后再试');return}
+  if(myNote&&myNote.id===n.id){myNote=null;$('boxInput').value='';noteDirty=false}
+  loadInteract();
+ });
+}
+$('boxSend').onclick=function(){
+ var me=meId(),inp=$('boxInput'),val=inp.value.trim();
+ if(!me)return;
+ if(!val){if(window.toast)toast('写一句再留下');return}
+ if(val.length>100)val=val.slice(0,100);
+ var btn=$('boxSend');btn.disabled=true;
+ sb.from('diary_notes').upsert(
+  [{user_id:me,page_date:curDate,content:val,updated_at:new Date().toISOString()}],
+  {onConflict:'user_id,page_date'}
+ ).then(function(r){
+  btn.disabled=false;
+  if(r.error){if(window.toast)toast('没留上，稍后再试');return}
+  noteDirty=false;inp.blur();
+  if(window.toast)toast('留下了，他会看见');
+  loadInteract();
+ });
+};
+$('boxPaw').onclick=function(){
+ var me=meId();if(!me)return;
+ var want=!pawOn;pawOn=want;pawN=Math.max(0,pawN+(want?1:-1));drawPaw();
+ var q=want?sb.from('diary_paws').insert([{user_id:me,page_date:curDate}])
+           :sb.from('diary_paws').delete().eq('page_date',curDate).eq('user_id',me);
+ q.then(function(r){
+  if(r.error&&want&&r.error.code!=='23505'){pawOn=false;pawN=Math.max(0,pawN-1);drawPaw();
+   if(window.toast)toast('爪印没按上，稍后再试')}
+  else if(r.error&&!want){pawOn=true;pawN++;drawPaw()}
+ });
+};
+/* 键盘定版：__kbAttach + kb-open + 关闭失焦；回车留下 */
+(function(){var inp=$('boxInput');
+ if(window.__kbAttach)window.__kbAttach(inp,panel,$('boxFoot'));
+ inp.addEventListener('input',function(){noteDirty=true});
+ inp.addEventListener('focus',function(){panel.classList.add('kb-open')});
+ inp.addEventListener('blur',function(){panel.classList.remove('kb-open');
+  panel.style.setProperty('--kb','0px')});
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('boxSend').click()}});
+})();
 
 /* 日记句设置：settings box_lines，读不到用默认；解锁后重试 */
 var cfgLoaded=false,cfgTry=0;
@@ -159,10 +272,10 @@ function fillAdmin(){if(!admTa)return;
  var lab='color:#a99f8d;font-size:13px;margin:18px 0 8px';
  var ta='width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#f3ead9;padding:10px;font-size:16px;line-height:1.7;outline:none;resize:vertical';
  var wrap=document.createElement('div');
- wrap.innerHTML='<div style="'+lab+'">盒子日记（30句，一行一句对应30样，顺序：'+ITEMS.map(function(x){return x.name}).join('、')+'）</div>'
+ wrap.innerHTML='<div style="'+lab+'">猫日记（30句，一行一句对应30样，顺序：'+ITEMS.map(function(x){return x.name}).join('、')+'）</div>'
   +'<textarea id="boxLines" rows="10" style="'+ta+'"></textarea>'
   +'<div id="boxMsg" style="font-size:12px;color:#a99f8d;margin-top:12px;min-height:16px"></div>'
-  +'<button id="boxSave" type="button" style="margin-top:4px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px">保存盒子日记</button>';
+  +'<button id="boxSave" type="button" style="margin-top:4px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px">保存猫日记</button>';
  sec.appendChild(wrap);
  admTa=wrap.querySelector('#boxLines');admMsg=wrap.querySelector('#boxMsg');
  var saveBtn=wrap.querySelector('#boxSave');
