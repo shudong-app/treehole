@@ -1,4 +1,17 @@
-/* 树洞帖子 BGM v200（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v201（独立文件，不进单文件 index.html）
+   v201 录音圆钮真正居中+消除闪现。根源（真机反馈：圆钮仍在下面、
+   发布区闪一下）：v200 浮层 bottom:66px 贴 sheet 底，而 sheet 高度被
+   键盘模块 fit 改成 visualViewport 高度——点麦克风时键盘还开着，浮层
+   先出现在键盘上方可见区的下部（发布区闪一下），键盘收起 sheet 变高，
+   浮层跟着沉到屏幕底部，圆钮最终仍在下面。旧 #voiceBox 规则
+   （index:497 display:none/padding、550 text-align:left/padding、
+   551 #recBtn 64px）与新规则同为单 ID 特异性、靠注入顺序取胜，
+   本版改 #sheet #voiceBox 双 ID 明确压过旧规则，不靠顺序。
+   修法：浮层改 top:50%+translateY(-50%) 在 sheet 内垂直居中（不再贴底，
+   选歌浮层仍贴发布行不动）；圆钮为浮层唯一流内元素、中心与浮层中心
+   重合，recTime/波形/删除绝对定位在圆钮下方不推挤圆钮；浮层默认
+   opacity:0，syncVoiceUI 检测到打开时若键盘还开着（--kb>100）等
+   340ms 键盘收完再淡入，键盘没开则 30ms 淡入，消除闪现/跳位。
    v200 面板位置统一：录音浮层与选歌浮层同高同几何贴发布行上方
    （height:min(224px,calc(100% - 176px))，键盘弹起两面板仍同高），
    去顶部横线；录音圆钮在面板内垂直居中（flex column center，
@@ -75,25 +88,31 @@
     /* v198 三图标全金色统一：照片/麦克风/配乐同色，选中或已选内容亮金 */
     '#sheet .mic-btn{color:#c9b183}#sheet .mic-btn.on{color:#e8c98a}' +
     '#bgmBtn{color:#c9b183}#bgmBtn.on{color:#e8c98a}' +
-    /* v200 录音浮层：与选歌浮层同高同几何贴发布行上方，去顶部横线，
-       圆钮面板内垂直居中、收紧空白；旧代码以 inline display:block 判定开关，
+    /* v201 录音浮层：sheet 内垂直居中（top:50%），不再贴底——贴底时
+       sheet 高度随键盘收起而变高，圆钮先闪在发布区再沉到底部。
+       双 ID 特异性压过 index 旧 #voiceBox/#recBtn 规则，不靠注入顺序。
+       默认 opacity:0+不接点击，.voice-in 后淡入（syncVoiceUI 等键盘
+       收完才加，消除闪现）。旧代码以 inline display:block 判定开关，
        此处只在 block 时转 flex，不改任何判定逻辑 */
-    '#voiceBox{position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;height:min(224px,calc(100% - 176px));box-sizing:border-box;padding:12px 0;text-align:center}' +
-    '#voiceBox[style*="block"]{display:flex!important;flex-direction:column;align-items:center;justify-content:center}' +
-    '#voiceWave{align-self:stretch}' +
-    '#recBtn{width:76px;height:76px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}' +
-    '#recBtn.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#e08a7a;margin-right:6px;flex:none}' +
-    '#recTime{text-align:center}' +
+    '#sheet #voiceBox{position:absolute;left:22px;right:22px;top:50%;transform:translateY(-50%);z-index:42;background:#000;height:min(224px,calc(100% - 176px));box-sizing:border-box;padding:0;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease}' +
+    '#sheet #voiceBox.voice-in{opacity:1;pointer-events:auto}' +
+    '#sheet #voiceBox[style*="block"]{display:flex!important;flex-direction:column;align-items:center;justify-content:center}' +
+    /* 圆钮是浮层唯一流内元素：其中心与浮层中心（=sheet 中心）重合 */
+    '#sheet #recBtn{width:76px;height:76px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+    '#sheet #recBtn.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#e08a7a;margin-right:6px;flex:none}' +
+    /* recTime/波形/删除绝对定位在圆钮下方，不推挤圆钮中心 */
+    '#sheet #recTime{position:absolute;left:0;right:0;top:calc(50% + 52px);margin:0;text-align:center}' +
+    '#sheet #voiceBox.has-voice #recTime{visibility:hidden}' + /* 录完波形区接管，时长在波形右侧 */
     '#voicePreview{display:none!important}' + /* 原生控件换自绘波形，元素本身仍作回放源 */
-    '#voiceWave{display:none;align-items:center;gap:10px;margin-top:16px}' +
-    '#voiceWave.open{display:flex}' +
+    '#sheet #voiceWave{display:none;position:absolute;left:0;right:0;bottom:36px;align-items:center;gap:10px;margin:0}' +
+    '#sheet #voiceWave.open{display:flex}' +
     '#voiceWavePlay{border:0;background:none;color:#c9b183;font-size:15px;cursor:pointer;padding:6px 2px;flex:none;min-width:30px}' +
     '#voiceBars{flex:1;display:flex;align-items:center;gap:2px;height:30px;overflow:hidden}' +
     '#voiceBars i{flex:1;background:#3a352c;border-radius:1px;display:block}' +
     '#voiceBars i.on{background:#c9b183}' +
     '#voiceWaveTime{color:#8a8378;font-size:12px;flex:none;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}' +
-    '#voiceDel{display:none;border:0;background:none;color:#7d776d;font-size:13px;cursor:pointer;padding:10px 14px 2px;margin:0 auto}' +
-    '#voiceDel.open{display:block}' +
+    '#sheet #voiceDel{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:0;border:0;background:none;color:#7d776d;font-size:13px;cursor:pointer;padding:8px 14px;margin:0}' +
+    '#sheet #voiceDel.open{display:block}' +
     /* 浮层贴发布行上方：sheet 高度已被键盘模块缩到可视区，bottom 66px=发布行高58+间隙8 */
     '#bgmPicker{display:none;position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;padding:6px 0 4px;height:min(224px,calc(100% - 176px));box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
     '#bgmPicker.open{display:block}' +
@@ -205,11 +224,31 @@
     }
     if (bb) bb.classList.toggle('on', !!window.__bgmSel || !!(pk && pk.classList.contains('open')));
   }
+  var voiceInTimer = null;
   function syncVoiceUI() {
     var vp = $('voicePreview'), wave = $('voiceWave'), del = $('voiceDel'), rb = $('recBtn');
+    var box = $('voiceBox'), sheet = $('sheet');
+    /* v201 消除闪现：浮层打开时先 opacity:0；键盘还开着（点麦克风
+       blur 后键盘正在收、sheet 高度还在变）等 340ms 收完再淡入，
+       键盘没开则 30ms 淡入。关闭时立即复位，下次打开重新等。 */
+    if (box) {
+      if (box.style.display === 'block') {
+        if (!box.classList.contains('voice-in') && !voiceInTimer) {
+          var kb = sheet ? parseFloat(sheet.style.getPropertyValue('--kb')) || 0 : 0;
+          voiceInTimer = setTimeout(function () {
+            voiceInTimer = null;
+            if (box.style.display === 'block') box.classList.add('voice-in');
+          }, kb > 100 ? 340 : 30);
+        }
+      } else {
+        clearTimeout(voiceInTimer); voiceInTimer = null;
+        box.classList.remove('voice-in');
+      }
+    }
     if (!vp || !wave) { syncIcons(); return; }
     var recording = !!(window.__recording && window.__recording());
     var has = !!(vp.getAttribute('src') && !recording && rb && rb.textContent === '重录');
+    if (box) box.classList.toggle('has-voice', has);
     wave.classList.toggle('open', has);
     if (del) del.classList.toggle('open', has);
     var play = $('voiceWavePlay');
