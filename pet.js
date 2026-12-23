@@ -1,9 +1,9 @@
-/* v221 hark页小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v222 hark页小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var cv=document.createElement('canvas');cv.id='petCat';cv.width=510;cv.height=308;
 cv.setAttribute('aria-label','蜷着睡觉的猫');
-cv.style.cssText='position:absolute;left:50%;transform:translateX(-50%);width:122px;height:auto;pointer-events:auto;touch-action:pan-x;-webkit-tap-highlight-color:transparent;z-index:5';
+cv.style.cssText='position:absolute;left:50%;transform:translateX(calc(-50% + 13px));width:122px;height:auto;pointer-events:auto;touch-action:pan-x;-webkit-tap-highlight-color:transparent;z-index:5';
 qa.style.position='relative';
 qa.insertBefore(cv,status);
 function place(){var pt=parseFloat(getComputedStyle(status).paddingTop)||0;cv.style.top=(status.offsetTop+pt-71)+'px'}
