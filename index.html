@@ -789,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v230</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v231</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -4538,13 +4538,13 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 })();
 </script>
 <style>
-/* v230 去掉 hark 页顶部波形（哥哥批准）：波形/横线/金点只藏不删，节点与 JS 引用保留；hark 名字与 AI 小字保留。猫/问候句/入口重心下沉，pet.js 按 qaStatus 位置自动贴猫。 */
-#qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .hark-wrap>.hark-dot{display:none!important}
-#qaView>.qa-status{margin-top:calc(9vh + 92px)}
+/* v230 去波形 + v231 去 hark 名字与 AI 小字（哥哥决定）：波形/横线/名字整组只藏不删，节点与 JS 引用保留，删此块即恢复。猫/问候句/入口居中平衡，pet.js 按 qaStatus 位置自动贴猫。 */
+#qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
+#qaView>.qa-status{margin-top:calc(9vh + 145px)}
 </style>
-<script src="./bgm.js?v230"></script>
-<script src="./radio-sleep.js?v230"></script>
-<script src="./pet.js?v230"></script>
-<script src="./qian.js?v230"></script>
-<script src="./box.js?v230"></script>
+<script src="./bgm.js?v231"></script>
+<script src="./radio-sleep.js?v231"></script>
+<script src="./pet.js?v231"></script>
+<script src="./qian.js?v231"></script>
+<script src="./box.js?v231"></script>
 </body></html>
