@@ -1,4 +1,4 @@
-/* v218 hark页左下角小猫：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v219 hark页左下角小猫：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView');if(!qa||document.getElementById('petCat'))return;
 qa.style.position='relative';
@@ -35,8 +35,14 @@ function frame(t){
     if(tl[i]>.01)sy+=tail*tl[i]*Math.max(0,Math.min(1,(345-x)/120));
     sx=Math.max(0,Math.min(W-1.001,sx));sy=Math.max(0,Math.min(H-1.001,sy));
     var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,p=(y0*W+x0)*4,q=p+W*4;
-    for(var c=0;c<3;c++)o[i*4+c]=(src[p+c]*(1-fx)+src[p+4+c]*fx)*(1-fy)+(src[q+c]*(1-fx)+src[q+4+c]*fx)*fy;
-    o[i*4+3]=255;}
+    var pr=0,pg=0,pb=0,pa=0;
+    var w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
+    pr=src[p]*w00+src[p+4]*w10+src[q]*w01+src[q+4]*w11;
+    pg=src[p+1]*w00+src[p+5]*w10+src[q+1]*w01+src[q+5]*w11;
+    pb=src[p+2]*w00+src[p+6]*w10+src[q+2]*w01+src[q+6]*w11;
+    pa=src[p+3]*w00+src[p+7]*w10+src[q+3]*w01+src[q+7]*w11;
+    if(pa>0.5){var un=255/pa;o[i*4]=Math.min(255,pr*un);o[i*4+1]=Math.min(255,pg*un);o[i*4+2]=Math.min(255,pb*un);o[i*4+3]=pa}
+    else{o[i*4]=o[i*4+1]=o[i*4+2]=o[i*4+3]=0}}
   g.putImageData(out,0,0);raf=requestAnimationFrame(frame);
 }
 function prog(a,t){var p=(t-start[a])/1000/LEN[a];return p>=0&&p<1?p:0}
@@ -44,7 +50,7 @@ var src,out,o,eR,eL,tl,br;
 function kick(){if(ready&&!running&&visible()){running=true;raf=requestAnimationFrame(frame)}}
 img.onload=function(){
   g.drawImage(img,0,0);
-  src=g.getImageData(0,0,W,H).data;out=g.createImageData(W,H);o=out.data;
+  var raw=g.getImageData(0,0,W,H).data;src=new Float32Array(raw.length);for(var j=0;j<raw.length;j+=4){var al=raw[j+3]/255;src[j]=raw[j]*al;src[j+1]=raw[j+1]*al;src[j+2]=raw[j+2]*al;src[j+3]=raw[j+3]}out=g.createImageData(W,H);o=out.data;
   var blob=function(x,y,cx,cy,rx,ry){return Math.exp(-(Math.pow((x-cx)/rx,4)+Math.pow((y-cy)/ry,4)))};
   var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);tl=new Float32Array(n);br=new Float32Array(n);
   for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x,X=x/1.5,Y=y/1.5;
@@ -52,7 +58,7 @@ img.onload=function(){
     tl[i]=blob(X,Y,170,178,48,13);br[i]=Math.max(0,1-Math.pow((X-140)/130,2));}
   ready=true;kick();
 };
-img.src=new URL('./cat.jpg',location.href).href;
+img.src=new URL('./cat.png',location.href).href;
 if(window.IntersectionObserver){new IntersectionObserver(function(es){intersecting=es[0].isIntersecting;kick()},{threshold:.05}).observe(cv)}
 else intersecting=true;
 document.addEventListener('visibilitychange',kick);
