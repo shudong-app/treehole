@@ -1,4 +1,9 @@
-/* 树洞帖子 BGM v195（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v196（独立文件，不进单文件 index.html）
+   v196 选歌面板修复：原面板在发布面板文档流内往下排，键盘弹起时歌名被固定定位的
+   发布行压住重叠。改浮层：绝对定位贴发布行上方（发布行贴键盘，面板随之贴键盘上方），
+   不透明黑底、限高内部滚动（10 首+不配音乐全可达），不与发布行/正文重叠；
+   面板 touchmove 只 stopPropagation 不 preventDefault，绕开 .sheet 全局拦截以便滚动，
+   不改键盘模块、不改层级表（z 42 仅在发布面板内部、发布行 z41 之上但几何不重叠）。
    v195 电台互斥：配乐（详情/试听）播放时暂停电台，配乐停/退出/静音后恢复电台。
    只用电台既有钩子 __radioStop 与播放键 radioPlay 的点击/状态，不改电台定版代码；
    电台原本没播则不恢复，用户手动停的电台不会被配乐唤醒。
@@ -34,7 +39,8 @@
   var style = document.createElement('style');
   style.textContent =
     '#bgmBtn{color:#b9c1ba}#bgmBtn.on{color:#dfc28c}' +
-    '#bgmPicker{display:none;padding:10px 0 4px}' +
+    /* 浮层贴发布行上方：sheet 高度已被键盘模块缩到可视区，bottom 66px=发布行高58+间隙8 */
+    '#bgmPicker{display:none;position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;border-top:1px solid rgba(255,255,255,.08);padding:6px 0 4px;max-height:calc(100% - 176px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
     '#bgmPicker.open{display:block}' +
     '#bgmPicker .bgm-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:none;color:#f3ead9;font-size:15px;padding:11px 2px;cursor:pointer;text-align:left}' +
     '#bgmPicker .bgm-row .bgm-mark{color:#dfc28c;font-size:13px;min-width:18px;text-align:right}' +
@@ -138,6 +144,8 @@
     [btn, picker].forEach(function (el) {
       el.addEventListener('pointerdown', function (e) { e.preventDefault(); });
     });
+    /* 面板内滚动：只截断冒泡，避开 .sheet 全局 touchmove preventDefault，不拦截自身滚动 */
+    picker.addEventListener('touchmove', function (e) { e.stopPropagation(); }, { passive: true });
     btn.addEventListener('click', function () {
       var open = picker.classList.toggle('open');
       if (open) signAll(false);
