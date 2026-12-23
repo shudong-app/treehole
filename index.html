@@ -789,7 +789,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v229</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v230</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -2147,7 +2147,7 @@ $('nickname').addEventListener('click',()=>{
 $('gate').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 init();
 </script><script>(function(){const c=document.getElementById('echoWave');if(!c)return;const x=c.getContext('2d');let t=0;
-function draw(){t+=.016;x.clearRect(0,0,520,140);
+function draw(){if(!c.offsetParent){requestAnimationFrame(draw);return}t+=.016;x.clearRect(0,0,520,140);
 const breathe=.75+.25*Math.sin(t*.7);
 for(let k=0;k<9;k++){x.beginPath();const amp=(6+k*4.5)*breathe,ph=k*.45;
 for(let i=0;i<=520;i+=3){const u=i/520,env=Math.sin(u*Math.PI)**1.8;
@@ -4537,9 +4537,14 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v229"></script>
-<script src="./radio-sleep.js?v229"></script>
-<script src="./pet.js?v229"></script>
-<script src="./qian.js?v229"></script>
-<script src="./box.js?v229"></script>
+<style>
+/* v230 去掉 hark 页顶部波形（哥哥批准）：波形/横线/金点只藏不删，节点与 JS 引用保留；hark 名字与 AI 小字保留。猫/问候句/入口重心下沉，pet.js 按 qaStatus 位置自动贴猫。 */
+#qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .hark-wrap>.hark-dot{display:none!important}
+#qaView>.qa-status{margin-top:calc(9vh + 92px)}
+</style>
+<script src="./bgm.js?v230"></script>
+<script src="./radio-sleep.js?v230"></script>
+<script src="./pet.js?v230"></script>
+<script src="./qian.js?v230"></script>
+<script src="./box.js?v230"></script>
 </body></html>
