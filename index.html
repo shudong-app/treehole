@@ -759,7 +759,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v197</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v198</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -947,8 +947,10 @@ function resetVoice(){pendingVoice=null;$('send').disabled=false;$('micBtn').sty
 /* v197 互斥钩子（bgm.js 用）：查/停录音，discard=true 时停后丢弃不写回 */
 window.__recording=function(){return !!(mediaRec&&mediaRec.state==='recording')};
 window.__stopRec=function(discard){if(mediaRec&&mediaRec.state==='recording'){window.__recDiscard=!!discard;mediaRec.stop();return true}return false};
+/* v198 录音浮层删除留声（bgm.js 用）：清 pendingVoice 但不关浮层，可直接重录 */
+window.__clearVoice=function(){pendingVoice=null;const vp=$('voicePreview');vp.pause();vp.style.display='none';vp.removeAttribute('src');$('recBtn').textContent='录音';$('recBtn').classList.remove('rec');$('recTime').textContent='最长60秒';$('send').disabled=true};
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){resetVoice()}else{box.style.display='block';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
+  if(e.target.closest('#micBtn')){const box=$('voiceBox');if(box.style.display==='block'){/* v198 收录音浮层保留已录留声，删除走浮层内删除键 */box.style.display='none';$('micBtn').style.opacity='';$('send').disabled=false;$('voicePreview').pause()}else{box.style.display='block';$('send').disabled=true;$('micBtn').style.opacity='.45';document.activeElement&&document.activeElement.blur()}return}
   if(!e.target.closest('#recBtn'))return;
   if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return}
   try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -4387,5 +4389,5 @@ syncEntry();setInterval(syncEntry,60000);
 window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,palaceOf:palaceOf,openEntry:openEntry,closeGua:closeGua,doCast:doCast,fetchCastState:fetchCastState,needPassGate:needPassGate};
 })();
 </script>
-<script src="./bgm.js?v197"></script>
+<script src="./bgm.js?v198"></script>
 </body></html>

@@ -1,4 +1,11 @@
-/* 树洞帖子 BGM v197（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v198（独立文件，不进单文件 index.html）
+   v198 三图标全金色统一（照片/麦克风/配乐同 #c9b183，选中/已选亮金 #e8c98a）；
+   录音改浮层贴发布行上方（与选歌浮层同几何 bottom:66px，不透明黑底），
+   点麦克风收键盘（旧逻辑 blur 不变），圆钮居中、录音红点+计时、点圆钮停止；
+   录完浮层内波形回放（自绘波形条+播放键+时长，进度随播）+ 删除 + 重录（圆钮）；
+   点正文/昵称/配文收浮层回键盘，已录留声保留（麦克风再点收浮层同样保留，
+   删除只走浮层删除键 __clearVoice；关发布面板仍停录音丢弃，v197 不变）。
+   index 只加 __clearVoice 钩子 + 麦克风收浮层保留 + 版本号。
    v197 三界面互斥（选照片/录音/音乐）：开一个关另两个，只关界面不删已选内容
    （全元素帖照片+留声+配乐组合保留；录音中切换界面停录音保留已录段，
    关发布面板停录音并丢弃）。录音/留声回放/视频预览播放时暂停试听与电台，
@@ -46,7 +53,24 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '#bgmBtn{color:#b9c1ba}#bgmBtn.on{color:#dfc28c}' +
+    /* v198 三图标全金色统一：照片/麦克风/配乐同色，选中或已选内容亮金 */
+    '#sheet .mic-btn{color:#c9b183}#sheet .mic-btn.on{color:#e8c98a}' +
+    '#bgmBtn{color:#c9b183}#bgmBtn.on{color:#e8c98a}' +
+    /* v198 录音浮层：与选歌浮层同几何贴发布行上方，键盘弹起不重叠；圆钮居中 */
+    '#voiceBox{position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;border-top:1px solid rgba(255,255,255,.08);padding:22px 0 16px;text-align:center}' +
+    '#recBtn{width:76px;height:76px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}' +
+    '#recBtn.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#e08a7a;margin-right:6px;flex:none}' +
+    '#recTime{text-align:center}' +
+    '#voicePreview{display:none!important}' + /* 原生控件换自绘波形，元素本身仍作回放源 */
+    '#voiceWave{display:none;align-items:center;gap:10px;margin-top:16px}' +
+    '#voiceWave.open{display:flex}' +
+    '#voiceWavePlay{border:0;background:none;color:#c9b183;font-size:15px;cursor:pointer;padding:6px 2px;flex:none;min-width:30px}' +
+    '#voiceBars{flex:1;display:flex;align-items:center;gap:2px;height:30px;overflow:hidden}' +
+    '#voiceBars i{flex:1;background:#3a352c;border-radius:1px;display:block}' +
+    '#voiceBars i.on{background:#c9b183}' +
+    '#voiceWaveTime{color:#8a8378;font-size:12px;flex:none;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}' +
+    '#voiceDel{display:none;border:0;background:none;color:#7d776d;font-size:13px;cursor:pointer;padding:10px 14px 2px;margin:0 auto}' +
+    '#voiceDel.open{display:block}' +
     /* 浮层贴发布行上方：sheet 高度已被键盘模块缩到可视区，bottom 66px=发布行高58+间隙8 */
     '#bgmPicker{display:none;position:absolute;left:22px;right:22px;bottom:66px;z-index:42;background:#000;border-top:1px solid rgba(255,255,255,.08);padding:6px 0 4px;max-height:calc(100% - 176px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}' +
     '#bgmPicker.open{display:block}' +
@@ -133,6 +157,87 @@
   function openVoiceUI() { closePicker(); hidePhotoUI(); }
   function openPhotoUI() { closePicker(); closeVoiceUI(); restorePhotoUI(); }
 
+  /* ---------- v198 录音浮层 + 三图标金色选中态 ---------- */
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+  }
+  function syncIcons() {
+    var img = $('photoPreview'), vd = $('videoPreview'), vp = $('voicePreview'), box = $('voiceBox');
+    var pb = $('photoBtn'), mb = $('micBtn'), bb = $('bgmBtn'), pk = $('bgmPicker');
+    if (pb) pb.classList.toggle('on', !!((img && img.getAttribute('src')) || (vd && vd.getAttribute('src'))));
+    if (mb) {
+      mb.style.opacity = ''; /* 旧逻辑开录音时把麦克风调暗，v198 改亮金选中态 */
+      mb.classList.toggle('on', !!((box && box.style.display === 'block') || (vp && vp.getAttribute('src'))));
+    }
+    if (bb) bb.classList.toggle('on', !!window.__bgmSel || !!(pk && pk.classList.contains('open')));
+  }
+  function syncVoiceUI() {
+    var vp = $('voicePreview'), wave = $('voiceWave'), del = $('voiceDel'), rb = $('recBtn');
+    if (!vp || !wave) { syncIcons(); return; }
+    var recording = !!(window.__recording && window.__recording());
+    var has = !!(vp.getAttribute('src') && !recording && rb && rb.textContent === '重录');
+    wave.classList.toggle('open', has);
+    if (del) del.classList.toggle('open', has);
+    var play = $('voiceWavePlay');
+    if (play) play.textContent = vp.paused ? '▶' : '❚❚';
+    var dur = (isFinite(vp.duration) && vp.duration > 0) ? vp.duration : 0;
+    var t = $('voiceWaveTime');
+    if (t) t.textContent = dur ? fmtDur(vp.currentTime > 0 ? vp.currentTime : dur) : (($('recTime') || {}).textContent || '');
+    var bars = wave.querySelectorAll('#voiceBars i');
+    var pct = dur ? Math.min(1, vp.currentTime / dur) : 0;
+    bars.forEach(function (b, i) { b.classList.toggle('on', has && i < pct * bars.length); });
+    syncIcons();
+  }
+  function closeVoiceFloat() { /* 收浮层保留已录留声（录音中停录保留已录段），键盘由点正文自然回来 */
+    pauseSheetMedia();
+    if (window.__recording && window.__recording()) window.__stopRec(false);
+    var box = $('voiceBox');
+    if (box) box.style.display = 'none';
+    var mb = $('micBtn'); if (mb) mb.style.opacity = '';
+    var sd = $('send'); if (sd) sd.disabled = false;
+    restorePhotoUI(); syncVoiceUI();
+  }
+  function initVoiceFloat() {
+    var box = $('voiceBox'), vp = $('voicePreview'), sheet = $('sheet');
+    if (!box || !vp || $('voiceWave')) return;
+    var wave = document.createElement('div'); wave.id = 'voiceWave';
+    var bars = '';
+    for (var i = 0; i < 28; i++) bars += '<i style="height:' + (6 + ((i * 37) % 19)) + 'px"></i>';
+    wave.innerHTML = '<button type="button" id="voiceWavePlay" aria-label="回放留声">▶</button>' +
+      '<span id="voiceBars">' + bars + '</span><span id="voiceWaveTime"></span>';
+    box.appendChild(wave);
+    var del = document.createElement('button');
+    del.type = 'button'; del.id = 'voiceDel'; del.textContent = '删除';
+    box.appendChild(del);
+    $('voiceWavePlay').addEventListener('click', function () {
+      if (vp.paused) vp.play().catch(function () {}); else vp.pause();
+    });
+    del.addEventListener('click', function () {
+      vp.pause();
+      if (window.__clearVoice) window.__clearVoice(); /* 清留声不关浮层，可直接重录 */
+      syncVoiceUI();
+    });
+    ['timeupdate', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ended'].forEach(function (ev) {
+      vp.addEventListener(ev, syncVoiceUI);
+    });
+    /* 状态同步：录音开关/录完/选图/删图都走 DOM 变化，不另拦截旧处理函数 */
+    var mo = new MutationObserver(syncVoiceUI);
+    mo.observe(box, { attributes: true, attributeFilter: ['style'] });
+    mo.observe(vp, { attributes: true, attributeFilter: ['src', 'style'] });
+    var rb = $('recBtn');
+    if (rb) mo.observe(rb, { attributes: true, attributeFilter: ['class'], childList: true });
+    [['photoPreviewWrap', ['style']], ['videoPreview', ['style', 'src']], ['photoPreview', ['src']]].forEach(function (pair) {
+      var el = $(pair[0]); if (el) mo.observe(el, { attributes: true, attributeFilter: pair[1] });
+    });
+    /* 点正文/昵称/配文：收浮层回键盘，已录保留；不 preventDefault，不与键盘模块对抗 */
+    if (sheet) sheet.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches('input,textarea') &&
+          box.style.display === 'block') closeVoiceFloat();
+    }, true);
+    syncVoiceUI();
+  }
+
   function signAll(force) {
     var client = sbRef(); if (!client) return Promise.resolve(false);
     if (!force && signedAt && Date.now() - signedAt < 50 * 60 * 1000 && Object.keys(signedUrls).length) return Promise.resolve(true);
@@ -180,6 +285,7 @@
   function initPicker() {
     var sheet = $('sheet'), voiceBox = $('voiceBox');
     if (!sheet || !voiceBox || $('bgmPicker')) return;
+    initVoiceFloat();
     var picker = document.createElement('div'); picker.id = 'bgmPicker';
     picker.innerHTML = '<button type="button" class="bgm-row bgm-none" data-bgm=""><span>不配音乐</span><span class="bgm-mark"></span></button>' +
       SONGS.map(function (s) {
@@ -206,6 +312,7 @@
       var open = picker.classList.toggle('open');
       if (open) signAll(false);
       if (!open) preview.pause();
+      syncIcons();
     });
     /* 三界面互斥入口：捕获阶段只做互斥副作用，不拦截旧处理函数。
        photoBtn→开照片关音乐+录音；micBtn 开录音→关音乐+藏照片预览，
@@ -383,5 +490,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm, openMusicUI: openMusicUI, openVoiceUI: openVoiceUI, openPhotoUI: openPhotoUI };
+  window.__bgm = { songs: SONGS, clearSel: clearSel, stop: stopBgm, openMusicUI: openMusicUI, openVoiceUI: openVoiceUI, openPhotoUI: openPhotoUI, closeVoiceFloat: closeVoiceFloat, syncVoiceUI: syncVoiceUI };
 })();
