@@ -1,11 +1,11 @@
-/* v219 hark页左下角小猫：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v220 hark页问候句上方小猫：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
-var qa=document.getElementById('qaView');if(!qa||document.getElementById('petCat'))return;
-qa.style.position='relative';
+var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var cv=document.createElement('canvas');cv.id='petCat';cv.width=510;cv.height=308;
 cv.setAttribute('aria-label','蜷着睡觉的猫');
-cv.style.cssText='position:absolute;left:6px;bottom:8px;width:122px;height:auto;z-index:5;pointer-events:auto;touch-action:pan-x;-webkit-tap-highlight-color:transparent';
-qa.appendChild(cv);
+cv.style.cssText='display:block;flex:none;width:122px;height:auto;margin:8px auto -6px;pointer-events:auto;touch-action:pan-x;-webkit-tap-highlight-color:transparent';
+status.style.paddingTop='8px';
+qa.insertBefore(cv,status);
 var W=510,H=308,g=cv.getContext('2d'),start={};
 var LEN={ear:.9,tail:2.4,deep:3};
 var img=new Image(),ready=false,running=false,raf=0,intersecting=false;
