@@ -8,7 +8,7 @@ if(document.getElementById('peekCat'))return;
 var interval=45,loaded=false,tryAt=0,timer=0,peeking=false;
 var wrap=document.createElement('div');wrap.id='peekCat';
 wrap.setAttribute('aria-label','hark 来探头，点他去 hark 页');
-/* 猫宽122（同 hark 页），视觉头在图左约11–49px、身体到85px；探出时右移藏住身体，只露头和前爪约46px */
+/* 猫宽122（同 hark 页），视觉头在图左约11–49px、身体到85px；探出时右移藏住身体，只露半个头和一只爪约30px */
 wrap.style.cssText='position:fixed;right:0;top:34vh;width:122px;height:74px;z-index:10;'
  +'transform:translateX(130px);transition:transform 1.2s cubic-bezier(.22,1,.36,1);'
  +'pointer-events:none;touch-action:pan-x;-webkit-tap-highlight-color:transparent;cursor:pointer';
@@ -36,7 +36,7 @@ function peek(){
  if(peeking||interval<=0||!radioVisible())return false;
  peeking=true;
  wrap.style.pointerEvents='auto';
- wrap.style.transform='translateX(76px)'; /* 露出约46px：头和前爪，身体藏在屏外 */
+ wrap.style.transform='translateX(92px)'; /* 露出约30px：半个头和一只爪，身体藏在屏外 */
  setTimeout(function(){wrap.classList.add('twitch')},1500); /* 停顿时耳朵一动（整头轻歪） */
  setTimeout(function(){
   wrap.classList.remove('twitch');
