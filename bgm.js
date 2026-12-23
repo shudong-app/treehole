@@ -1,4 +1,7 @@
-/* 树洞帖子 BGM v194（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v195（独立文件，不进单文件 index.html）
+   v195 电台互斥：配乐（详情/试听）播放时暂停电台，配乐停/退出/静音后恢复电台。
+   只用电台既有钩子 __radioStop 与播放键 radioPlay 的点击/状态，不改电台定版代码；
+   电台原本没播则不恢复，用户手动停的电台不会被配乐唤醒。
    歌单：Kevin MacLeod (incompetech.com)，Creative Commons BY 授权，署名见选歌面板底部。
    曲目存 Supabase photos 桶 bgm/ 前缀，签名链接播放；帖子 messages.bgm 存曲目 id。
    旧规则核对（rules-map.md）：只动发布面板(sheet 区)与详情页(detail 区)；
@@ -25,6 +28,7 @@
   var audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0.45;
   var preview = new Audio(); preview.loop = true; preview.volume = 0.45;
   var curPostId = null, curSongId = null, wantPlay = false;
+  var radioPausedByBgm = false, resumeTimer = null, dmOpen = false;
   var muted = false; try { muted = localStorage.getItem('th_bgm_muted') === '1'; } catch (e) {}
 
   var style = document.createElement('style');
@@ -42,6 +46,32 @@
   document.head.appendChild(style);
 
   function sbRef() { try { return (typeof sb !== 'undefined') ? sb : null; } catch (e) { return null; } }
+
+
+  /* ---------- 电台互斥（v195，只用既有钩子，不碰电台定版） ---------- */
+  function radioPlaying() {
+    var b = $('radioPlay');
+    return !!(b && b.textContent.indexOf('❚') > -1); /* 播放/连接中图标，与电台自身判定一致 */
+  }
+  function pauseRadio() {
+    clearTimeout(resumeTimer); resumeTimer = null;
+    if (radioPausedByBgm || !radioPlaying()) return;
+    radioPausedByBgm = true;
+    if (window.__radioStop) window.__radioStop(); /* 停播并复位图标；当前频道 __curRadioUrl 不清，恢复时续播同频道 */
+  }
+  function scheduleResumeRadio() {
+    if (!radioPausedByBgm || dmOpen) return;
+    clearTimeout(resumeTimer);
+    /* 延迟恢复：切帖/私信往返时配乐马上续播就不让电台闪响 */
+    resumeTimer = setTimeout(function () {
+      resumeTimer = null;
+      if (!radioPausedByBgm || dmOpen) return;
+      if (!audio.paused || !preview.paused) return; /* 配乐还在响，不恢复 */
+      radioPausedByBgm = false;
+      if (!radioPlaying()) { var b = $('radioPlay'); if (b) b.click(); } /* 走电台自己的 play()，续播当前频道 */
+    }, curPostId ? 1500 : 500); /* 详情内切帖/静音多等一会，退出详情快速恢复 */
+  }
+  function bgmAudible() { return !audio.paused || !preview.paused; }
 
   function signAll(force) {
     var client = sbRef(); if (!client) return Promise.resolve(false);
@@ -84,7 +114,7 @@
     signAll(false).then(function () {
       if (window.__bgmSel !== id) return;
       var url = signedUrls[byId[id].path];
-      if (url) { preview.src = url; preview.play().catch(function () {}); }
+      if (url) { preview.src = url; pauseRadio(); preview.play().catch(function () { scheduleResumeRadio(); }); }
     });
   }
   function initPicker() {
@@ -165,12 +195,13 @@
     var url = signedUrls[byId[curSongId].path];
     if (!url) { signAll(true).then(function () { if (wantPlay) playCur(); }); return; }
     if (audio.src !== url) audio.src = url;
-    audio.play().then(syncMuteBtn).catch(function () { syncMuteBtn(); /* 自动播被拦：静音键点一下播 */ });
+    pauseRadio();
+    audio.play().then(syncMuteBtn).catch(function () { syncMuteBtn(); scheduleResumeRadio(); /* 自动播被拦：恢复电台，静音键点一下播 */ });
   }
   function stopBgm() {
     wantPlay = false; curPostId = null; curSongId = null;
     audio.pause(); try { audio.currentTime = 0; } catch (e) {}
-    syncMuteBtn();
+    syncMuteBtn(); scheduleResumeRadio();
   }
   function detailState() {
     try { return (typeof detail !== 'undefined') ? detail : null; } catch (e) { return null; }
@@ -205,10 +236,17 @@
     if (body) new MutationObserver(syncDetail).observe(body, { childList: true });
     var dm = $('dmPanel');
     if (dm) new MutationObserver(function () {
-      if (dm.classList.contains('open')) { audio.pause(); syncMuteBtn(); }
+      dmOpen = dm.classList.contains('open');
+      if (dmOpen) { clearTimeout(resumeTimer); resumeTimer = null; audio.pause(); syncMuteBtn(); }
       else if (curSongId && wantPlay) playCur();
+      else scheduleResumeRadio();
     }).observe(dm, { attributes: true, attributeFilter: ['class'] });
   }
+
+  [audio, preview].forEach(function (a) {
+    a.addEventListener('pause', function () { if (!bgmAudible()) scheduleResumeRadio(); });
+    a.addEventListener('playing', function () { pauseRadio(); });
+  });
 
   function init() {
     initPicker(); initDetail(); muteBtn();
