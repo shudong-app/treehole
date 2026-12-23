@@ -1,5 +1,6 @@
-/* v238 电台探头只露猫头（哥哥批准）：cat-head.png 为原猫图提取的猫头（身子前爪已去掉、耳朵完整），
-   canvas 逐像素扭曲同 pet.js 原动画，只抖耳朵+呼吸。hark 串门电台页，从右边缘探出半个头，停3秒缩回。
+/* v239 电台探头整猫倾斜（哥哥批准）：弃用 v238 cat-head.png 提取图（硬裁不自然），改回整猫 cat.png。
+   hark 串门电台页，从右边缘探出半个头+两耳间背部线条，探出时慢慢斜12度（头歪、耳朵朝里，偷听感），
+   停3秒耳朵抖一下（原动画扭曲同 pet.js），缩回时摆正。爪子在头左下方，靠斜向渐隐沉进黑底藏住，不硬裁。
    独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位（#radioBox>* 全局隐藏规则管不到），
    位置右边缘 top:34vh——波形下方、频道名右侧、三键与耳机钮上方，z-index 10 在电台元素之上、面板/口令页之下。
    猫图头在左侧，从右边缘探出时不翻转才是头先出来（翻转会先出尾巴），故不翻转。
@@ -9,41 +10,47 @@ if(document.getElementById('peekCat'))return;
 var interval=45,loaded=false,tryAt=0,timer=0,peeking=false;
 var wrap=document.createElement('div');wrap.id='peekCat';
 wrap.setAttribute('aria-label','hark 来探头，点他去 hark 页');
-/* 猫头图180x170，显示72x68；探出时右移36px藏住右半头，只露左耳+半张脸约36px，无身子无前爪 */
-wrap.style.cssText='position:fixed;right:0;top:34vh;width:72px;height:68px;z-index:10;'
- +'transform:translateX(80px);transition:transform 1.2s cubic-bezier(.22,1,.36,1);'
+/* 整猫510x308，显示122x74（同 hark 页猫宽）；藏起右移132px全在屏外，探出右移80px露约42px。
+   旋转支点取猫头中心(29px,44px)：斜-12度时头顶/背线朝里探、爪子朝屏外沉。 */
+wrap.style.cssText='position:fixed;right:0;top:34vh;width:122px;height:74px;z-index:10;'
+ +'transform:translateX(132px) rotate(0deg);transform-origin:29px 44px;'
+ +'transition:transform 1.2s cubic-bezier(.22,1,.36,1);'
  +'pointer-events:none;touch-action:pan-x;-webkit-tap-highlight-color:transparent;cursor:pointer';
-var cv=document.createElement('canvas');cv.width=180;cv.height=170;
-cv.style.cssText='display:block;width:72px;height:68px';
+var cv=document.createElement('canvas');cv.width=510;cv.height=308;
+cv.style.cssText='display:block;width:122px;height:74px';
 wrap.appendChild(cv);document.body.appendChild(wrap);
-/* 原动画扭曲（同 pet.js）：耳朵区域旋转抖动+呼吸，只在探头期间跑帧 */
-var g=cv.getContext('2d'),src=null,out=null,o=null,eR=null,eL=null,earStart=0,raf=0,animating=false;
+/* 原动画扭曲（同 pet.js）：耳朵区域旋转抖动+呼吸，只在探头期间跑帧；只算左侧250px（可见区+余量），身子尾巴在屏外不算 */
+var W=510,H=308,g=cv.getContext('2d'),src=null,out=null,o=null,eR=null,eL=null,br=null,fade=null,earStart=0,raf=0,animating=false;
 var img=new Image();
 img.onload=function(){
  g.drawImage(img,0,0);
- var raw=g.getImageData(0,0,180,170).data;src=new Float32Array(raw.length);
+ var raw=g.getImageData(0,0,W,H).data;src=new Float32Array(raw.length);
  for(var j=0;j<raw.length;j+=4){var al=raw[j+3]/255;src[j]=raw[j]*al;src[j+1]=raw[j+1]*al;src[j+2]=raw[j+2]*al;src[j+3]=raw[j+3]}
- out=g.createImageData(180,170);o=out.data;
+ out=g.createImageData(W,H);o=out.data;
  var blob=function(x,y,cx,cy,rx,ry){return Math.exp(-(Math.pow((x-cx)/rx,4)+Math.pow((y-cy)/ry,4)))};
- eR=new Float32Array(180*170);eL=new Float32Array(180*170);
- for(var y=0;y<170;y++)for(var x=0;x<180;x++){var i=y*180+x;
-  eR[i]=blob(x,y,142,29,25,33);eL[i]=blob(x,y,24,70,28,25)}
+ var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);br=new Float32Array(n);fade=new Float32Array(n);
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x,X=x/1.5,Y=y/1.5;
+  eR[i]=blob(X,Y,118,86,17,22);eL[i]=blob(X,Y,39,113,19,17);
+  br[i]=Math.max(0,1-Math.pow((X-140)/130,2));
+  /* 爪子渐隐：斜线(0,184)->(142,309)以下42px内淡到无，爪子沉进黑底，下巴弧线在线上方保留 */
+  var lineY=x<142?184+125*x/142:9999;
+  fade[i]=y<=lineY?1:Math.max(0,1-(y-lineY)/42)}
 };
-img.src=new URL('./cat-head.png',location.href).href;
+img.src=new URL('./cat.png',location.href).href;
 function frame(t){
  if(!animating)return;
  var e=(t-earStart)/900;e=e>=0&&e<1?e:0;
  var ear=Math.sin(e*Math.PI*6)*.2*(1-e);
- var k=(1-Math.cos(t/1000*1.6))/2*.02,base=160;
- for(var y=0;y<170;y++)for(var x=0;x<180;x++){var i=y*180+x;
-  var sx=x,sy=y<base?base-(base-y)/(1+k):y;
-  if(eR[i]>.01){var a=ear*eR[i];sx+=-(y-59)*a;sy+=(x-131)*a}
-  if(eL[i]>.01){var a2=-ear*.7*eL[i];sx+=-(y-91)*a2;sy+=(x-43)*a2}
-  sx=Math.max(0,Math.min(179.001,sx));sy=Math.max(0,Math.min(169.001,sy));
-  var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,p=(y0*180+x0)*4,q=p+180*4;
+ var k=(1-Math.cos(t/1000*1.6))/2*.045,base=278;
+ for(var y=0;y<H;y++)for(var x=0;x<250;x++){var i=y*W+x;
+  var sx=x,sy=y<base?base-(base-y)/(1+k*br[i]):y;
+  if(eR[i]>.01){var a=ear*eR[i];sx+=-(y-159)*a;sy+=(x-166)*a}
+  if(eL[i]>.01){var a2=-ear*.7*eL[i];sx+=-(y-191)*a2;sy+=(x-78)*a2}
+  sx=Math.max(0,Math.min(W-1.001,sx));sy=Math.max(0,Math.min(H-1.001,sy));
+  var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,p=(y0*W+x0)*4,q=p+W*4;
   var w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
-  var pa=src[p+3]*w00+src[p+7]*w10+src[q+3]*w01+src[q+7]*w11;
-  if(pa>0.5){var un=255/pa;
+  var pa=(src[p+3]*w00+src[p+7]*w10+src[q+3]*w01+src[q+7]*w11)*fade[i];
+  if(pa>0.5){var un=255/(pa/fade[i]);
    o[i*4]=Math.min(255,(src[p]*w00+src[p+4]*w10+src[q]*w01+src[q+4]*w11)*un);
    o[i*4+1]=Math.min(255,(src[p+1]*w00+src[p+5]*w10+src[q+1]*w01+src[q+5]*w11)*un);
    o[i*4+2]=Math.min(255,(src[p+2]*w00+src[p+6]*w10+src[q+2]*w01+src[q+6]*w11)*un);
@@ -66,11 +73,11 @@ function peek(){
  if(peeking||interval<=0||!radioVisible())return false;
  peeking=true;
  wrap.style.pointerEvents='auto';
- wrap.style.transform='translateX(36px)'; /* 露出约36px：左耳+半张脸，右半头藏在屏外 */
+ wrap.style.transform='translateX(80px) rotate(-12deg)'; /* 露出约42px：半个头+两耳间背部线条，斜12度偷听感 */
  if(src&&!animating){animating=true;raf=requestAnimationFrame(frame)}
  setTimeout(function(){earStart=performance.now()},1400); /* 停顿时耳朵抖一下（原动画） */
  setTimeout(function(){
-  wrap.style.transform='translateX(80px)';
+  wrap.style.transform='translateX(132px) rotate(0deg)'; /* 缩回摆正 */
   wrap.style.pointerEvents='none';
   setTimeout(function(){peeking=false;animating=false;cancelAnimationFrame(raf)},1250);
  },1200+3000);
