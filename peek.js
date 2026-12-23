@@ -1,6 +1,6 @@
-/* v245 电台探头16度双耳露鼻+眼睛B版上提（左眼22px/右眼10px，4帧逐帧移眼）：睁眼猫头透明动态图 cat-head.webp（288px源图，
+/* v246 电台探头16度双耳露鼻+眼睛B版上提（左眼22px/右眼10px）+左耳抖动：睁眼猫头透明动态图 cat-head.webp（288px源图，
    显示60px，与 hark 页猫头大小一致不可过大——hark 猫宽122px、猫头面宽约36px，本图60px时面宽约38px）。两段探入偷听感：先探一点只露耳朵停一下、斜8度、
-   再往里探斜16度双耳出来、鼻子露一点，停3秒、眨一下（动态图4.9秒处闭眼帧，探头开始重启动画对齐），缩回摆正。
+   再往里探斜16度双耳出来、鼻子露一点，停留期2.5秒处左耳抖两下（移原笔画下16px/上10px，各110ms），停3秒、眨一下（动态图4.9秒处闭眼帧不变，探头开始重启动画对齐），缩回摆正。
    只在电台页才加载图片、才出现；串页守卫同 v240
    （切页/滑页/点猫跳转立即藏）。独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位
    （#radioBox>* 全局隐藏规则管不到），右边缘 top:34vh，z-index 10 在电台元素之上、面板/口令页之下。
@@ -26,7 +26,7 @@ function loadHead(){
  if(imgLoaded||imgLoading)return;imgLoading=true;
  img.onload=function(){imgLoaded=true;imgLoading=false};
  img.onerror=function(){imgLoading=false};
- img.src=new URL('./cat-head.webp?v245',location.href).href; /* 带版本号避开sw缓存优先拿到旧图 */
+ img.src=new URL('./cat-head.webp?v246',location.href).href; /* 带版本号避开sw缓存优先拿到旧图 */
 }
 
 function radioVisible(){
