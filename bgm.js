@@ -1,4 +1,7 @@
-/* 树洞帖子 BGM v202（独立文件，不进单文件 index.html）
+/* 树洞帖子 BGM v203
+   v203 管理员清单加「对接」页（哥哥定名，不叫暗号）：改对接暗号，
+   只存哈希经 relay_admin_set_code RPC，保存即生效；分区7管理员区，
+   仿配乐管理注入，键盘/关闭失焦同套，不碰电台/发布/详情。（独立文件，不进单文件 index.html）
    v202 配乐管理添加与检测分开（哥哥要求）：直链「添加并检测」拆为
    「添加」（只保存入库，不试播、不标红）+ 歌单「检测全部」（逐首
    静音试播，播不了标红、能播清红，进度显示，可点「停止检测」取消，
@@ -141,7 +144,11 @@
     '#admBgmSec .bgm-adm-row button{background:transparent;border:0;color:#7d776d;font-size:13px;cursor:pointer;padding:4px 0;flex:none}' +
     /* v202 歌单标题行：左「歌单」右「检测全部」，与添加分开 */
     '#admBgmSec .bgm-adm-head{display:flex;justify-content:space-between;align-items:center}' +
-    '#admBgmSec .bgm-adm-head .bgm-adm-btn{margin-top:0;padding:6px 16px;font-size:13px}';
+    '#admBgmSec .bgm-adm-head .bgm-adm-btn{margin-top:0;padding:6px 16px;font-size:13px}' +
+    '#admRelaySec .bgm-adm-inp{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:10px 2px;font-size:16px;outline:none}' +
+    '#admRelaySec .bgm-adm-btn{margin-top:14px;background:none;border:1px solid rgba(201,177,131,.4);color:#d4b475;border-radius:999px;padding:8px 22px;font-size:14px;cursor:pointer}' +
+    '#admRelaySec .bgm-adm-btn:disabled{opacity:.45}' +
+    '#admRelaySec .bgm-adm-msg{font-size:12px;color:#a99f8d;margin-top:12px;min-height:16px;line-height:1.7}';
   document.head.appendChild(style);
 
   function sbRef() { try { return (typeof sb !== 'undefined') ? sb : null; } catch (e) { return null; } }
@@ -858,8 +865,62 @@
     }
   }
 
+
+  /* ---------- v203 对接（管理员区）：改暗号，只存哈希，保存即生效 ---------- */
+  function initAdminRelay() {
+    var group = $('meAdminGroup');
+    if (!group || $('admRelaySec')) return;
+    var rows = group.querySelectorAll('.me-row'), anchor = null;
+    rows.forEach(function (r) { if (r.textContent.indexOf('配乐管理') > -1) anchor = r; });
+    if (!anchor) rows.forEach(function (r) { if (r.textContent.indexOf('电台健康监测') > -1) anchor = r; });
+    if (!anchor) return;
+    var row = document.createElement('div'); row.className = 'me-row';
+    row.innerHTML = '<b>对接</b><span>›</span>';
+    anchor.after(row);
+    var sec = document.createElement('div'); sec.id = 'admRelaySec'; sec.style.display = 'none';
+    sec.innerHTML =
+      '<div class="adm-sub" style="margin-top:0">对接暗号</div>' +
+      '<input id="admRelayCode" class="bgm-adm-inp" maxlength="30" placeholder="新暗号，2到30字" autocomplete="off">' +
+      '<button id="admRelaySave" type="button" class="bgm-adm-btn">保存</button>' +
+      '<div id="admRelayMsg" class="bgm-adm-msg">在 hark 私信发「暗号：要说的话」，就会转交。改完旧暗号立刻失效。</div>';
+    var park = $('admPark'); if (park) park.appendChild(sec); else document.body.appendChild(sec);
+    var inp = sec.querySelector('#admRelayCode'), btn = sec.querySelector('#admRelaySave'), msg = sec.querySelector('#admRelayMsg');
+    var admPage = $('admPage');
+    function kbReset() {
+      if (document.activeElement === inp) inp.blur();
+      if (admPage) { admPage.classList.remove('kb-open'); admPage.style.removeProperty('--kb'); }
+    }
+    if (window.__kbAttach && admPage) window.__kbAttach(inp, admPage, null);
+    inp.addEventListener('focus', function () { if (admPage) admPage.classList.add('kb-open'); });
+    inp.addEventListener('blur', function () { setTimeout(kbReset, 250); });
+    row.onclick = function () { if (window.openAdmPage) openAdmPage('对接', sec); inp.value = ''; };
+    btn.onclick = function () {
+      var code = inp.value.trim();
+      if (!isAdminNow()) { msg.textContent = '只有管理员能改'; return; }
+      if (code.length < 2 || code.length > 30) { msg.textContent = '暗号要 2 到 30 字'; return; }
+      var client = sbRef(); if (!client) { msg.textContent = '还没连上服务器'; return; }
+      btn.disabled = true; msg.textContent = '保存中…';
+      client.rpc('relay_admin_set_code', { p_code: code }).then(function (r) {
+        if (r.error) throw r.error;
+        inp.value = ''; kbReset();
+        msg.textContent = '已保存，旧暗号立刻失效。';
+      }).catch(function (err) {
+        msg.textContent = '保存失败：' + ((err && err.message) || '请重试');
+      }).then(function () { btn.disabled = false; });
+    };
+    var admClose = $('admPageClose');
+    if (admClose) admClose.addEventListener('click', kbReset);
+    if (admPage && window.MutationObserver) {
+      var wasOpen = false;
+      new MutationObserver(function () {
+        var open = admPage.classList.contains('open');
+        if (open) wasOpen = true; else if (wasOpen) { wasOpen = false; kbReset(); }
+      }).observe(admPage, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
   function init() {
-    initPicker(); initDetail(); muteBtn(); initAdminBgm();
+    initPicker(); initDetail(); muteBtn(); initAdminBgm(); initAdminRelay();
     /* 进门后预签名，详情打开时同步 play()，保住 iOS 手势上下文 */
     var tries = 0;
     var t = setInterval(function () {
