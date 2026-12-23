@@ -1,4 +1,4 @@
-/* v215 耳机页：左右滑切分类/正在播居中/自然声6个（v214 助眠优化续）（独立文件，删 index 引用即回滚）
+/* v252 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中/自然声6个（v214 助眠优化续）（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -247,10 +247,17 @@ HTMLAudioElement.prototype.play=function(){
 var origPlay2=window.__radioPlayUrl;
 if(origPlay2)window.__radioPlayUrl=function(name,sub,url){
  pendingLoop=/\/sleep\/[a-z]+\.mp3/.test(url||'');
+ var isNat=pendingLoop;
  origPlay2(name,sub,url);
  if(pendingLoop!==null){ /* play 未同步发生（异常路径）：直接改已捕获实例 */
   if(radioAudio)radioAudio.loop=pendingLoop;
   pendingLoop=null;
+ }
+ /* v252 自然声本地缓存: sw.js 首次整段下载存持久缓存后本地 loop 循环, 不再每4分钟境外重连。
+    这里只在未缓存时提示稍等(播放已同步启动, 不破坏 iOS 手势播放); 已缓存直接本地出声无提示。 */
+ if(isNat&&window.caches&&window.toast){
+  caches.open('treehole-media-v1').then(function(c){return c.match(String(url).split('?')[0],{ignoreVary:true})})
+   .then(function(hit){if(!hit)toast('首次下载自然声，稍等一下，之后本地播放不断')}).catch(function(){});
  }
 };
 

@@ -1,9 +1,53 @@
-const C='treehole-v251',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v251','./radio-sleep.js?v251','./pet.js?v251','./cat.png','./cat-head.webp?v251','./qian.js?v251','./box.js?v251','./dream.js?v251','./peek.js?v251'])).then(()=>self.skipWaiting()))});
+const C='treehole-v252',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp','./gate-title.webp','./bgm.js?v252','./radio-sleep.js?v252','./pet.js?v252','./cat.png','./cat-head.webp?v252','./qian.js?v252','./box.js?v252','./dream.js?v252','./peek.js?v252'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+/* v252 自然声本地缓存：sleep/*.mp3 在境外托管、国内现拉会断。
+   首次点播整段下载存入持久 media 缓存 M（强制更新/检查更新不清 M，跨版本保留），
+   之后播放与 loop 循环全走本地、断网可听；同段并发请求共用一次下载。
+   播放器发 Range 请求，按缓存整段切片回 206，URL 不变，电台/最近/上下首逻辑原样。 */
+const sleepInflight={};
+async function sleepFetch(req){
+  const cache=await caches.open(M);
+  const key=req.url.split('?')[0];
+  let hit=await cache.match(key,{ignoreVary:true});
+  if(!hit){
+    if(!sleepInflight[key]){
+      sleepInflight[key]=(async()=>{
+        const r=await fetch(key);
+        if(!r.ok)throw new Error('sleep fetch '+r.status);
+        await cache.put(key,r.clone());
+        const sk=(await cache.keys()).filter(k=>k.url.includes('/sleep/'));
+        if(sk.length>18)await Promise.all(sk.slice(0,sk.length-18).map(k=>cache.delete(k)));
+      })();
+    }
+    try{await sleepInflight[key]}finally{delete sleepInflight[key]}
+    hit=await cache.match(key,{ignoreVary:true});
+    if(!hit)throw new Error('sleep cache miss');
+  }
+  const range=req.headers.get('range');
+  if(!range)return hit;
+  const buf=await hit.arrayBuffer(),total=buf.byteLength;
+  const m=/bytes=(\d*)-(\d*)/.exec(range);
+  if(!m||total===0)return new Response(buf,{headers:{'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(total)}});
+  let start,end;
+  if(m[1]===''){const n=parseInt(m[2],10)||0;start=Math.max(0,total-n);end=total-1}
+  else{start=parseInt(m[1],10);end=m[2]===''?total-1:Math.min(parseInt(m[2],10),total-1)}
+  if(start>end||start>=total)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+total}});
+  return new Response(buf.slice(start,end+1),{status:206,headers:{
+    'Content-Type':'audio/mpeg',
+    'Content-Range':'bytes '+start+'-'+end+'/'+total,
+    'Accept-Ranges':'bytes',
+    'Content-Length':String(end-start+1),
+    'Cache-Control':'public, max-age=31536000, immutable'
+  }});
+}
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
+  if(u.origin===location.origin&&u.pathname.includes('/sleep/')&&u.pathname.endsWith('.mp3')){
+    e.respondWith(sleepFetch(e.request).catch(()=>fetch(e.request)));
+    return;
+  }
   // 照片缓存：签名链接的 token 每小时变，用不带 token 的路径做缓存键，图片只下载一次
   if(u.pathname.includes('/storage/v1/object/sign/')){
     const key=u.origin+u.pathname;
@@ -14,7 +58,7 @@ self.addEventListener('fetch',e=>{
       const type=r.headers.get('content-type')||'';
       if(r.ok&&type.startsWith('image/')){
         cache.put(key,r.clone());
-        const keys=await cache.keys();
+        const keys=(await cache.keys()).filter(k=>!k.url.includes('/sleep/'));
         if(keys.length>200)await Promise.all(keys.slice(0,keys.length-200).map(k=>cache.delete(k)));
       }
       return r;
