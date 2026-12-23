@@ -1,62 +1,30 @@
-/* v240 修探头串页：切页/滑页/点猫跳转立即藏，只在电台页探。v239 电台探头整猫倾斜（哥哥批准）：弃用 v238 cat-head.png 提取图（硬裁不自然），改回整猫 cat.png。
-   hark 串门电台页，从右边缘探出半个头+两耳间背部线条，探出时慢慢斜12度（头歪、耳朵朝里，偷听感），
-   停3秒耳朵抖一下（原动画扭曲同 pet.js），缩回时摆正。爪子在头左下方，靠斜向渐隐沉进黑底藏住，不硬裁。
-   独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位（#radioBox>* 全局隐藏规则管不到），
-   位置右边缘 top:34vh——波形下方、频道名右侧、三键与耳机钮上方，z-index 10 在电台元素之上、面板/口令页之下。
-   猫图头在左侧，从右边缘探出时不翻转才是头先出来（翻转会先出尾巴），故不翻转。
-   间隔 settings pet_peek（秒，0关，默认45），管理员「小猫」页可改。点猫跳 hark 页。只在电台页可见时跑。 */
+/* v241 电台探头新猫头（哥哥批准）：哥哥的猫头动态图 cat-head.webp（18KB，耳朵自带动画）替换整猫，
+   显示80px，只露左耳+半张脸，右侧胡须藏屏外。两段探入偷听感：先探一点停一下、斜10度耳朵朝里、
+   再往里探一点凑近听，停3秒，缩回摆正。只在电台页才加载图片、才出现；串页守卫同 v240
+   （切页/滑页/点猫跳转立即藏）。独立文件，删 index 引用即回滚。不碰电台定版元素：猫挂 body 固定定位
+   （#radioBox>* 全局隐藏规则管不到），右边缘 top:34vh，z-index 10 在电台元素之上、面板/口令页之下。
+   间隔 settings pet_peek（秒，0关，默认45），管理员「小猫」页可改。点猫跳 hark 页。 */
 (function(){
 if(document.getElementById('peekCat'))return;
 var interval=45,loaded=false,tryAt=0,timer=0,peeking=false,peekTimers=[];
 var wrap=document.createElement('div');wrap.id='peekCat';
 wrap.setAttribute('aria-label','hark 来探头，点他去 hark 页');
-/* 整猫510x308，显示122x74（同 hark 页猫宽）；藏起右移132px全在屏外，探出右移80px露约42px。
-   旋转支点取猫头中心(29px,44px)：斜-12度时头顶/背线朝里探、爪子朝屏外沉。 */
-wrap.style.cssText='position:fixed;right:0;top:34vh;width:122px;height:74px;z-index:10;'
- +'transform:translateX(132px) rotate(0deg);transform-origin:29px 44px;'
- +'transition:transform 1.2s cubic-bezier(.22,1,.36,1);'
+/* 猫头84x62，显示80x59；藏起右移90px全在屏外，一段探入右移56px露约24px（左耳尖+胡须），
+   二段右移42px露约38px（左耳+半张脸）。支点取左耳下方，斜-10度时耳朵朝里探。 */
+wrap.style.cssText='position:fixed;right:0;top:34vh;width:80px;height:59px;z-index:10;'
+ +'transform:translateX(90px) rotate(0deg);transform-origin:20px 34px;'
+ +'transition:transform .9s cubic-bezier(.22,1,.36,1);'
  +'pointer-events:none;touch-action:pan-x;-webkit-tap-highlight-color:transparent;cursor:pointer';
-var cv=document.createElement('canvas');cv.width=510;cv.height=308;
-cv.style.cssText='display:block;width:122px;height:74px';
-wrap.appendChild(cv);document.body.appendChild(wrap);
-/* 原动画扭曲（同 pet.js）：耳朵区域旋转抖动+呼吸，只在探头期间跑帧；只算左侧250px（可见区+余量），身子尾巴在屏外不算 */
-var W=510,H=308,g=cv.getContext('2d'),src=null,out=null,o=null,eR=null,eL=null,br=null,fade=null,earStart=0,raf=0,animating=false;
-var img=new Image();
-img.onload=function(){
- g.drawImage(img,0,0);
- var raw=g.getImageData(0,0,W,H).data;src=new Float32Array(raw.length);
- for(var j=0;j<raw.length;j+=4){var al=raw[j+3]/255;src[j]=raw[j]*al;src[j+1]=raw[j+1]*al;src[j+2]=raw[j+2]*al;src[j+3]=raw[j+3]}
- out=g.createImageData(W,H);o=out.data;
- var blob=function(x,y,cx,cy,rx,ry){return Math.exp(-(Math.pow((x-cx)/rx,4)+Math.pow((y-cy)/ry,4)))};
- var n=W*H;eR=new Float32Array(n);eL=new Float32Array(n);br=new Float32Array(n);fade=new Float32Array(n);
- for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=y*W+x,X=x/1.5,Y=y/1.5;
-  eR[i]=blob(X,Y,118,86,17,22);eL[i]=blob(X,Y,39,113,19,17);
-  br[i]=Math.max(0,1-Math.pow((X-140)/130,2));
-  /* 爪子渐隐：斜线(0,184)->(142,309)以下42px内淡到无，爪子沉进黑底，下巴弧线在线上方保留 */
-  var lineY=x<142?184+125*x/142:9999;
-  fade[i]=y<=lineY?1:Math.max(0,1-(y-lineY)/42)}
-};
-img.src=new URL('./cat.png',location.href).href;
-function frame(t){
- if(!animating)return;
- var e=(t-earStart)/900;e=e>=0&&e<1?e:0;
- var ear=Math.sin(e*Math.PI*6)*.2*(1-e);
- var k=(1-Math.cos(t/1000*1.6))/2*.045,base=278;
- for(var y=0;y<H;y++)for(var x=0;x<250;x++){var i=y*W+x;
-  var sx=x,sy=y<base?base-(base-y)/(1+k*br[i]):y;
-  if(eR[i]>.01){var a=ear*eR[i];sx+=-(y-159)*a;sy+=(x-166)*a}
-  if(eL[i]>.01){var a2=-ear*.7*eL[i];sx+=-(y-191)*a2;sy+=(x-78)*a2}
-  sx=Math.max(0,Math.min(W-1.001,sx));sy=Math.max(0,Math.min(H-1.001,sy));
-  var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,p=(y0*W+x0)*4,q=p+W*4;
-  var w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
-  var pa=(src[p+3]*w00+src[p+7]*w10+src[q+3]*w01+src[q+7]*w11)*fade[i];
-  if(pa>0.5){var un=255/(pa/fade[i]);
-   o[i*4]=Math.min(255,(src[p]*w00+src[p+4]*w10+src[q]*w01+src[q+4]*w11)*un);
-   o[i*4+1]=Math.min(255,(src[p+1]*w00+src[p+5]*w10+src[q+1]*w01+src[q+5]*w11)*un);
-   o[i*4+2]=Math.min(255,(src[p+2]*w00+src[p+6]*w10+src[q+2]*w01+src[q+6]*w11)*un);
-   o[i*4+3]=pa}
-  else{o[i*4]=o[i*4+1]=o[i*4+2]=o[i*4+3]=0}}
- g.putImageData(out,0,0);raf=requestAnimationFrame(frame);
+var img=document.createElement('img');img.alt='';
+img.style.cssText='display:block;width:80px;height:59px';
+wrap.appendChild(img);document.body.appendChild(wrap);
+/* 只在电台页才加载猫头图（18KB），不在帖子/hark页抢加载 */
+var imgLoaded=false,imgLoading=false;
+function loadHead(){
+ if(imgLoaded||imgLoading)return;imgLoading=true;
+ img.onload=function(){imgLoaded=true;imgLoading=false};
+ img.onerror=function(){imgLoading=false};
+ img.src=new URL('./cat-head.webp',location.href).href;
 }
 
 function radioVisible(){
@@ -72,23 +40,31 @@ function radioVisible(){
 function hideNow(){ /* 切页/滑页/跳转立即藏，不串到帖子页/hark页 */
  peekTimers.forEach(clearTimeout);peekTimers=[];
  wrap.style.transition='none';
- wrap.style.transform='translateX(132px) rotate(0deg)';
+ wrap.style.transform='translateX(90px) rotate(0deg)';
  wrap.style.pointerEvents='none';wrap.style.visibility='hidden';
- peeking=false;animating=false;cancelAnimationFrame(raf);
- requestAnimationFrame(function(){wrap.style.transition='transform 1.2s cubic-bezier(.22,1,.36,1)';wrap.style.visibility=''});
+ peeking=false;
+ requestAnimationFrame(function(){wrap.style.transition='transform .9s cubic-bezier(.22,1,.36,1)';wrap.style.visibility=''});
 }
 function peek(){
  if(peeking||interval<=0||!radioVisible())return false;
+ if(!imgLoaded){loadHead();return false} /* 图没到先加载，loop 短重试 */
  peeking=true;wrap.style.visibility='';
  wrap.style.pointerEvents='auto';
- wrap.style.transform='translateX(80px) rotate(-12deg)'; /* 露出约42px：半个头+两耳间背部线条，斜12度偷听感 */
- if(src&&!animating){animating=true;raf=requestAnimationFrame(frame)}
- peekTimers.push(setTimeout(function(){earStart=performance.now()},1400)); /* 停顿时耳朵抖一下（原动画） */
+ /* 一段：探一点，微微斜，像听见动静 */
+ wrap.style.transition='transform .9s cubic-bezier(.22,1,.36,1)';
+ wrap.style.transform='translateX(56px) rotate(-4deg)';
+ /* 停一下，再斜10度往里凑近听 */
  peekTimers.push(setTimeout(function(){
-  wrap.style.transform='translateX(132px) rotate(0deg)'; /* 缩回摆正 */
+  wrap.style.transition='transform .8s cubic-bezier(.22,1,.36,1)';
+  wrap.style.transform='translateX(42px) rotate(-10deg)';
+ },1500));
+ /* 停3秒（耳朵动画自带），缩回摆正 */
+ peekTimers.push(setTimeout(function(){
+  wrap.style.transition='transform 1.1s cubic-bezier(.22,1,.36,1)';
+  wrap.style.transform='translateX(90px) rotate(0deg)';
   wrap.style.pointerEvents='none';
-  peekTimers.push(setTimeout(function(){peeking=false;animating=false;cancelAnimationFrame(raf)},1250));
- },1200+3000));
+  peekTimers.push(setTimeout(function(){peeking=false},1150));
+ },1500+800+3000));
  return true;
 }
 /* 守页：tab 的 on 一变（切到帖子/hark）或耳机面板打开，立即藏；滑页拖动中也藏 */
@@ -109,7 +85,7 @@ function schedule(ms){clearTimeout(timer);timer=setTimeout(loop,ms)}
 function loop(){
  if(interval<=0){schedule(5000);return} /* 关了也慢查，管理员改开后不用刷新 */
  if(peek())schedule(interval*1000);
- else schedule(3000); /* 不在电台页时等，进电台页约3秒后探第一次，之后按间隔 */
+ else schedule(radioVisible()?700:3000); /* 电台页图加载中短重试；不在电台页时等，进页约3秒后探第一次 */
 }
 /* 点猫跳 hark 页（拖动滑页不算点） */
 var downX=null;
