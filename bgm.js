@@ -1,4 +1,12 @@
-/* 树洞帖子 BGM v203
+/* 树洞帖子 BGM v204
+   v204 选歌点按改两段（哥哥经 hark 对接要求）：点一下选中+试听
+   （面板不关，可换歌继续试听）；再点同一首=确认使用，关选歌面板
+   回发布区、停试听、选择保留（♪ 图标亮金）。覆盖旧「再点同首取消
+   选择」；取消改走「不配音乐」行（原有，点它清选择并关面板）。
+   previewId 记本次打开面板后正在试听的歌：已选歌重开面板时第一下
+   重新试听、第二下才确认，快连点（试听还没响）同样成立。只动
+   bgm.js 发布面板选歌区；三界面互斥/电台互斥/键盘/层级/关面板清
+   选择全不变，index 只改版本号+bgm.js?v204，sw 同步 treehole-v204。
    v203 管理员清单加「对接」页（哥哥定名，不叫暗号）：改对接暗号，
    只存哈希经 relay_admin_set_code RPC，保存即生效；分区7管理员区，
    仿配乐管理注入，键盘/关闭失焦同套，不碰电台/发布/详情。（独立文件，不进单文件 index.html）
@@ -86,6 +94,7 @@
   var signedUrls = {}, signedAt = 0, mapCache = null, mapAt = 0;
   var audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0.45;
   var preview = new Audio(); preview.loop = true; preview.volume = 0.45;
+  var previewId = null; /* v204 本次打开选歌面板后正在试听的歌 id，再点同首即确认 */
   var curPostId = null, curSongId = null, wantPlay = false;
   var radioPausedByBgm = false, resumeTimer = null, dmOpen = false;
   var holdRec = false, holdVoice = false, holdVideo = false, photoHidden = false;
@@ -184,7 +193,7 @@
      配乐 __bgmSel 都保留（全元素帖组合不变）。录音中切换界面停录音保留已录段。 */
   function closePicker() {
     var p = $('bgmPicker'); if (p) p.classList.remove('open');
-    preview.pause();
+    preview.pause(); previewId = null;
   }
   function pauseSheetMedia() {
     var v = $('voicePreview'); if (v) v.pause();
@@ -369,15 +378,14 @@
 
   /* ---------- 发布面板：选歌 ---------- */
   function clearSel() {
-    window.__bgmSel = null; preview.pause(); preview.removeAttribute('src');
+    window.__bgmSel = null; previewId = null; preview.pause(); preview.removeAttribute('src');
     var btn = $('bgmBtn'); if (btn) btn.classList.remove('on');
     document.querySelectorAll('#bgmPicker .bgm-row').forEach(function (r) {
       r.classList.remove('sel'); var mk = r.querySelector('.bgm-mark'); if (mk) mk.textContent = '';
     });
   }
-  function selectSong(id) {
-    if (window.__bgmSel === id) { clearSel(); return; }
-    window.__bgmSel = id;
+  function selectSong(id) { /* v204 第一下：选中+试听，面板不关；再点同首的确认在 picker 点击里 */
+    window.__bgmSel = id; previewId = id;
     var btn = $('bgmBtn'); if (btn) btn.classList.add('on');
     document.querySelectorAll('#bgmPicker .bgm-row').forEach(function (r) {
       var on = r.dataset.bgm === id; r.classList.toggle('sel', on);
@@ -424,7 +432,7 @@
       if (willOpen) openMusicUI(); /* 开音乐关录音界面，照片预览恢复（面板浮层盖住不重叠） */
       var open = picker.classList.toggle('open');
       if (open) { loadSongs(false); signAll(false); }
-      if (!open) preview.pause();
+      if (!open) { preview.pause(); previewId = null; }
       syncIcons();
     });
     /* 三界面互斥入口：捕获阶段只做互斥副作用，不拦截旧处理函数。
@@ -478,7 +486,11 @@
     });
     picker.addEventListener('click', function (e) {
       var row = e.target.closest('.bgm-row'); if (!row) return;
-      if (!row.dataset.bgm) { clearSel(); picker.classList.remove('open'); return; }
+      if (!row.dataset.bgm) { clearSel(); picker.classList.remove('open'); syncIcons(); return; }
+      /* v204 再点正在试听的同一首 = 确认使用：关面板回发布区、停试听、选择保留 */
+      if (window.__bgmSel === row.dataset.bgm && previewId === row.dataset.bgm) {
+        picker.classList.remove('open'); preview.pause(); previewId = null; syncIcons(); return;
+      }
       selectSong(row.dataset.bgm);
     });
     /* 明确取消（点遮罩/×）清选择并停录音丢弃；发布成功后 sheet 关闭且正文已清，也清 */
@@ -491,7 +503,7 @@
     new MutationObserver(function () {
       if (!sheet.classList.contains('open')) {
         /* 所有关闭路径（遮罩/×/Esc/键盘完成/发布）统一：停试听、停回放、停录音丢弃 */
-        preview.pause(); picker.classList.remove('open'); pauseSheetMedia();
+        preview.pause(); previewId = null; picker.classList.remove('open'); pauseSheetMedia();
         if (window.__stopRec) window.__stopRec(true);
         restorePhotoUI();
         var c = $('content'); if (c && !c.value.trim()) clearSel();
