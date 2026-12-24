@@ -1,4 +1,4 @@
-/* v272 hark页晚晴语音条：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
+/* v273 hark页晚晴语音条（口语版重录，语速约100）：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
    再点下一句（36条随机库，类别关联轮换+防重复+时段过滤+彩蛋），长按重听。
    独立文件，删 index 引用即回滚。
    旧规则核对（rules-map.md/AGENTS.md）：只动 hark 页新增区；不碰电台定版
@@ -15,7 +15,7 @@
 var WQ_ID = '082f5d7a-55c9-49ee-8cc3-63f966b909f9';
 var BUCKET_PREFIX = 'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 var VOICE_BASE = BUCKET_PREFIX + WQ_ID + '/voice/';
-var FALLBACK_DAILY = { id: 'daily-20261224', cat: 'daily', text: "今天穿了雾蓝色的衬衫裙，在公园的林荫道上慢慢走了一圈。风把裙角吹得轻轻的，你呢，今天有没有让自己松一口气？", dur: 14.03, url: VOICE_BASE + 'daily-20261224.mp3' };
+var FALLBACK_DAILY = { id: 'daily-20261224', cat: 'daily', text: "今天穿了雾蓝色的衬衫裙，在公园里慢慢走了一圈。风吹过来，裙角轻轻的。你呢，今天有没有让自己松一口气呀？", dur: 12.78, url: VOICE_BASE + 'daily-20261224.mp3?v=273' };
 
 /* ===== 随机库清单（已填入，2026-12-24）=====
    数据来源 scripts.json（~/workspace/companion-system/wanqing-voicebar/scripts.json），
@@ -25,42 +25,42 @@ var FALLBACK_DAILY = { id: 'daily-20261224', cat: 'daily', text: "今天穿了�
    morning/noon/afternoon/evening/night/all（数组，可多选，空=全时段）；
    easter=true 为彩蛋句（连听第3句优先，pool-11/18/24/35）。 */
 var POOL = [
-  { id: 'pool-01', cat: 'hark', text: "想问的事，先在心里放稳，再去点一点小猫。铜钱摇六次，答案会慢慢自己长出来，不用急着催它。", dur: 10.61, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-02', cat: 'hark', text: "抽签之前，记得先想清楚问什么。圣杯落定的那一支，往往不是最顺耳的，却常常是最诚实的那一支。", dur: 11.6, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-03', cat: 'hark', text: "昨晚的梦要是还记得，就说给小猫听吧。说得越细越好，梦里那些奇怪的转弯，藏着白天没说出口的话。", dur: 12.08, slots: ["morning", "evening", "night"], easter: false },
-  { id: 'pool-04', cat: 'hark', text: "小猫每天都会叼点东西回来，有时是叶子，有时是星星。翻翻它的日记吧，那是它认真过日子的证据。", dur: 11.57, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-05', cat: 'hark', text: "夜里一点到七点，小猫要睡觉，谁敲门都不开。你也早点休息吧，梦里见面，不用排队，也不用等回音。", dur: 11.85, slots: ["evening", "night"], easter: false },
-  { id: 'pool-06', cat: 'hark', text: "心里堵着的时候，就去找小猫聊聊。它话不多，可它听得认真。有些话，说出来一半，就已经轻了一半。", dur: 10.68, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-07', cat: 'cat', text: "今天小猫在窗台上睡了一下午，尾巴垂下来，一晃一晃的。叫它也不醒，梦里大概正追一只很大的蝴蝶。", dur: 12.5, slots: ["afternoon", "evening"], easter: false },
-  { id: 'pool-08', cat: 'cat', text: "小猫吃东西很挑，闻一闻，看看我，再慢吞吞地吃。好像每一口，都要先确认这是不是它应得的。", dur: 10.53, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-09', cat: 'cat', text: "它又把我的发绳藏起来了，藏得理直气壮。我找了半天，它坐在旁边看，眼睛里全是无辜。", dur: 10.18, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-10', cat: 'cat', text: "小猫最喜欢趴在门边发呆，耳朵一动一动的。谁也不知道它在想什么，大概在想晚饭，或者想我。", dur: 11.14, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-11', cat: 'cat', text: "摸它下巴的时候，它会把眼睛眯成一条缝，喉咙里咕噜咕噜的。那一刻，什么烦心事都得往后排。", dur: 10.77, slots: ["evening", "night"], easter: true },
-  { id: 'pool-12', cat: 'cat', text: "小猫半夜会在屋里巡逻，脚步轻轻的，像个小小的值班员。巡完一圈，才肯挨着我重新睡下。", dur: 11.29, slots: ["night", "evening"], easter: false },
-  { id: 'pool-13', cat: 'treehole', text: "睡不着的时候，我会打开电台，听一会儿雨声和溪水。声音不用大，刚好盖住脑子里那些停不下来的念头。", dur: 11.94, slots: ["evening", "night"], easter: false },
-  { id: 'pool-14', cat: 'treehole', text: "发帖的时候配一首纯音乐，文字就有了呼吸。你下次写点什么，也可以试试，让旋律替你把话说完。", dur: 10.74, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-15', cat: 'treehole', text: "记得给自己留一句暗号，上句下句，只有你知道。哪天换了手机，暗号对上，人就回来，还是原来的你。", dur: 10.29, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-16', cat: 'treehole', text: "有时候我发帖不写长，就一句话，一张照片。日子本来就是碎片，拼起来看，反而比整篇都真实。", dur: 11.22, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-17', cat: 'treehole', text: "想找以前看过的那句话，就去搜一搜。树洞记得比我们清楚，那些以为丢了的，原来都好好收着。", dur: 10.74, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-18', cat: 'treehole', text: "有些话不适合放在明面上，就悄悄说。点一下昵称，就能把心里话递过去，像把纸条塞进树洞里。", dur: 11.27, slots: ["evening", "night"], easter: true },
-  { id: 'pool-19', cat: 'comfort', text: "今天要是过得不太顺，就先别跟自己较劲了。洗个热水澡，早点躺下，明天的事，明天再慢慢算。", dur: 10.65, slots: ["evening", "night"], easter: false },
-  { id: 'pool-20', cat: 'comfort', text: "你已经很努力了，只是努力不总是立刻有回音。像种花一样，土里的日子看不见，不代表没有在长。", dur: 11.14, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-21', cat: 'comfort', text: "难过的时候不用硬撑着笑，哭一会儿也没关系。眼泪流完了，心里腾出地方，好事才有地方坐下。", dur: 11.09, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-22', cat: 'comfort', text: "别总拿自己和别人比，路不一样，风景也不一样。你走得慢一点没关系，只要方向是你自己选的。", dur: 10.86, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-23', cat: 'comfort', text: "累了就停一停，这不叫放弃，这叫喘气。树冬天不长叶子，不是死了，是在攒力气等春天。", dur: 10.8, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-24', cat: 'comfort', text: "如果今晚什么都不想做，那就什么都不做。发发呆，听听歌，允许自己有一段没用的、快乐的时光。", dur: 11.32, slots: ["evening", "night"], easter: true },
-  { id: 'pool-25', cat: 'question', text: "问你一个问题，你小时候最想长成什么样的人？现在看看，有没有哪一点，真的被你做到了？", dur: 9.63, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-26', cat: 'question', text: "如果明天一整天都属于你，不用上班不用回消息，你会先去做什么？想好了，就找机会真的去做一次。", dur: 10.37, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-27', cat: 'question', text: "你手机里存了最久的一张照片，是什么？舍不得删的东西，往往藏着一段舍不得放下的人和事。", dur: 10.29, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-28', cat: 'question', text: "最近一次让你笑出声的事是什么？想一想，嘴角是不是已经动了。快乐其实一直都在，只是藏得深。", dur: 10.24, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-29', cat: 'question', text: "如果可以给十年前的自己留一句话，你会说什么？短一点也行，那时候的你，听得懂现在的你。", dur: 9.75, slots: ["evening", "night"], easter: false },
-  { id: 'pool-30', cat: 'question', text: "你心里有没有一首歌，一响起来就回到某个夏天？下次发帖配上它，让大家也听听你的夏天。", dur: 9.89, slots: ["morning", "afternoon", "evening", "night"], easter: false },
-  { id: 'pool-31', cat: 'time', text: "早上好呀，刚醒的时候别急着看手机。先喝口水，伸个懒腰，让身体比消息先醒过来。", dur: 10.25, slots: ["morning"], easter: false },
-  { id: 'pool-32', cat: 'time', text: "上午的光最好，适合把最难的那件事先做掉。做完这一件，今天剩下的时间，就都是赚来的。", dur: 10.1, slots: ["morning"], easter: false },
-  { id: 'pool-33', cat: 'time', text: "下午容易犯困，别硬撑着。站起来走走，看看远处，眼睛休息好了，脑子才肯继续陪你干活。", dur: 10.2, slots: ["afternoon"], easter: false },
-  { id: 'pool-34', cat: 'time', text: "傍晚是放下的时候，把白天的事一件件放好。没做完的也不怕，夜里睡一觉，明天它们会变轻。", dur: 10.58, slots: ["evening"], easter: false },
-  { id: 'pool-35', cat: 'time', text: "夜里还醒着的人，心里多少有点事。别想太远，先把今晚过好，剩下的，梦会替你收尾。", dur: 10.68, slots: ["night"], easter: true },
-  { id: 'pool-36', cat: 'time', text: "睡前把手机放远一点，让眼睛先下班。闭上眼想一件今天的好事，哪怕很小，也足够陪你入睡。", dur: 12.17, slots: ["night", "evening"], easter: false }
+  { id: 'pool-01', cat: 'hark', text: "心里有事想问呀？先别急，慢慢想清楚。再去点一点小猫，铜钱摇六次，答案自己会出来哦。", dur: 10.46, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-02', cat: 'hark', text: "抽签之前呢，先想好要问什么。抽到的那一支呀，不一定好听，但多半是最实在的。", dur: 8.26, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-03', cat: 'hark', text: "昨晚的梦还记得吗？记得就说给小猫听吧。说细一点哦，梦里怪怪的地方，藏着好多话呢。", dur: 9.57, slots: ["morning", "evening", "night"], easter: false },
+  { id: 'pool-04', cat: 'hark', text: "小猫每天都叼东西回来，有时是叶子，有时是星星。你去翻翻它的日记吧，可认真了。", dur: 8.23, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-05', cat: 'hark', text: "夜里一点到七点呀，小猫要睡觉，谁来都不开门。你也早点睡吧，梦里见，不用等哦。", dur: 8.52, slots: ["evening", "night"], easter: false },
+  { id: 'pool-06', cat: 'hark', text: "心里堵得慌的时候，就去找小猫聊聊吧。它话不多，可听得可认真了。说出来，就轻一半啦。", dur: 9.69, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-07', cat: 'cat', text: "小猫今天在窗台上睡了一下午，尾巴一晃一晃的。叫它也不醒，梦里准在追蝴蝶呢。", dur: 9.46, slots: ["afternoon", "evening"], easter: false },
+  { id: 'pool-08', cat: 'cat', text: "小猫吃东西可挑了。先闻一闻，再看看我，然后才慢吞吞地吃。好像在确认，这是它应得的。", dur: 10.29, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-09', cat: 'cat', text: "它又把我的发绳藏起来啦，还一脸理直气壮。我找了半天，它就在旁边看着，装无辜呢。", dur: 8.66, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-10', cat: 'cat', text: "小猫最爱趴在门边发呆，耳朵一动一动的。谁知道它在想啥呢，想晚饭，还是想我呀？", dur: 9.26, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-11', cat: 'cat', text: "摸它下巴的时候呀，它眼睛眯成一条缝，喉咙咕噜咕噜的。那一会儿，烦心事都靠边站啦。", dur: 8.85, slots: ["evening", "night"], easter: true },
+  { id: 'pool-12', cat: 'cat', text: "小猫半夜会起来巡逻，脚步轻轻的，像个小值班员。巡完一圈，才挨着我重新睡下哦。", dur: 9.49, slots: ["night", "evening"], easter: false },
+  { id: 'pool-13', cat: 'treehole', text: "睡不着的时候呀，我就打开电台，听听雨声和溪水。声音小小的，刚好把念头盖住哦。", dur: 9.58, slots: ["evening", "night"], easter: false },
+  { id: 'pool-14', cat: 'treehole', text: "发帖的时候配首纯音乐，感觉一下就不一样了。你下次也试试吧，让旋律帮你把话说完。", dur: 8.7, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-15', cat: 'treehole', text: "记得给自己留一句暗号哦，上句下句，只有你知道。换了手机也不怕，对上了，人就回来啦。", dur: 8.34, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-16', cat: 'treehole', text: "我发帖呀，经常就一句话，一张照片。日子本来就是碎碎的，拼起来看，反而更真实呢。", dur: 8.23, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-17', cat: 'treehole', text: "想找以前看过的话，就搜一搜吧。树洞记得可清楚了，以为丢了的，其实都好好收着呢。", dur: 8.66, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-18', cat: 'treehole', text: "有些话呀，不适合放在明面上，那就悄悄说吧。点一下昵称，把心里话递过去，像塞纸条一样哦。", dur: 9.83, slots: ["evening", "night"], easter: true },
+  { id: 'pool-19', cat: 'comfort', text: "今天要是不太顺，就别跟自己较劲啦。洗个热水澡，早点躺下，明天的事，明天再说吧。", dur: 8.84, slots: ["evening", "night"], easter: false },
+  { id: 'pool-20', cat: 'comfort', text: "你已经很努力啦，只是回音来得慢一点。像种花一样，土里的日子看不见，不代表没在长哦。", dur: 9.61, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-21', cat: 'comfort', text: "难过的时候不用硬撑着笑，哭一会儿也没关系呀。哭完了，心里腾出地方，好事才进得来。", dur: 9.26, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-22', cat: 'comfort', text: "别老拿自己跟别人比啦，路不一样，风景也不一样。走慢一点没关系，方向是你的就行。", dur: 8.46, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-23', cat: 'comfort', text: "累了就停一停吧，这不叫放弃，这叫喘气。树冬天不长叶子，是在攒力气等春天呢。", dur: 8.84, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-24', cat: 'comfort', text: "今晚什么都不想做？那就什么都不做呀。发发呆，听听歌，就这么快乐地浪费一会儿吧。", dur: 8.77, slots: ["evening", "night"], easter: true },
+  { id: 'pool-25', cat: 'question', text: "问你个问题呀，你小时候想长成什么样的人？现在看看，有没有哪一点，你真的做到啦？", dur: 8.55, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-26', cat: 'question', text: "要是明天一整天都归你，不用上班，也不用回消息，你先去干啥？想好了，找机会去做一次吧。", dur: 8.31, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-27', cat: 'question', text: "你手机里存得最久的照片，是哪张呀？舍不得删的，往往都藏着一段舍不得的人和事呢。", dur: 9.22, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-28', cat: 'question', text: "最近一次笑出声，是因为啥呀？想一想，嘴角是不是已经动啦？快乐一直都在，就是藏得深。", dur: 9.33, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-29', cat: 'question', text: "要是能给十年前的自己留句话，你会说啥呢？短一点也行，那时候的你，听得懂现在的你。", dur: 9.17, slots: ["evening", "night"], easter: false },
+  { id: 'pool-30', cat: 'question', text: "你心里有没有一首歌，一响起来，就回到某个夏天呀？下次发帖配上它，让大家也听听吧。", dur: 8.79, slots: ["morning", "afternoon", "evening", "night"], easter: false },
+  { id: 'pool-31', cat: 'time', text: "早上好呀。刚醒别急着看手机哦，先喝口水，伸个懒腰，让身体比消息先醒过来。", dur: 9.22, slots: ["morning"], easter: false },
+  { id: 'pool-32', cat: 'time', text: "上午状态最好啦，把最难的那件事先做掉吧。做完这一件，今天剩下的时间，都是赚的。", dur: 8.43, slots: ["morning"], easter: false },
+  { id: 'pool-33', cat: 'time', text: "下午犯困了吧？别硬撑啦，站起来走走，看看远处。眼睛歇好了，脑子才肯陪你干活。", dur: 8.95, slots: ["afternoon"], easter: false },
+  { id: 'pool-34', cat: 'time', text: "傍晚啦，把白天的事一件件放下吧。没做完的也不怕，睡一觉，明天它们就变轻啦。", dur: 8.76, slots: ["evening"], easter: false },
+  { id: 'pool-35', cat: 'time', text: "夜里还醒着的人，心里多少有点事吧。别想太远啦，先把今晚过好，剩下的交给梦哦。", dur: 9.5, slots: ["night"], easter: true },
+  { id: 'pool-36', cat: 'time', text: "睡前把手机放远一点吧，让眼睛先下班。闭上眼，想一件今天的好事，小小的也够啦。", dur: 9.58, slots: ["night", "evening"], easter: false }
 ];
 
 /* ===== 纯逻辑（node 自测可 require 本文件取用，浏览器无副作用）===== */
@@ -270,7 +270,7 @@ function mutexOthers() {
 }
 function setCur(item, kind) {
   cur = { id: item.id, cat: item.cat || 'hark', text: item.text || '', dur: item.dur || 0,
-          url: item.url || (VOICE_BASE + item.id + '.mp3'), kind: kind };
+          url: item.url || (VOICE_BASE + item.id + '.mp3?v=273'), kind: kind };
   countedCur = false;
   waveHeights(cur.id);
   if (audio.src !== cur.url) { audio.src = cur.url; }
@@ -285,7 +285,7 @@ function prepareNext() { /* 当前播放时预加载下一条，只一条 */
   if (!res.item) return;
   pendingNext = res;
   preloadAudio = new Audio(); preloadAudio.preload = 'auto';
-  preloadAudio.src = VOICE_BASE + res.item.id + '.mp3';
+  preloadAudio.src = VOICE_BASE + res.item.id + '.mp3?v=273';
 }
 function playCur() {
   if (!cur) return;
