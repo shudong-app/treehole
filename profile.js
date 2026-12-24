@@ -6,7 +6,7 @@
 (function(){
 if(document.getElementById('wanqingPanel'))return;
 var WQ_ID='082f5d7a-55c9-49ee-8cc3-63f966b909f9',WQ_NAME='林晚晴',WQ_COLOR='#9db98a';
-var WQ_IMG='./wanqing.webp?v289';
+var WQ_IMG='./wanqing.webp?v290';
 var WQ_PHOTO_PREFIX='https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 try{var _cached=localStorage.getItem('th_wanqing_photo');if(_cached&&_cached.indexOf(WQ_PHOTO_PREFIX)===0)WQ_IMG=_cached}catch(e){}
 function $(id){return document.getElementById(id)}
@@ -62,7 +62,7 @@ try{panelSwipe('wanqingPanel',closeProfile)}catch(e){}
 
 function openProfile(){
   var body=$('wanqingBody');
-  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v289\'">'
+  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v290\'">'
    +'<div class="wq-hero-txt"><div class="wq-name"><span class="wq-dot"></span>林晚晴</div>'
    +'<div class="wq-intro">慢慢逛树洞的人 · hark 的主人</div></div></div>'
    +'<div class="wq-status" id="wqStatus">换了雾蓝衬衫裙，在公园慢慢走。hark 在家守着树洞，我出来透透气。</div>'
@@ -177,7 +177,7 @@ function injectPin(){
   });
   var row=document.createElement('div');row.className='dm-row';
   row.innerHTML='<button class="dm-del" id="dmWqClear" style="background:#8a6d3b">清空</button>'
-   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v289\'"></div>'
+   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v290\'"></div>'
    +'<div class="di-main"><div class="di-name" id="dmWqName">林晚晴 <span style="font-size:11px;color:var(--muted)">hark 的主人</span></div>'
    +'<div class="di-last">'+esc2(last||'慢慢逛树洞，点我聊聊')+'</div></div>'
    +(unread?'<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">'+(unread>99?'99+':unread)+'</span>':'')
@@ -220,7 +220,7 @@ if(dmBody)new MutationObserver(function(){
    气泡出现即把头像顶跑，哥哥真机发现）；气泡在头像下方，极端猫/字号相撞时只把气泡下压到头像底+12 ---------- */
 var harkAva=document.createElement('button');
 harkAva.type='button';harkAva.id='wqHarkAva';harkAva.setAttribute('aria-label','林晚晴主页');
-harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v289\'">';
+harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v290\'">';
 document.body.appendChild(harkAva);
 harkAva.onclick=function(){openProfile()};
 function placeHarkAva(){
