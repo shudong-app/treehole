@@ -1,4 +1,4 @@
-/* v261 hark页晚晴头像改猫正上方居中（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；头像底边动态贴猫自言自语气泡#petSay上方12px，不压气泡，猫大小/字号变化自动跟随）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
+/* v262 hark页晚晴头像猫正上方居中，猫不动、头像中心对齐电台波形#radioCanvas3中心（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；固定top不随气泡跳，默认不压猫自言自语气泡#petSay）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
    点晚晴昵称/置顶头像进主页（照片、hark主人、状态、她的帖子、私信按钮）。
    独立文件，删 index 引用即回滚。只拦截晚晴一人，普通访客昵称点击原样走 data-dm；
    不碰键盘定版、不碰电台定版、不改 dmPanel 结构（置顶行注入列表渲染结果）。
@@ -6,7 +6,7 @@
 (function(){
 if(document.getElementById('wanqingPanel'))return;
 var WQ_ID='082f5d7a-55c9-49ee-8cc3-63f966b909f9',WQ_NAME='林晚晴',WQ_COLOR='#9db98a';
-var WQ_IMG='./wanqing.webp?v261';
+var WQ_IMG='./wanqing.webp?v262';
 var WQ_PHOTO_PREFIX='https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 try{var _cached=localStorage.getItem('th_wanqing_photo');if(_cached&&_cached.indexOf(WQ_PHOTO_PREFIX)===0)WQ_IMG=_cached}catch(e){}
 function $(id){return document.getElementById(id)}
@@ -58,7 +58,7 @@ try{panelSwipe('wanqingPanel',closeProfile)}catch(e){}
 
 function openProfile(){
   var body=$('wanqingBody');
-  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v261\'">'
+  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'">'
    +'<div class="wq-hero-txt"><div class="wq-name"><span class="wq-dot"></span>林晚晴</div>'
    +'<div class="wq-intro">慢慢逛树洞的人 · hark 的主人</div></div></div>'
    +'<div class="wq-status" id="wqStatus">换了雾蓝衬衫裙，在公园慢慢走。hark 在家守着树洞，我出来透透气。</div>'
@@ -143,7 +143,7 @@ function injectPin(){
   });
   var row=document.createElement('div');row.className='dm-row';
   row.innerHTML='<button class="dm-del" id="dmWqClear" style="background:#8a6d3b">清空</button>'
-   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v261\'"></div>'
+   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'"></div>'
    +'<div class="di-main"><div class="di-name" id="dmWqName">林晚晴 <span style="font-size:11px;color:var(--muted)">hark 的主人</span></div>'
    +'<div class="di-last">'+esc2(last||'慢慢逛树洞，点我聊聊')+'</div></div>'
    +(unread?'<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">'+(unread>99?'99+':unread)+'</span>':'')
@@ -180,23 +180,28 @@ if(dmBody)new MutationObserver(function(){
 }).observe(dmBody,{childList:true});
 
 /* ---------- hark页晚晴头像：猫正上方居中，与问号钮同52px，点头像直进主页；
-   猫自言自语 #petSay 在猫头上方居中（pet.js place(): bubble.top=猫top-24），
-   头像底边贴气泡顶上方12px动态定位，永不压气泡；观察气泡style跟随猫大小/字号变化 ---------- */
+   猫不动，头像中心对齐电台波形 #radioCanvas3 中心（波形定版 top:calc(10% - 24px)、height:14%，
+   中心=radioBox顶+17%高-24px；pager横向平移不影响纵坐标，实测 rect 最准，resize 重算）；
+   固定位置不随猫自言自语气泡 #petSay 跳动，默认头像底边距气泡顶约49px不压气泡，
+   仅管理员把猫/字号调极大导致相撞时才上移避让 ---------- */
 var harkAva=document.createElement('button');
 harkAva.type='button';harkAva.id='wqHarkAva';harkAva.setAttribute('aria-label','林晚晴主页');
-harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v261\'">';
+harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'">';
 document.body.appendChild(harkAva);
 harkAva.onclick=function(){openProfile()};
-var lastSync=0;
 function placeHarkAva(){
-  var say=$('petSay'),cat=$('petCat'),anchor=null;
-  if(say&&say.getBoundingClientRect().height>0)anchor=say.getBoundingClientRect().top;
-  else if(cat)anchor=cat.getBoundingClientRect().top-24;
-  if(anchor==null||!isFinite(anchor))return;
-  /* 头像52高，底边距气泡顶12px；下限避开顶部标签/盾牌区 */
-  var top=Math.max(anchor-52-12,64+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0));
-  harkAva.style.top=top+'px';
+  var cv=$('radioCanvas3'),top=null;
+  if(cv){var r=cv.getBoundingClientRect();if(r.height>0)top=r.top+r.height/2-26}
+  if(top==null||!isFinite(top)){
+    /* 波形未就绪兜底：按公式估算 pager 顶(66+safe) + radioBox高(屏高-66-57-safe区-90底距)的17%-24-26 */
+    var sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
+    top=66+sat+(window.innerHeight-66-57-90)*0.17-50;
+  }
+  var say=$('petSay');
+  if(say){var st=say.getBoundingClientRect().top;if(st>0&&top+52>st-12)top=st-52-12}
+  harkAva.style.top=Math.max(top,64)+'px';
 }
+var lastSync=0;
 function syncHarkAva(){
   var ask=$('qaAskBtn'),gate=$('gate');
   var show=ask&&ask.style.display==='flex'&&!(gate&&gate.classList.contains('open'));
