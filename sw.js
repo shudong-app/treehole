@@ -1,5 +1,5 @@
-const C='treehole-v266',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v266','./gate-title.webp','./bgm.js?v266','./radio-sleep.js?v266','./pet.js?v266','./cat.png','./cat-head.webp?v266','./qian.js?v266','./box.js?v266','./dream.js?v266','./peek.js?v266','./profile.js?v266','./wanqing.webp?v266'])).then(()=>self.skipWaiting()))});
+const C='treehole-v267',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v267','./gate-title.webp','./bgm.js?v267','./radio-sleep.js?v267','./pet.js?v267','./cat.png','./cat-head.webp?v267','./qian.js?v267','./box.js?v267','./dream.js?v267','./peek.js?v267','./profile.js?v267','./wanqing.webp?v267'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* v253 自然声放 Supabase 新加坡公开桶 sleep(64kbps瘦身,首次下载更快更稳)+本地缓存：原 GitHub Pages 境外托管、国内现拉会断。
    首次点播整段下载存入持久 media 缓存 M（强制更新/检查更新不清 M，跨版本保留），
