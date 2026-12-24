@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="image" href="./gate-bg.webp?v276"><link rel="preload" as="image" href="./gate-title.webp">
+<link rel="preload" as="image" href="./gate-bg.webp?v277"><link rel="preload" as="image" href="./gate-title.webp">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -355,7 +355,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v276) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v277) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -435,7 +435,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v276) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v277) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 #fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -663,6 +663,18 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 #detailBody .dt-reply{padding:20px 0;border-bottom:1px solid #1a1a1a}
 #detailBody .dt-reply p{margin-top:8px;font-size:15px;line-height:1.75}
 </style>
+<style>
+/* v277 详情视频自定义极简播放（哥哥真机报：iOS原生controls暂停键/±10秒/进度/音量/全屏常驻盖画面）
+   旧规则：详情两处 <video controls>（帖子1996/照片2004），.dt-fig 无 position，点图大图靠 !closest('video') 守卫。
+   本块只动详情区：#detailBody 前缀特异性高于旧 .dt-fig；覆盖层 pointer-events:none，点击仍落在 video 上，
+   大图守卫不误伤；列表 .stream-fig muted 预览不动；键盘/电台不动。 */
+#detailBody .dt-fig{position:relative}
+#detailBody .dt-video{cursor:pointer}
+#detailBody .dt-vplay{position:absolute;left:50%;top:50%;transform:translate(-38%,-50%);width:0;height:0;border-left:26px solid #e8c98a;border-top:16px solid transparent;border-bottom:16px solid transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.65));pointer-events:none;transition:opacity .25s}
+#detailBody .dt-fig.playing .dt-vplay{opacity:0}
+#detailBody .dt-vprog{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.14);pointer-events:none}
+#detailBody .dt-vprog i{display:block;height:100%;width:0;background:#e8c98a}
+</style>
 </head><body>
 <div id="splash" style="display:none"><div class="st">树洞</div><div class="sd"></div></div>
 <script>if(sessionStorage.getItem('treehole_code'))document.getElementById('splash').style.display='flex'</script>
@@ -804,7 +816,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v276</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v277</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -871,7 +883,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <button id="adminLogout" class="adm-btn" style="background:#f1f2ef;color:#c0564f">退出管理</button>
 </div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
-<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v276","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v277","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_publishable_7NH5m5XEgcsJ67KMvoqAIg_49hZypwT';
 const $=id=>document.getElementById(id);
@@ -1984,6 +1996,7 @@ function panelSwipe(panelId,onSwipe){const pn=$(panelId);let sx=null,sy=null,dx=
 let detail=null;
 const heartSvg=f=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>`;
 const replySvg=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>`;
+function dtVideo(src){return `<video class="dt-video" playsinline preload="metadata" src="${src}"></video><span class="dt-vplay"></span><span class="dt-vprog"><i></i></span>`}
 function dtReplies(cs){return cs.map(c=>`<div class="dt-reply${admDotCls(c.is_admin)}" style="--dot:${nickColor(c.user_id)}"><div class="dt-rmeta"><b style="color:${c.is_admin?nickColor(c.user_id):'#f3ead9'}"${c.user_id===user.id?'':` data-dm="${c.user_id}" data-nick="${esc(c.nickname)}"`}>${esc(c.nickname)}</b>${sealHtml(c.is_admin)}<time>${when(c.created_at)}</time>${c.user_id===user.id||isAdmin?`<button class="dt-rdel" data-dcdel="${c.id}">删除</button>`:`<button class="dt-rdel" data-dreport="${detail.type==='post'?'comment':'photo_comment'}:${c.id}">举报</button>`}</div><p>${esc(c.content)}</p></div>`).join('')}
 function renderDetail(toBottom){
   if(!detail)return;
@@ -1993,7 +2006,7 @@ function renderDetail(toBottom){
     if(!m){closeDetail();return}
     const cs=(comments[m.id]||[]).filter(c=>isAdmin||!c.is_hidden),lk=likes[m.id]||[],liked=lk.some(x=>x.user_id===user.id),mine=m.user_id===user.id;
     body.style.setProperty('--dot',nickColor(m.user_id));body.classList.remove('adm-dot-duo','adm-dot-rainbow','adm-dot-gold');if(m.is_admin&&adminDotStyle!=='solid')body.classList.add('adm-dot-'+adminDotStyle);body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${m.is_admin?nickColor(m.user_id):'#f3ead9'}"${mine?'':` data-dm="${m.user_id}" data-nick="${esc(m.nickname)}"`}>${esc(m.nickname)}</span>${sealHtml(m.is_admin)}<span class="dt-time">${when(m.created_at)}</span></div>
-    ${m.content&&m.content.trim()&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}${m.photo_path?`<figure class="dt-fig" data-mphoto="${m.photo_path}">${/\.(mp4|webm|mov)$/i.test(m.photo_path)?`<video controls playsinline preload="metadata" src="${signed[m.photo_path]||''}"></video>`:`<img src="${signed[m.photo_path]||''}" alt="">`}</figure>`:''}${m.audio_path&&!voiceExpired(m)?voiceBar(m):''}
+    ${m.content&&m.content.trim()&&m.content!=='留声'?`<p class="dt-content">${esc(m.content)}</p>`:''}${m.photo_path?`<figure class="dt-fig" data-mphoto="${m.photo_path}">${/\.(mp4|webm|mov)$/i.test(m.photo_path)?dtVideo(signed[m.photo_path]||''):`<img src="${signed[m.photo_path]||''}" alt="">`}</figure>`:''}${m.audio_path&&!voiceExpired(m)?voiceBar(m):''}
     <div class="dt-actions"><button data-dlike="${m.id}" class="${liked?'liked':''}">${heartSvg(liked)}${lk.length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${isAdmin?`<button data-dhide="${m.id}" data-v="${m.is_hidden?0:1}">${m.is_hidden?'恢复':'隐藏'}</button>`:''}${mine||isAdmin?`<button data-ddel="${m.id}">删除</button>`:`<button data-dreport="message:${m.id}">举报</button>`}</div>
     <div class="dt-replies">${dtReplies(cs)}</div>`;
   }else{
@@ -2001,7 +2014,7 @@ function renderDetail(toBottom){
     if(!x){closeDetail();return}
     const cs=photoComments[x.id]||[],mine=x.user_id===user.id,vid=/\.(mp4|webm|mov)$/i.test(x.path);
     body.style.setProperty('--dot',nickColor(x.user_id));body.classList.remove('adm-dot-duo','adm-dot-rainbow','adm-dot-gold');if(x.is_admin&&adminDotStyle!=='solid')body.classList.add('adm-dot-'+adminDotStyle);body.innerHTML=`<div class="dt-meta"><span class="dt-name" style="color:${x.is_admin?nickColor(x.user_id):'#f3ead9'}"${mine?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}</span>${sealHtml(x.is_admin)}<span class="dt-time">${when(x.created_at)}</span></div>
-    <figure class="dt-fig" data-dphoto="${x.id}">${vid?`<video controls playsinline preload="metadata" src="${signed[x.path]||''}"></video>`:`<img src="${signed[x.path]||''}" alt="">`}</figure>
+    <figure class="dt-fig" data-dphoto="${x.id}">${vid?dtVideo(signed[x.path]||''):`<img src="${signed[x.path]||''}" alt="">`}</figure>
     ${x.caption?`<p class="dt-content">${esc(x.caption)}</p>`:''}
     ${isAdmin&&x.status==='pending'?`<div class="review" style="margin-top:14px"><button class="ok" data-dapprove="${x.id}">通过</button><button class="no" data-dreject="${x.id}">拒绝</button></div>`:''}
     <div class="dt-actions"><button data-dplike="${x.id}" class="${(photoLikes[x.id]||[]).some(l=>l.user_id===user.id)?'liked':''}">${heartSvg((photoLikes[x.id]||[]).some(l=>l.user_id===user.id))}${(photoLikes[x.id]||[]).length||''}</button><button data-dfocus="1">${replySvg}${cs.length||''}</button><span class="sp"></span>${mine||isAdmin?`<button data-ddelphoto="${x.id}">删除</button>`:''}</div>
@@ -2020,6 +2033,7 @@ function openDetail(type,id,focus){
 }
 function closeDetail(){
   detail=null;
+  document.querySelectorAll('#detailBody video.dt-video').forEach(v=>{try{v.pause()}catch(e){}});
   $('detailInput').blur();$('detailInput').value='';detailGrow();
   $('detailPanel').classList.remove('open','kb-open');$('detailPanel').style.setProperty('--kb','0px');syncBodyLock();
   $('detailPanel').style.height='';$('detailPanel').style.top='';
@@ -2046,7 +2060,12 @@ $('detailFoot').onsubmit=async e=>{
   if(error){toast('回复失败，可能太频繁');load();loadPhotos(true)}
   else if(detail.type==='post')load();else loadPhotos(true);
 };
+/* v277 详情视频：点播/点停，播放时无按钮，暂停只金三角，底部2px金进度；与电台/BGM互斥同 voicebar 法 */
+function dtVidSync(v){const f=v.closest('.dt-fig');if(!f)return;f.classList.toggle('playing',!v.paused&&!v.ended);const bar=f.querySelector('.dt-vprog i');if(bar)bar.style.width=(v.duration?Math.min(100,v.currentTime/v.duration*100):0)+'%'}
+['play','pause','ended','timeupdate','loadedmetadata','seeked'].forEach(ev=>$('detailBody').addEventListener(ev,e=>{if(e.target.classList&&e.target.classList.contains('dt-video'))dtVidSync(e.target)},true));
 $('detailBody').onclick=async e=>{
+  const dv=e.target.closest('video.dt-video');
+  if(dv){if(dv.paused||dv.ended){try{if(window.__radioStop)window.__radioStop()}catch(err){}try{if(window.__bgm&&window.__bgm.stop)window.__bgm.stop()}catch(err){}[650,1600].forEach(ms=>setTimeout(()=>{if(!dv.paused&&window.__radioStop)window.__radioStop()},ms));dv.play().catch(()=>{})}else dv.pause();return}
   const fig=e.target.closest('[data-dphoto]');
   const mf2=e.target.closest('figure[data-mphoto]');if(mf2&&!e.target.closest('video')){const m=messages.find(x=>x.photo_path===mf2.dataset.mphoto);if(m)showViewer({id:m.id,path:m.photo_path,caption:m.content,nickname:m.nickname,created_at:m.created_at});return}if(fig&&!e.target.closest('video')){const x=photos.find(p=>p.id===fig.dataset.dphoto);if(x)showViewer(x);return}
   const t=e.target.closest('button');if(!t)return;
@@ -4607,13 +4626,13 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 #qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
 #qaView>.qa-status{margin-top:calc(13.7vh + 145px)} /* v271 猫/气泡/问候/四入口统一下移约40px,头像固定对齐波形不动 */
 </style>
-<script src="./bgm.js?v276"></script>
-<script src="./radio-sleep.js?v276"></script>
-<script src="./pet.js?v276"></script>
-<script src="./qian.js?v276"></script>
-<script src="./box.js?v276"></script>
-<script src="./dream.js?v276"></script>
-<script src="./peek.js?v276"></script>
-<script src="./profile.js?v276"></script>
-<script src="./voicebar.js?v276"></script>
+<script src="./bgm.js?v277"></script>
+<script src="./radio-sleep.js?v277"></script>
+<script src="./pet.js?v277"></script>
+<script src="./qian.js?v277"></script>
+<script src="./box.js?v277"></script>
+<script src="./dream.js?v277"></script>
+<script src="./peek.js?v277"></script>
+<script src="./profile.js?v277"></script>
+<script src="./voicebar.js?v277"></script>
 </body></html>
