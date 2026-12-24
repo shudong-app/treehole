@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="image" href="./gate-bg.webp?v280"><link rel="preload" as="image" href="./gate-title.webp">
+<link rel="preload" as="image" href="./gate-bg.webp?v281"><link rel="preload" as="image" href="./gate-title.webp">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -355,7 +355,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v280) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v281) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -435,7 +435,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v280) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v281) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 #fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -675,6 +675,15 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 #detailBody .dt-vprog{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.14);pointer-events:none}
 #detailBody .dt-vprog i{display:block;height:100%;width:0;background:#e8c98a}
 </style>
+<style>
+/* v281 列表视频4:5限高（哥哥批准最优方案：竖版占屏近半堵列表）
+   旧规则：.stream-fig{width:68%} 列表图宽定版 + .stream-fig video{width:100%;max-height:68dvh;object-fit:contain} 竖版高约398px。
+   本块只动列表视频预览：.stream-fig video 特异性与旧同级靠后写赢；默认4:5画框cover取景偏上保脸，
+   元数据判定不高于4:5的横版/方版加 .vid-land 恢复原比例只限高不套框不留黑边。
+   照片 .stream-fig img 不动；详情 .dt-fig/v277控件不动；播放三角.tag/点进详情处理不动；键盘/电台不动。 */
+.stream-fig video{aspect-ratio:4/5;height:auto;object-fit:cover;object-position:center 18%}
+.stream-fig.vid-land video{aspect-ratio:auto;height:auto;max-height:68dvh;object-fit:contain}
+</style>
 </head><body>
 <div id="splash" style="display:flex"></div>
 <script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!window.__forcePending)sp.remove()},3000)</script>
@@ -816,7 +825,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v280</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v281</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -883,7 +892,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <button id="adminLogout" class="adm-btn" style="background:#f1f2ef;color:#c0564f">退出管理</button>
 </div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
-<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v280","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v281","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_publishable_7NH5m5XEgcsJ67KMvoqAIg_49hZypwT';
 const $=id=>document.getElementById(id);
@@ -1043,12 +1052,13 @@ document.addEventListener('click',async e=>{
     recTimer=setInterval(()=>{const sec=Math.floor((Date.now()-recStart)/1000);$('recTime').textContent=sec+'秒';if(sec>=60&&mediaRec.state==='recording')mediaRec.stop()},250);
   }catch(err){window.dispatchEvent(new Event('th-rec-error'));toast('需要麦克风权限，在浏览器设置里允许')}});
 function applyFolds(root,expanded){root.querySelectorAll('.content,.caption').forEach(el=>{const btn=el.nextElementSibling;if(!btn||!btn.classList.contains('fold-btn'))return;const lh=parseFloat(getComputedStyle(el).lineHeight)||28;if(el.scrollHeight>lh*5.5){btn.style.display='';if(expanded&&expanded.includes(btn.dataset.fold)){btn.textContent='收起'}else{el.classList.add('fold');btn.textContent='展开'}}else{btn.style.display='none'}})}
-function streamFig(path,cap){const isVid=/\.(mp4|webm|mov)$/i.test(path);return `<figure class="stream-fig" data-mphoto="${path}">${isVid?`<video muted playsinline preload="metadata" src="${signed[path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(path)]||signed[path]||''}" alt="${esc(cap||'照片')}" onerror="this.onerror=null;refreshSigned('${path}',this)">`}</figure>`}
+window.__vidShape=function(v){try{if(v.videoWidth&&v.videoHeight&&v.videoWidth/v.videoHeight>=0.8){var f=v.closest('.stream-fig');if(f)f.classList.add('vid-land')}}catch(e){}};
+function streamFig(path,cap){const isVid=/\.(mp4|webm|mov)$/i.test(path);return `<figure class="stream-fig" data-mphoto="${path}">${isVid?`<video muted playsinline preload="metadata" onloadedmetadata="__vidShape(this)" src="${signed[path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(path)]||signed[path]||''}" alt="${esc(cap||'照片')}" onerror="this.onerror=null;refreshSigned('${path}',this)">`}</figure>`}
 function streamPhoto(x){
   const isVid=/\.(mp4|webm|mov)$/i.test(x.path),cs=photoComments[x.id]||[],lk=photoLikes[x.id]||[],liked=lk.some(l=>l.user_id===user.id),mine=x.user_id===user.id;
   return `<article class="post${admDotCls(x.is_admin)}" id="photo-${x.id}" style="--dot:${nickColor(x.user_id)}"><div class="meta"><span class="name" style="color:${x.is_admin?nickColor(x.user_id):'#f3ead9'}"${mine?'':` data-dm="${x.user_id}" data-nick="${esc(x.nickname)}"`}>${esc(x.nickname)}${sealHtml(x.is_admin)}</span><time>${when(x.created_at)}</time></div>
   ${x.caption?`<p class="content">${esc(x.caption)}</p><button class="fold-btn" data-fold="${x.id}" style="display:none">展开</button>`:''}
-  <figure class="stream-fig" data-photo="${x.id}">${isVid?`<video muted playsinline preload="metadata" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
+  <figure class="stream-fig" data-photo="${x.id}">${isVid?`<video muted playsinline preload="metadata" onloadedmetadata="__vidShape(this)" src="${signed[x.path]||''}#t=0.1" onerror="this.onerror=null;refreshSigned('${x.path}',this)"></video><span class="tag" style="left:auto;right:6px">▶</span>`:`<img loading="lazy" decoding="async" onload="this.classList.add('ld')" src="${signed[thumbPath(x.path)]||signed[x.path]||''}" alt="${esc(x.caption||'照片')}" onerror="this.onerror=null;refreshSigned('${x.path}',this)">`}${x.status!=='approved'?`<span class="tag">${x.status==='pending'?'待审核':'已拒绝'}</span>`:''}</figure>
   ${isAdmin&&x.status==='pending'?`<div class="review"><button class="ok" data-approve="${x.id}">通过</button><button class="no" data-reject="${x.id}">拒绝</button></div>`:''}
   <div class="actions"><button data-plike="${x.id}" class="${liked?'liked':''}" aria-label="点赞" style="display:inline-flex;align-items:center;gap:5px"><svg width="17" height="17" viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>${lk.length||''}</button>
   <button data-pcomments="${x.id}" aria-label="回复" style="display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>${cs.length||''}${hasUnreadReply(x.user_id,cs,x.id)?'<span class="dot"></span>':''}</button><span class="sp"></span>
@@ -4632,13 +4642,13 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 #qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
 #qaView>.qa-status{margin-top:calc(13.7vh + 145px)} /* v271 猫/气泡/问候/四入口统一下移约40px,头像固定对齐波形不动 */
 </style>
-<script src="./bgm.js?v280"></script>
-<script src="./radio-sleep.js?v280"></script>
-<script src="./pet.js?v280"></script>
-<script src="./qian.js?v280"></script>
-<script src="./box.js?v280"></script>
-<script src="./dream.js?v280"></script>
-<script src="./peek.js?v280"></script>
-<script src="./profile.js?v280"></script>
-<script src="./voicebar.js?v280"></script>
+<script src="./bgm.js?v281"></script>
+<script src="./radio-sleep.js?v281"></script>
+<script src="./pet.js?v281"></script>
+<script src="./qian.js?v281"></script>
+<script src="./box.js?v281"></script>
+<script src="./dream.js?v281"></script>
+<script src="./peek.js?v281"></script>
+<script src="./profile.js?v281"></script>
+<script src="./voicebar.js?v281"></script>
 </body></html>
