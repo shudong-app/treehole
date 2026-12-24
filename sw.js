@@ -1,5 +1,5 @@
-const C='treehole-v279',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v279','./gate-title.webp','./bgm.js?v279','./radio-sleep.js?v279','./pet.js?v279','./cat.png','./cat-head.webp?v279','./qian.js?v279','./box.js?v279','./dream.js?v279','./peek.js?v279','./profile.js?v279','./voicebar.js?v279','./wanqing.webp?v279'])).then(()=>self.skipWaiting()))});
+const C='treehole-v280',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v280','./gate-title.webp','./bgm.js?v280','./radio-sleep.js?v280','./pet.js?v280','./cat.png','./cat-head.webp?v280','./qian.js?v280','./box.js?v280','./dream.js?v280','./peek.js?v280','./profile.js?v280','./voicebar.js?v280','./wanqing.webp?v280'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v271 清v269被旧文件污染的*128缓存 */
 /* v271 助眠自主下载:下载请求?dl=1绕sw直连服务器由页面算进度入缓存;未下载播放请求只透传不后台填充(不替用户下载)。v271 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。
    未缓存:Range请求直接透传新加坡服务器流式先播(不等整段),同时后台整段下载存入持久media缓存M;
