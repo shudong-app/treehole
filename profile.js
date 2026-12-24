@@ -1,4 +1,4 @@
-/* v262 hark页晚晴头像猫正上方居中，猫不动、头像中心对齐电台波形#radioCanvas3中心（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；固定top不随气泡跳，默认不压猫自言自语气泡#petSay）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
+/* v263 晚晴帖子照片访客可见（主页缩略图签原图+缩略图、失败回退重签）+ v262 hark页晚晴头像猫正上方居中，猫不动、头像中心对齐电台波形#radioCanvas3中心（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；固定top不随气泡跳，默认不压猫自言自语气泡#petSay）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
    点晚晴昵称/置顶头像进主页（照片、hark主人、状态、她的帖子、私信按钮）。
    独立文件，删 index 引用即回滚。只拦截晚晴一人，普通访客昵称点击原样走 data-dm；
    不碰键盘定版、不碰电台定版、不改 dmPanel 结构（置顶行注入列表渲染结果）。
@@ -6,7 +6,7 @@
 (function(){
 if(document.getElementById('wanqingPanel'))return;
 var WQ_ID='082f5d7a-55c9-49ee-8cc3-63f966b909f9',WQ_NAME='林晚晴',WQ_COLOR='#9db98a';
-var WQ_IMG='./wanqing.webp?v262';
+var WQ_IMG='./wanqing.webp?v263';
 var WQ_PHOTO_PREFIX='https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 try{var _cached=localStorage.getItem('th_wanqing_photo');if(_cached&&_cached.indexOf(WQ_PHOTO_PREFIX)===0)WQ_IMG=_cached}catch(e){}
 function $(id){return document.getElementById(id)}
@@ -58,7 +58,7 @@ try{panelSwipe('wanqingPanel',closeProfile)}catch(e){}
 
 function openProfile(){
   var body=$('wanqingBody');
-  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'">'
+  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v263\'">'
    +'<div class="wq-hero-txt"><div class="wq-name"><span class="wq-dot"></span>林晚晴</div>'
    +'<div class="wq-intro">慢慢逛树洞的人 · hark 的主人</div></div></div>'
    +'<div class="wq-status" id="wqStatus">换了雾蓝衬衫裙，在公园慢慢走。hark 在家守着树洞，我出来透透气。</div>'
@@ -86,6 +86,20 @@ function loadProfileSync(){
     });
   }).catch(function(){})}catch(e){}
 }
+window.__wqPhotoErr=async function(img){
+  var path=img&&img.getAttribute('data-wqpath');if(!path)return;
+  var stage=img.getAttribute('data-wqstage')||'thumb';
+  var tries=Number(img.getAttribute('data-wqretry')||0);
+  if(tries>=3)return;img.setAttribute('data-wqretry',String(tries+1));
+  try{
+    if(stage!=='orig'){
+      img.setAttribute('data-wqstage','orig');
+      if(typeof ensureSigned==='function')await ensureSigned([path]);
+      if(typeof signed!=='undefined'&&signed[path]&&img.src!==signed[path]){img.src=signed[path];return}
+    }
+    if(window.refreshSigned)await window.refreshSigned(path,img);
+  }catch(e){}
+};
 function loadPosts(){
   var box=$('wqPosts');if(!box)return;
   try{
@@ -95,14 +109,23 @@ function loadPosts(){
       .then(async function(r){
         var rows=(r&&r.data)||[];
         if(!rows.length){box.innerHTML='<div class="wq-empty">她还没留下话，等等她慢慢逛过来。</div>';return}
-        var paths=rows.filter(function(m){return m.photo_path}).map(function(m){return thumbPath(m.photo_path)});
+        var paths=[];
+        rows.forEach(function(m){if(m.photo_path){paths.push(thumbPath(m.photo_path));paths.push(m.photo_path)}});
         if(paths.length&&typeof ensureSigned==='function'){try{await ensureSigned(paths)}catch(e){}}
         box.innerHTML=rows.map(function(m){
-          var img=(m.photo_path&&signed[thumbPath(m.photo_path)])
-            ?'<img loading="lazy" src="'+esc2(signed[thumbPath(m.photo_path)])+'" alt="">':'';
+          var img='';
+          if(m.photo_path){
+            var thumb=thumbPath(m.photo_path);
+            var src=(typeof signed!=='undefined'&&(signed[thumb]||signed[m.photo_path]))||'';
+            var stage=(typeof signed!=='undefined'&&signed[thumb])?'thumb':'orig';
+            img='<img loading="lazy" src="'+esc2(src)+'" alt="" data-wqpath="'+esc2(m.photo_path)+'" data-wqstage="'+stage+'" onerror="window.__wqPhotoErr&&window.__wqPhotoErr(this)">';
+          }
           return '<div class="wq-post" data-wqpost="'+esc2(m.id)+'"><time>'+esc2(when(m.created_at))+'</time>'
             +(m.content?'<p>'+esc2(m.content)+'</p>':'')+img+'</div>';
         }).join('');
+        box.querySelectorAll('img[data-wqpath]').forEach(function(img){
+          if(!img.getAttribute('src'))window.__wqPhotoErr(img);
+        });
         box.querySelectorAll('[data-wqpost]').forEach(function(el){
           el.onclick=function(){var id=el.getAttribute('data-wqpost');closeProfile();openDetail('post',id)};
         });
@@ -143,7 +166,7 @@ function injectPin(){
   });
   var row=document.createElement('div');row.className='dm-row';
   row.innerHTML='<button class="dm-del" id="dmWqClear" style="background:#8a6d3b">清空</button>'
-   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'"></div>'
+   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v263\'"></div>'
    +'<div class="di-main"><div class="di-name" id="dmWqName">林晚晴 <span style="font-size:11px;color:var(--muted)">hark 的主人</span></div>'
    +'<div class="di-last">'+esc2(last||'慢慢逛树洞，点我聊聊')+'</div></div>'
    +(unread?'<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">'+(unread>99?'99+':unread)+'</span>':'')
@@ -186,7 +209,7 @@ if(dmBody)new MutationObserver(function(){
    仅管理员把猫/字号调极大导致相撞时才上移避让 ---------- */
 var harkAva=document.createElement('button');
 harkAva.type='button';harkAva.id='wqHarkAva';harkAva.setAttribute('aria-label','林晚晴主页');
-harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v262\'">';
+harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v263\'">';
 document.body.appendChild(harkAva);
 harkAva.onclick=function(){openProfile()};
 function placeHarkAva(){
