@@ -1,20 +1,11 @@
 <!doctype html><html lang="zh-CN" data-theme="dark" style="background:#070605"><head><meta charset="utf-8"><script>window.__thErrors=[];addEventListener("error",function(e){window.__thErrors.push(String(e.message||"error").slice(0,140))});addEventListener("unhandledrejection",function(e){window.__thErrors.push("promise:"+String((e.reason&&e.reason.message)||e.reason||"").slice(0,140))});</script><style>html,body{background:#070605;color-scheme:dark}body:has(.gate.open) main,body:has(.gate.open) .topbar,body:has(.gate.open) .bottomnav,body:has(.gate.open) #fab,body:has(.gate.open) #annBtn,body:has(.gate.open) #adminBtn{visibility:hidden!important;opacity:0!important;transition:none!important}.gate button{color:#f5eedd;text-shadow:0 0 8px rgba(255,220,170,.45);animation:arrowBreathSlow 5.6s ease-in-out infinite} .gate.has-code button,.gate.verified button{color:#d3a05f!important;text-shadow:0 0 10px rgba(211,160,95,.55)}@keyframes arrowBreathSlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}}#gateDust{position:fixed;left:0;right:0;bottom:0;height:46lvh;pointer-events:none;z-index:59;overflow:hidden;display:none}body:has(.gate.open) #gateDust{display:block}#gateDust i{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe9bf,rgba(232,201,138,0) 70%);opacity:0;animation:gateDustDrift ease-in-out infinite alternate}@keyframes gateDustDrift{0%{transform:translate(0,0);opacity:0}18%{opacity:var(--o,.6)}38%{transform:translate(var(--x1,12px),var(--y1,-18px));opacity:calc(var(--o,.6)*.75)}62%{transform:translate(var(--x2,-10px),var(--y2,-34px));opacity:var(--o,.6)}84%{opacity:calc(var(--o,.6)*.55)}100%{transform:translate(var(--x3,8px),var(--y3,-12px));opacity:0}}#gateBg{opacity:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}body.gate-ready #gateBg{opacity:1}.gate button{visibility:hidden}body.gate-arrow .gate button{visibility:visible}/* v288 箭头颗粒压住等图,上限1.2s先出可输 */#gateDust{opacity:0;transition:opacity 1s ease .3s}body.gate-arrow #gateDust{opacity:1;transition:opacity 1s ease}.gate h2{opacity:0;transform:translate(-50%,10px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,.61,.36,1)}.gate form{opacity:0;transform:translateY(10px);transition:opacity .8s ease .3s,transform .8s cubic-bezier(.22,.61,.36,1) .3s}body.gate-ready .gate h2{opacity:1;transform:translateX(-50%)}body.gate-arrow .gate form{opacity:1;transform:none}
-/* v290 全屏长线:箭头横线位置左到右,1.5px暖铜金,等待>350ms才显,线跑时箭头不出现可点线输口令 */
-#gateLine{position:absolute;top:calc(100lvh*.70);left:0;right:0;height:44px;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .35s ease;cursor:pointer}
-#gateLine::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;transform:translateY(-50%);background:rgba(211,160,95,.14)}
-#gateLine i{position:absolute;left:0;top:50%;height:1.5px;width:0;transform:translateY(-50%);background:#d3a05f;box-shadow:0 0 6px rgba(211,160,95,.28);transition:width .45s cubic-bezier(.22,.61,.36,1)}
-#gateLine i::after{content:"";position:absolute;right:-2px;top:50%;width:4px;height:4px;border-radius:50%;transform:translateY(-50%);background:#e9c184;box-shadow:0 0 8px rgba(233,193,132,.8)}
-body.gate-loading #gateLine{opacity:1;pointer-events:auto}
-body.gate-loading .gate button{visibility:hidden!important}
-body.gate-line-gold #gateLine i{animation:gateLineBreath 1.8s ease-in-out infinite}
-@keyframes gateLineBreath{0%,100%{opacity:.72}50%{opacity:1}}
 .gate.verified button{animation:arrowBreath 1.6s ease-in-out infinite}/* v287 口令关键CSS齐全:gate前置后几KB先显形,防等全量样式闪样式;与后置全量规则同值,后写覆盖无冲突 */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}
 #splash{position:fixed;inset:0;height:100lvh;background:#070605;z-index:120;display:flex;transition:opacity .35s ease}
 #splash.hide{opacity:0;pointer-events:none}
-#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v290) center bottom/auto 110% no-repeat;z-index:59;display:none}
+#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v291) center bottom/auto 110% no-repeat;z-index:59;display:none}
 body:has(.gate.open) #gateBg{display:block}
 .gate{position:fixed;inset:0;height:100lvh;z-index:60;display:none;flex-direction:column;align-items:center;overflow:hidden;touch-action:none;padding-top:calc(100lvh*.20);background:transparent}
 .gate.open{display:flex}
@@ -40,7 +31,7 @@ body:has(.gate.open) #gateBg{display:block}
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preload" as="script" fetchpriority="low" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v290"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v290">
+<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v291"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v291">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -48,9 +39,8 @@ body:has(.gate.open) #gateBg{display:block}
 </head><body>
 <div id="splash" style="display:flex"></div>
 <script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!window.__forcePending)sp.remove()},3000)</script>
-<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v290" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button><div id="gateLine" aria-hidden="true"><i></i></div>
-</form></div>
-<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add(c)})})}function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v290","./gate-title.webp?v290"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
+<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v291" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button></form></div>
+<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add(c)})})}function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v291","./gate-title.webp?v291"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
 (function(){var c='';try{c=sessionStorage.getItem('treehole_code')||''}catch(e){}
 if(!c&&!window.__forcePending){var sp=document.getElementById('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},380)}}})()</script>
 <style>
@@ -396,7 +386,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v290) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v291) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -476,7 +466,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v290) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v291) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 #fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -864,7 +854,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v290</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v291</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -985,59 +975,36 @@ function hideSplash(){const sp=$('splash');if(!sp||sp.dataset.leaving)return;sp.
 window.__showBootMask=()=>showSplash();
 function showSplash(){let sp=$('splash');if(!sp){sp=document.createElement('div');sp.id='splash';sp.innerHTML='';document.body.appendChild(sp)}sp.style.display='flex';sp.classList.remove('hide');delete sp.dataset.leaving}
 
-/* v290 全屏长线状态机(四态):加载中长线跑箭头藏/可点线输口令;线完口令未完白箭头;
-   口令已输/已验线未完线变金轻呼吸;双完金箭头闪烁。白=等输口令,金=口令已备/已验,语义不变。
-   两段真进度:启动段(auth预热+版本确认)与进门段(解锁+settings版本确认30/messages render75/首屏缩略签名load100);
-   等待>350ms才显线(缓存快不出现),只进不退,4秒封顶放行。删解锁后showSplash盖黑干等,
-   黑遮罩只留首帧与强制更新。 */
-const __gateLoad={pct:0,visible:false,active:false,codeDone:false,timer:0,phase:'',
-  _el(){return document.getElementById('gateLine')},
-  _paint(){const el=this._el();if(el)el.querySelector('i').style.width=this.pct+'%'},
-  _gold(){document.body.classList.toggle('gate-line-gold',!!(this.active&&this.codeDone))},
-  start(phase,codeDone){this.phase=phase;this.active=true;this.pct=0;this.visible=false;
-    if(codeDone)this.codeDone=true;this._paint();this._gold();clearTimeout(this.timer);
-    this.timer=setTimeout(()=>{if(!this.active||window.__forcePending)return;
-      const show=()=>{if(!this.active)return;if(!document.body.classList.contains('gate-arrow')){this.timer=setTimeout(show,100);return}
-        this.visible=true;document.body.classList.add('gate-loading');this._paint();this._gold()};show()},350)},
-  set(pct){if(!this.active)return;this.pct=Math.max(this.pct,Math.min(100,pct));this._paint()},
-  code(done){this.codeDone=!!done;this._gold()},
-  async finish(){if(!this.active)return;this.set(100);clearTimeout(this.timer);this.active=false;
-    document.body.classList.remove('gate-line-gold');
-    if(this.visible){await new Promise(r=>setTimeout(r,220));document.body.classList.remove('gate-loading');this.visible=false;
-      const g=$('gate');if(g&&this.codeDone){g.classList.add('verified');await new Promise(r=>setTimeout(r,320))}}},
-  reset(){clearTimeout(this.timer);this.active=false;this.visible=false;this.pct=0;this._paint();
-    document.body.classList.remove('gate-loading','gate-line-gold');const g=$('gate');if(g)g.classList.remove('verified')}
-};
-window.__gateLoad=__gateLoad;
+/* v291 只保留加载步骤优化(哥哥真机决定:去掉加载线,只要步骤做好):
+   箭头常驻(白=等输口令,金闪=口令已备/已验可进),解锁后不盖黑、进门等待露口令页箭头金闪,
+   进门等待4秒封顶放行(见init bootDeadline)。黑遮罩只留首帧与强制更新。 */
 async function init(unlocked){
-  const bootDeadline=Date.now()+4000; /* v290 进门等待4秒封顶放行(原v280 1.4s黑屏等确认改为长线真进度) */
-  if(!window.__forcePending)hideSplash(); /* v290 删解锁后showSplash盖黑:露口令页长线;黑遮罩只留首帧/强制更新 */
-  __gateLoad.start((savedCode||unlocked)?'entry':'boot',!!(savedCode||unlocked));__gateLoad.set(12);
+  const bootDeadline=Date.now()+4000; /* v291 进门等待4秒封顶放行,无视觉线 */
+  if(!window.__forcePending)hideSplash(); /* v291 解锁后不盖黑:露口令页,黑遮罩只留首帧/强制更新 */
+  if(savedCode||unlocked)$('gate').classList.add('verified'); /* v291 进门等待箭头金闪 */
   if(!user){
     try{
       const{data:{session}}=await __to(sb.auth.getSession());
       if(session)user=session.user;
-      else{const{data,error}=await __to(sb.auth.signInAnonymously());if(error){__gateLoad.reset();hideSplash();toast('连接失败');return}user=data.user}
-    }catch(e){__gateLoad.reset();hideSplash();toast('连接慢，稍后再试');return}
+      else{const{data,error}=await __to(sb.auth.signInAnonymously());if(error){$('gate').classList.remove('verified');hideSplash();toast('连接失败');return}user=data.user}
+    }catch(e){$('gate').classList.remove('verified');hideSplash();toast('连接慢，稍后再试');return}
   }
-  __gateLoad.set(30); /* 启动段auth预热完成/进门段待解锁+settings */
   const isAdm=user?.app_metadata?.role==='admin';
   if(!isAdm&&!unlocked){
     let ok=false;
-    if(savedCode){try{const{data}=await __to(sb.rpc('unlock_treehole',{p_code:savedCode}));ok=data===true}catch(e){__gateLoad.reset();hideSplash();toast('连接慢，稍后再试');return} /* 超时不清除savedCode */}
-    if(!ok){const wasSaved=!!savedCode;sessionStorage.removeItem('treehole_code');savedCode='';
-      if(wasSaved)__gateLoad.reset();else{try{const{data:vr}=await __to(sb.from('settings').select('value').eq('key','app_version').maybeSingle(),2500);if(vr&&window.__checkForceUpdate)window.__checkForceUpdate(vr.value)}catch(e){}__gateLoad.set(100);await __gateLoad.finish()} /* 启动段线完:口令未完白箭头,已输金箭头 */
+    if(savedCode){try{const{data}=await __to(sb.rpc('unlock_treehole',{p_code:savedCode}));ok=data===true}catch(e){$('gate').classList.remove('verified');hideSplash();toast('连接慢，稍后再试');return} /* 超时不清除savedCode */}
+    if(!ok){const wasSaved=!!savedCode;sessionStorage.removeItem('treehole_code');savedCode='';$('gate').classList.remove('verified');
+      if(!wasSaved){try{const{data:vr}=await __to(sb.from('settings').select('value').eq('key','app_version').maybeSingle(),2500);if(vr&&window.__checkForceUpdate)window.__checkForceUpdate(vr.value)}catch(e){}} /* 启动段版本确认保留,箭头常驻白等输 */
       hideSplash();setTimeout(()=>$('gateCode').focus({preventScroll:true}),80);return}
   }
   isAdmin=!!(user?.app_metadata?.role==='admin');$('adminBtn').classList.toggle('on',isAdmin);$('adminBtn').title=isAdmin?'管理员已登录':'';syncIdentity();
   const settingsP=sb.from('settings').select('key,value').in('key',['badge_text','admin_nickname','admin_dot_style','badge_on','app_version']).then(({data:rows})=>{(rows||[]).forEach(r=>{if(r.key==='badge_text'&&r.value)badgeText=r.value;if(r.key==='admin_nickname')adminNick=r.value||'';if(r.key==='admin_dot_style'&&DOT_STYLES.includes(r.value))adminDotStyle=r.value;if(r.key==='badge_on')badgeOn=r.value!=='0';if(r.key==='app_version'&&window.__checkForceUpdate)window.__checkForceUpdate(r.value)});syncIdentity();renderDotStyleBtns();renderBadgeToggle();render();renderPhotos()});
   loadAnnouncement();loadPhotos();
-  __gateLoad.phase='entry';__gateLoad.code(true);
-  Promise.resolve(settingsP).then(()=>__gateLoad.set(30)).catch(()=>{}); /* 解锁+settings版本确认30% */
-  const loadP=Promise.resolve(load(true)).then(()=>__gateLoad.set(75)); /* messages render75% */
+  window.__entryWaiting=true;window.__firstSignP=null; /* v291 首屏缩略签名等待标记,无视觉线 */
+  const loadP=load(true); /* messages首屏30条 */
   await Promise.race([Promise.allSettled([settingsP,loadP]),new Promise(r=>setTimeout(r,Math.max(0,bootDeadline-Date.now())))]);
-  if(window.__firstSignP)await Promise.race([window.__firstSignP,new Promise(r=>setTimeout(r,Math.max(0,bootDeadline-Date.now())))]); /* 首屏缩略签名load100%,4秒封顶 */
-  await __gateLoad.finish();
+  if(window.__firstSignP)await Promise.race([window.__firstSignP,new Promise(r=>setTimeout(r,Math.max(0,bootDeadline-Date.now())))]); /* 首屏缩略签名load,4秒封顶放行 */
+  window.__entryWaiting=false;
   $('gate').classList.remove('open');document.querySelector('meta[name=theme-color]').content='#070605';
   if(window.__forcePending){showSplash();setTimeout(hideSplash,4000)}else hideSplash(); /* 强制更新中黑遮罩保持到刷新,4s兜底防死循环黑屏 */
   ensureAutoNickUnique();if(window.__loadDeferredScripts)window.__loadDeferredScripts(); /* v287 进门后优先组立即并行加载 */
@@ -1158,7 +1125,7 @@ function __signList(paths,firstScreen){
   fresh.forEach(pth=>window.__signedTry.set(pth,now));
   const head=fresh.slice(0,6),tail=fresh.slice(6);
   const headP=ensureSigned(head.map(__signKey)).then(()=>{__patchSignedSrc();
-    if(firstScreen&&window.__gateLoad&&window.__gateLoad.active&&window.__gateLoad.phase==='entry'&&!window.__firstSignP){
+    if(firstScreen&&window.__entryWaiting&&!window.__firstSignP){
       window.__firstSignP=(async()=>{await new Promise(r=>setTimeout(r,60));
         const els=[...document.querySelectorAll('#list figure[data-spath] img,#list figure[data-spath] video')].slice(0,6);
         await Promise.all(els.map(el=>new Promise(res=>{if(el.tagName==='IMG'?(el.complete&&el.naturalWidth>0):el.readyState>=2)return res();
@@ -1694,15 +1661,14 @@ let gateBusy=false;
 $('gateCode').addEventListener('focus',()=>$('gate').classList.remove('ready'));
 $('gateCode').addEventListener('blur',()=>{if(gateBusy)return;if(!$('gateCode').value.trim()){$('gate').classList.remove('asking','ready');$('gateCode').value=''}else $('gate').classList.add('ready');setTimeout(()=>window.scrollTo(0,0),60)});
 $('gateCode').addEventListener('pointerdown',e=>{if(document.activeElement!==$('gateCode')){e.preventDefault();$('gateCode').focus({preventScroll:true})}});
-$('gateCode').addEventListener('input',()=>{const has=!!$('gateCode').value.trim();$('gate').classList.toggle('has-code',has);if(!gateBusy)$('gate').classList.remove('verified');if(window.__gateLoad)__gateLoad.code(has)});
-$('gateLine').addEventListener('click',()=>{if(gateBusy)return;const g=$('gate');if(!g.classList.contains('asking')){g.classList.add('asking');$('gateCode').focus({preventScroll:true})}else if($('gateCode').value.trim())$('gateForm').requestSubmit();else $('gateCode').focus({preventScroll:true})}); /* v290 线跑时点线输口令/提交 */
+$('gateCode').addEventListener('input',()=>{const has=!!$('gateCode').value.trim();$('gate').classList.toggle('has-code',has);if(!gateBusy)$('gate').classList.remove('verified');});
 $('gateForm').onsubmit=async e=>{
-  e.preventDefault();if(gateBusy)return;if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;gateBusy=true;$('gateCode').blur();__gateLoad.start('entry',true);__gateLoad.set(15); /* 口令已输:线变金轻呼吸,验口令+进门真进度 */
+  e.preventDefault();if(gateBusy)return;if(!$('gate').classList.contains('asking')){$('gate').classList.add('asking');$('gateCode').focus({preventScroll:true});return}const code=$('gateCode').value.trim();if(!code)return;gateBusy=true;$('gateCode').blur(); /* v291 口令已输箭头金闪(has-code),验口令期间不盖黑 */
   const btn=e.target.querySelector('button');btn.disabled=true;
-  let data,error;try{({data,error}=await __to(sb.rpc('unlock_treehole',{p_code:code})))}catch(err){btn.disabled=false;gateBusy=false;__gateLoad.reset();toast('连接慢，再试一次');return}
+  let data,error;try{({data,error}=await __to(sb.rpc('unlock_treehole',{p_code:code})))}catch(err){btn.disabled=false;gateBusy=false;$('gate').classList.remove('verified');toast('连接慢，再试一次');return}
   btn.disabled=false;
-  if(error||data!==true){gateBusy=false;__gateLoad.reset();toast('口令不对');const inp=$('gateCode');inp.focus({preventScroll:true});inp.select();return}
-  savedCode=code;sessionStorage.setItem('treehole_code',code);$('gate').classList.add('verified');init(true); /* v290 不再showSplash盖黑,长线跑进门进度 */
+  if(error||data!==true){gateBusy=false;$('gate').classList.remove('verified');toast('口令不对');const inp=$('gateCode');inp.focus({preventScroll:true});inp.select();return}
+  savedCode=code;sessionStorage.setItem('treehole_code',code);$('gate').classList.add('verified');init(true); /* v291 不盖黑,露口令页箭头金闪等进门 */
 };
 // 管理面板
 let codesCache=[],usageCache={},admPane='codes';
@@ -4749,11 +4715,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 <script>
 /* v287 修晚晴和猫四五秒才出现:口令页期间只预下载脚本(不执行不查settings不破口令边界),进门后优先组pet/profile并行+voicebar随profile,其余idle串行;v285九脚本idle串行下载执行在国内叠加太慢 */
 (function(){
-  var pri=['./pet.js?v290','./profile.js?v290','./voicebar.js?v290'];
-  var rest=['./bgm.js?v290','./radio-sleep.js?v290','./qian.js?v290','./box.js?v290','./dream.js?v290','./peek.js?v290'];
+  var pri=['./pet.js?v291','./profile.js?v291','./voicebar.js?v291'];
+  var rest=['./bgm.js?v291','./radio-sleep.js?v291','./qian.js?v291','./box.js?v291','./dream.js?v291','./peek.js?v291'];
   function prefetch(src,as){var l=document.createElement('link');l.rel='prefetch';l.as=as||'script';l.href=src;document.head.appendChild(l)}
   /* 口令页预下载:优先组先行(350ms避开gate图首帧),其余idle;只下载进SW/HTTP缓存,不执行 */
-  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v290','image');
+  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v291','image');
     var go=function(){rest.forEach(function(src){prefetch(src)})};
     if('requestIdleCallback'in window)requestIdleCallback(go,{timeout:2000});else setTimeout(go,900)},350);
   function load(src,done){var sc=document.createElement('script');sc.src=src;sc.onload=sc.onerror=function(){if(done)done()};document.body.appendChild(sc)}
