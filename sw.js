@@ -1,33 +1,37 @@
-const C='treehole-v269',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v269','./gate-title.webp','./bgm.js?v269','./radio-sleep.js?v269','./pet.js?v269','./cat.png','./cat-head.webp?v269','./qian.js?v269','./box.js?v269','./dream.js?v269','./peek.js?v269','./profile.js?v269','./wanqing.webp?v269'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-/* v268 自然声升128kbps新文件名(*128.mp3,避开已缓存64k版;旧缓存条目由18段上限淘汰)。v253 自然声放 Supabase 新加坡公开桶 sleep+本地缓存：原 GitHub Pages 境外托管、国内现拉会断。
-   首次点播整段下载存入持久 media 缓存 M（强制更新/检查更新不清 M，跨版本保留），
-   之后播放与 loop 循环全走本地、断网可听；同段并发请求共用一次下载。
-   播放器发 Range 请求，按缓存整段切片回 206，URL 不变，电台/最近/上下首逻辑原样。 */
+const C='treehole-v270',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v270','./gate-title.webp','./bgm.js?v270','./radio-sleep.js?v270','./pet.js?v270','./cat.png','./cat-head.webp?v270','./qian.js?v270','./box.js?v270','./dream.js?v270','./peek.js?v270','./profile.js?v270','./wanqing.webp?v270'])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v270 清v269被旧文件污染的*128缓存 */
+/* v270 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。
+   未缓存:Range请求直接透传新加坡服务器流式先播(不等整段),同时后台整段下载存入持久media缓存M;
+   已缓存:本地整段切片回206,loop/断网可听。回退GitHub Pages旧80k只流式播、不入缓存,防再次污染新文件名。
+   activate时清掉被污染的*128.mp3旧缓存条目。 */
 const sleepInflight={};
-async function sleepFetch(req){
+function sleepCacheFill(key){
+  if(sleepInflight[key])return sleepInflight[key];
+  sleepInflight[key]=(async()=>{
+    const r=await fetch(key);
+    if(!r.ok)throw new Error('sleep fill '+r.status);
+    const cache=await caches.open(M);
+    await cache.put(key,r);
+    const sk=(await cache.keys()).filter(k=>k.url.includes('/sleep/'));
+    if(sk.length>18)await Promise.all(sk.slice(0,sk.length-18).map(k=>cache.delete(k)));
+  })().catch(()=>{}).finally(()=>{delete sleepInflight[key]});
+  return sleepInflight[key];
+}
+async function sleepFetch(req,ev){
   const cache=await caches.open(M);
   const key=req.url.split('?')[0];
-  let hit=await cache.match(key,{ignoreVary:true});
+  const hit=await cache.match(key,{ignoreVary:true});
   if(!hit){
-    if(!sleepInflight[key]){
-      sleepInflight[key]=(async()=>{
-        let r;
-        try{r=await fetch(key);if(!r.ok)throw new Error('sleep fetch '+r.status)}
-        catch(e){ /* v253 新加坡服务器拉不到时回退 GitHub Pages 原地址(80kbps旧文件仍在仓库) */
-          const fn=key.split('/').pop().replace(/128\.mp3$/,'.mp3'); /* v268 回退GitHub Pages旧80k文件须去128后缀 */
-          r=await fetch(new URL('./sleep/'+fn,self.location.href).href);
-          if(!r.ok)throw e;
-        }
-        await cache.put(key,r.clone());
-        const sk=(await cache.keys()).filter(k=>k.url.includes('/sleep/'));
-        if(sk.length>18)await Promise.all(sk.slice(0,sk.length-18).map(k=>cache.delete(k)));
-      })();
-    }
-    try{await sleepInflight[key]}finally{delete sleepInflight[key]}
-    hit=await cache.match(key,{ignoreVary:true});
-    if(!hit)throw new Error('sleep cache miss');
+    const fill=sleepCacheFill(key);
+    if(ev&&ev.waitUntil)ev.waitUntil(fill);
+    let r=null;
+    try{r=await fetch(req)}catch(e){}
+    if(r&&(r.ok||r.status===206))return r;
+    const fn=key.split('/').pop().replace(/128b?\.mp3$/,'.mp3');
+    const fb=new URL('./sleep/'+fn,self.location.href).href;
+    const range=req.headers.get('range');
+    return fetch(fb,range?{headers:{Range:range}}:undefined);
   }
   const range=req.headers.get('range');
   if(!range)return hit;
@@ -50,7 +54,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
   if(u.pathname.includes('/sleep/')&&u.pathname.endsWith('.mp3')&&(u.origin===location.origin||u.pathname.includes('/storage/v1/object/public/sleep/'))){
-    e.respondWith(sleepFetch(e.request).catch(()=>fetch(e.request)));
+    e.respondWith(sleepFetch(e.request,e).catch(()=>fetch(e.request)));
     return;
   }
   // 照片缓存：签名链接的 token 每小时变，用不带 token 的路径做缓存键，图片只下载一次
