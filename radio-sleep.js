@@ -1,4 +1,4 @@
-/* v254 助眠分类只放服务器自然声18段,SomaFM助眠虚拟频道移走、服务器氛围/深空等改归音乐(不删频道)。v253 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中（独立文件，删 index 引用即回滚）
+/* v268 自然声升128kbps(新文件名*128.mp3,回原素材重做;key不变)。v254 助眠分类只放服务器自然声18段,SomaFM助眠虚拟频道移走、服务器氛围/深空等改归音乐(不删频道)。v253 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -9,24 +9,24 @@ var list=document.getElementById('radioList');
 if(!sheet||!list)return;
 
 var SLEEP_EXTRA=[
- {name:'雨声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/rain.mp3',key:'sleep/rain',nat:1},
- {name:'海浪',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/ocean.mp3',key:'sleep/ocean',nat:1},
- {name:'篝火',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fire.mp3',key:'sleep/fire',nat:1},
- {name:'夜虫',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/crickets.mp3',key:'sleep/crickets',nat:1},
- {name:'风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/wind.mp3',key:'sleep/wind',nat:1},
- {name:'远雷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/thunder.mp3',key:'sleep/thunder',nat:1},
- {name:'溪流',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/stream.mp3',key:'sleep/stream',nat:1},
- {name:'瀑布',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/waterfall.mp3',key:'sleep/waterfall',nat:1},
- {name:'林间鸟鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/birds.mp3',key:'sleep/birds',nat:1},
- {name:'雨打帐篷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/tentrain.mp3',key:'sleep/tentrain',nat:1},
- {name:'湖边',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/lake.mp3',key:'sleep/lake',nat:1},
- {name:'夜火车',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/train.mp3',key:'sleep/train',nat:1},
- {name:'咖啡馆',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/cafe.mp3',key:'sleep/cafe',nat:1},
- {name:'风扇',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fan.mp3',key:'sleep/fan',nat:1},
- {name:'雪夜风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/snowwind.mp3',key:'sleep/snowwind',nat:1},
- {name:'蛙鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/frogs.mp3',key:'sleep/frogs',nat:1},
- {name:'白噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/whitenoise.mp3',key:'sleep/whitenoise',nat:1},
- {name:'棕噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/brownnoise.mp3',key:'sleep/brownnoise',nat:1}
+ {name:'雨声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/rain128.mp3',key:'sleep/rain',nat:1},
+ {name:'海浪',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/ocean128.mp3',key:'sleep/ocean',nat:1},
+ {name:'篝火',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fire128.mp3',key:'sleep/fire',nat:1},
+ {name:'夜虫',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/crickets128.mp3',key:'sleep/crickets',nat:1},
+ {name:'风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/wind128.mp3',key:'sleep/wind',nat:1},
+ {name:'远雷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/thunder128.mp3',key:'sleep/thunder',nat:1},
+ {name:'溪流',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/stream128.mp3',key:'sleep/stream',nat:1},
+ {name:'瀑布',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/waterfall128.mp3',key:'sleep/waterfall',nat:1},
+ {name:'林间鸟鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/birds128.mp3',key:'sleep/birds',nat:1},
+ {name:'雨打帐篷',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/tentrain128.mp3',key:'sleep/tentrain',nat:1},
+ {name:'湖边',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/lake128.mp3',key:'sleep/lake',nat:1},
+ {name:'夜火车',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/train128.mp3',key:'sleep/train',nat:1},
+ {name:'咖啡馆',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/cafe128.mp3',key:'sleep/cafe',nat:1},
+ {name:'风扇',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/fan128.mp3',key:'sleep/fan',nat:1},
+ {name:'雪夜风声',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/snowwind128.mp3',key:'sleep/snowwind',nat:1},
+ {name:'蛙鸣',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/frogs128.mp3',key:'sleep/frogs',nat:1},
+ {name:'白噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/whitenoise128.mp3',key:'sleep/whitenoise',nat:1},
+ {name:'棕噪音',url:'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/sleep/brownnoise128.mp3',key:'sleep/brownnoise',nat:1}
 ];
 var PRESETS=[{name:'爵士',url:'https://stream.srg-ssr.ch/m/rsj/mp3_128'},
  {name:'氛围',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
@@ -35,7 +35,7 @@ var CATS=[['all','全部'],['sleep','助眠'],['music','音乐'],['radio','电�
 
 function catOf(c){
  /* v254 助眠只认服务器自然声(nat标记或公开桶 sleep/*.mp3);其余一律不进助眠 */
- if(c.nat||/\/sleep\/[a-z]+\.mp3/i.test(c.url||''))return'sleep';
+ if(c.nat||/\/sleep\/[a-z]+(128)?\.mp3/i.test(c.url||''))return'sleep'; /* v268 128kbps新文件名 rain128.mp3 同认助眠 */
  var n=(c.name||'')+' '+(c.url||'');
  /* 原助眠的服务器SomaFM(氛围/深空/迷雾/夜行/空间站/休斯顿等)移归音乐,不删频道 */
  if(/爵士|古典|流行|民谣|女声|灵魂|独立|八零|旧时光|音乐|文艺|氛围|深空|迷雾|夜行|空间站|休斯顿|jazz|classical|groovesalad|deepspaceone|spacestation|missioncontrol/i.test(n))return'music';
@@ -95,7 +95,7 @@ sheet.appendChild(scroll);sheet.appendChild(timer);
 
 var curCat='all',chans=[],timerMin=0,timerEnd=0,timerArmed=false,wasPlaying=false;
 
-function recentList(){try{return JSON.parse(localStorage.getItem('th_radio_recent')||'[]').map(function(x){if(x&&x.url&&x.url.indexOf('./')===0)x.url=new URL(x.url,location.href).href;return x}).filter(function(x){return !(x&&/ice\.somafm\.com\/(dronezone|deepspaceone|groovesalad|dz2|synphaera|n5md|darkzone|groovesalad2|gsclassic|fluid|lush)(-|\/|$)/i.test(x.url||''))})}catch(e){return[]}} /* v254 已移走的SomaFM虚拟助眠不再出现在最近(服务器同名频道地址不同,不受影响) */
+function recentList(){try{return JSON.parse(localStorage.getItem('th_radio_recent')||'[]').map(function(x){if(x&&x.url&&x.url.indexOf('./')===0)x.url=new URL(x.url,location.href).href;if(x&&x.url)x.url=x.url.replace(/(\/public\/sleep\/[a-z]+)\.mp3$/,'$1128.mp3');return x}) /* v268 最近听过的旧64k自然声地址升128k新文件 */.filter(function(x){return !(x&&/ice\.somafm\.com\/(dronezone|deepspaceone|groovesalad|dz2|synphaera|n5md|darkzone|groovesalad2|gsclassic|fluid|lush)(-|\/|$)/i.test(x.url||''))})}catch(e){return[]}} /* v254 已移走的SomaFM虚拟助眠不再出现在最近(服务器同名频道地址不同,不受影响) */
 function pushRecent(name,url){
  if(!name||!url)return;
  var r=recentList().filter(function(x){return x.url!==url});
@@ -152,7 +152,7 @@ function drawList(){
 function withSleepExtra(data){
  var out=(data||[]).slice();
  SLEEP_EXTRA.forEach(function(x){
-  if(!out.some(function(c){return new RegExp('[/-]'+x.key+'(-|/|$)').test(c.url||'')}))
+  if(!out.some(function(c){return new RegExp('[/-]'+x.key+'(128)?(\\.|-|/|$)').test(c.url||'')})) /* v268 去重认128后缀,防服务器同名频道与自然声重复 */
    out.push({name:x.name,url:x.url,sort:999,nat:!!x.nat});
  });
  return out;
@@ -237,7 +237,7 @@ HTMLAudioElement.prototype.play=function(){
 };
 var origPlay2=window.__radioPlayUrl;
 if(origPlay2)window.__radioPlayUrl=function(name,sub,url){
- pendingLoop=/\/sleep\/[a-z]+\.mp3/.test(url||'');
+ pendingLoop=/\/sleep\/[a-z]+(128)?\.mp3/.test(url||''); /* v268 新文件名同样本地loop */
  var isNat=pendingLoop;
  origPlay2(name,sub,url);
  if(pendingLoop!==null){ /* play 未同步发生（异常路径）：直接改已捕获实例 */

@@ -1,7 +1,7 @@
-const C='treehole-v267',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v267','./gate-title.webp','./bgm.js?v267','./radio-sleep.js?v267','./pet.js?v267','./cat.png','./cat-head.webp?v267','./qian.js?v267','./box.js?v267','./dream.js?v267','./peek.js?v267','./profile.js?v267','./wanqing.webp?v267'])).then(()=>self.skipWaiting()))});
+const C='treehole-v269',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v269','./gate-title.webp','./bgm.js?v269','./radio-sleep.js?v269','./pet.js?v269','./cat.png','./cat-head.webp?v269','./qian.js?v269','./box.js?v269','./dream.js?v269','./peek.js?v269','./profile.js?v269','./wanqing.webp?v269'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-/* v253 自然声放 Supabase 新加坡公开桶 sleep(64kbps瘦身,首次下载更快更稳)+本地缓存：原 GitHub Pages 境外托管、国内现拉会断。
+/* v268 自然声升128kbps新文件名(*128.mp3,避开已缓存64k版;旧缓存条目由18段上限淘汰)。v253 自然声放 Supabase 新加坡公开桶 sleep+本地缓存：原 GitHub Pages 境外托管、国内现拉会断。
    首次点播整段下载存入持久 media 缓存 M（强制更新/检查更新不清 M，跨版本保留），
    之后播放与 loop 循环全走本地、断网可听；同段并发请求共用一次下载。
    播放器发 Range 请求，按缓存整段切片回 206，URL 不变，电台/最近/上下首逻辑原样。 */
@@ -16,7 +16,7 @@ async function sleepFetch(req){
         let r;
         try{r=await fetch(key);if(!r.ok)throw new Error('sleep fetch '+r.status)}
         catch(e){ /* v253 新加坡服务器拉不到时回退 GitHub Pages 原地址(80kbps旧文件仍在仓库) */
-          const fn=key.split('/').pop();
+          const fn=key.split('/').pop().replace(/128\.mp3$/,'.mp3'); /* v268 回退GitHub Pages旧80k文件须去128后缀 */
           r=await fetch(new URL('./sleep/'+fn,self.location.href).href);
           if(!r.ok)throw e;
         }
