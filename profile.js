@@ -1,4 +1,4 @@
-/* v265 晚晴主页只做内容（大照片/名字/介绍/状态/私信她/去看hark），底部「她留的话」入口点开才加载预览列表（正文2行+小图+♪，点进详情），主页不常驻帖子流 + v264 hark页头像固定对齐波形不被气泡顶跑（删气泡避让+观察者，气泡只在头像下）+ v263 晚晴帖子照片访客可见（主页缩略图签原图+缩略图、失败回退重签）+ v262 hark页晚晴头像猫正上方居中，猫不动、头像中心对齐电台波形#radioCanvas3中心（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；固定top不随气泡跳，默认不压猫自言自语气泡#petSay）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
+/* v266 晚晴主页只做内容（大照片/名字/介绍/状态/私信她/去看hark），底部「她留的话」入口点开才加载预览列表（正文2行+小图+♪，点进详情），主页不常驻帖子流 + v264 hark页头像固定对齐波形不被气泡顶跑（删气泡避让+观察者，气泡只在头像下）+ v263 晚晴帖子照片访客可见（主页缩略图签原图+缩略图、失败回退重签）+ v262 hark页晚晴头像猫正上方居中，猫不动、头像中心对齐电台波形#radioCanvas3中心（与问号钮同52px、点头像直进主页不放大、同步wanqing_photo、只hark页显示；固定top不随气泡跳，默认不压猫自言自语气泡#petSay）+ v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
    点晚晴昵称/置顶头像进主页（照片、hark主人、状态、她的帖子、私信按钮）。
    独立文件，删 index 引用即回滚。只拦截晚晴一人，普通访客昵称点击原样走 data-dm；
    不碰键盘定版、不碰电台定版、不改 dmPanel 结构（置顶行注入列表渲染结果）。
@@ -6,7 +6,7 @@
 (function(){
 if(document.getElementById('wanqingPanel'))return;
 var WQ_ID='082f5d7a-55c9-49ee-8cc3-63f966b909f9',WQ_NAME='林晚晴',WQ_COLOR='#9db98a';
-var WQ_IMG='./wanqing.webp?v265';
+var WQ_IMG='./wanqing.webp?v266';
 var WQ_PHOTO_PREFIX='https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 try{var _cached=localStorage.getItem('th_wanqing_photo');if(_cached&&_cached.indexOf(WQ_PHOTO_PREFIX)===0)WQ_IMG=_cached}catch(e){}
 function $(id){return document.getElementById(id)}
@@ -62,7 +62,7 @@ try{panelSwipe('wanqingPanel',closeProfile)}catch(e){}
 
 function openProfile(){
   var body=$('wanqingBody');
-  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v265\'">'
+  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v266\'">'
    +'<div class="wq-hero-txt"><div class="wq-name"><span class="wq-dot"></span>林晚晴</div>'
    +'<div class="wq-intro">慢慢逛树洞的人 · hark 的主人</div></div></div>'
    +'<div class="wq-status" id="wqStatus">换了雾蓝衬衫裙，在公园慢慢走。hark 在家守着树洞，我出来透透气。</div>'
@@ -177,7 +177,7 @@ function injectPin(){
   });
   var row=document.createElement('div');row.className='dm-row';
   row.innerHTML='<button class="dm-del" id="dmWqClear" style="background:#8a6d3b">清空</button>'
-   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v265\'"></div>'
+   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v266\'"></div>'
    +'<div class="di-main"><div class="di-name" id="dmWqName">林晚晴 <span style="font-size:11px;color:var(--muted)">hark 的主人</span></div>'
    +'<div class="di-last">'+esc2(last||'慢慢逛树洞，点我聊聊')+'</div></div>'
    +(unread?'<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">'+(unread>99?'99+':unread)+'</span>':'')
@@ -220,7 +220,7 @@ if(dmBody)new MutationObserver(function(){
    气泡出现即把头像顶跑，哥哥真机发现）；气泡在头像下方，极端猫/字号相撞时只把气泡下压到头像底+12 ---------- */
 var harkAva=document.createElement('button');
 harkAva.type='button';harkAva.id='wqHarkAva';harkAva.setAttribute('aria-label','林晚晴主页');
-harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v265\'">';
+harkAva.innerHTML='<img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v266\'">';
 document.body.appendChild(harkAva);
 harkAva.onclick=function(){openProfile()};
 function placeHarkAva(){
