@@ -1,4 +1,4 @@
-/* v251 hark页猫返回原始版：尾巴权重与摇尾公式恢复 v247 前原版（blob权重），撤销 v248/v250 改动。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v278 气泡降低贴近猫头：place() 气泡顶由猫画布顶-24 改为 -(字号+2)，默认12px字时降低10px，气泡底约齐画布顶、距可见猫头约6px（猫图顶部透明边），不压猫头、不撞语音条/头像。v251 hark页猫返回原始版：尾巴权重与摇尾公式恢复 v247 前原版（blob权重），撤销 v248/v250 改动。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -7,7 +7,7 @@ cv.setAttribute('aria-label','蜷着睡觉的猫');
 cv.style.cssText='position:absolute;left:50%;transform:translateX(calc(-50% + 13px));width:'+CFG.size+'px;height:auto;pointer-events:auto;touch-action:pan-x;-webkit-tap-highlight-color:transparent;z-index:5';
 qa.style.position='relative';
 qa.insertBefore(cv,status);
-function place(){var pt=parseFloat(getComputedStyle(status).paddingTop)||0;var t=status.offsetTop+pt-(CFG.size*308/510)+3;cv.style.top=t+'px';cv.style.width=CFG.size+'px';cv.style.transform='translateX(calc(-50% + '+(56/510*CFG.size)+'px))';if(typeof bubble!=='undefined'){bubble.style.top=(t-24)+'px';bubble.style.fontSize=CFG.font+'px'}}
+function place(){var pt=parseFloat(getComputedStyle(status).paddingTop)||0;var t=status.offsetTop+pt-(CFG.size*308/510)+3;cv.style.top=t+'px';cv.style.width=CFG.size+'px';cv.style.transform='translateX(calc(-50% + '+(56/510*CFG.size)+'px))';if(typeof bubble!=='undefined'){bubble.style.top=(t-(CFG.font+2))+'px';bubble.style.fontSize=CFG.font+'px'}}
 place();window.addEventListener('resize',place);
 /* 问候句只显示：捕获阶段拦截点击（qaDoor 每10分钟重设 onclick，拦截在父层最稳） */
 status.style.cursor='default';
