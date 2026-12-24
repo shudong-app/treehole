@@ -1,4 +1,4 @@
-const C='treehole-v282',M='treehole-media-v1';
+const C='treehole-v283',M='treehole-media-v1';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v282','./gate-title.webp','./bgm.js?v282','./radio-sleep.js?v282','./pet.js?v282','./cat.png','./cat-head.webp?v282','./qian.js?v282','./box.js?v282','./dream.js?v282','./peek.js?v282','./profile.js?v282','./voicebar.js?v282','./wanqing.webp?v282'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v271 清v269被旧文件污染的*128缓存 */
 /* v271 助眠自主下载:下载请求?dl=1绕sw直连服务器由页面算进度入缓存;未下载播放请求只透传不后台填充(不替用户下载)。v271 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。

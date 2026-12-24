@@ -57,7 +57,7 @@ function fmtDate(dt){return (dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日'}
 
 /* 入口：插在抽一签之后，显隐跟随 pet.js 守门，夜里永不出 */
 var guaBtn=$('guaEntry');if(!guaBtn)return;
-var entry=document.createElement('button');entry.type='button';entry.id='boxEntry';entry.textContent='猫日记';
+var entry=document.createElement('button');entry.type='button';entry.id='boxEntry';entry.textContent='猫　记';
 entry.style.cssText='display:none;margin:-6px auto 0;border:0;background:none;color:rgba(201,177,131,.78);font-size:13px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px;transition:opacity .5s ease;opacity:0';
 var qianBtn=$('qianEntry');
 guaBtn.parentNode.insertBefore(entry,(qianBtn||guaBtn).nextSibling);

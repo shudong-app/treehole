@@ -139,7 +139,7 @@ function needPass(st){return !!(st&&!st.exempt&&st.ever&&!st.hasPass&&!st.today)
 
 /* 入口：插在起一卦之后，显隐跟随 pet.js 守门（观察 guaEntry 样式同步），夜里永不出 */
 var guaBtn=$('guaEntry');if(!guaBtn)return;
-var entry=document.createElement('button');entry.type='button';entry.id='qianEntry';entry.textContent='抽一签';
+var entry=document.createElement('button');entry.type='button';entry.id='qianEntry';entry.textContent='抽　签';
 entry.style.cssText='display:none;margin:-6px auto 0;border:0;background:none;color:rgba(201,177,131,.78);font-size:13px;font-weight:300;letter-spacing:.5em;text-indent:.5em;cursor:pointer;padding:14px 22px;transition:opacity .5s ease;opacity:0';
 guaBtn.parentNode.insertBefore(entry,guaBtn.nextSibling);
 function syncEntry(){
