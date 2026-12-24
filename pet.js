@@ -14,7 +14,7 @@ status.style.cursor='default';
 qa.addEventListener('click',function(e){if(e.target===status||status.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
 /* hark 说话气泡 */
 var bubble=document.createElement('div');bubble.id='petSay';
-bubble.style.cssText='position:absolute;left:50%;transform:translateX(-50%) translateY(4px);color:rgba(201,177,131,.85);font-size:'+CFG.font+'px;font-weight:300;letter-spacing:.14em;text-indent:.14em;white-space:nowrap;opacity:0;transition:opacity .6s ease,transform .6s ease;pointer-events:none;z-index:6';
+bubble.style.cssText='position:absolute;left:50%;transform:translateX(-50%) translateY(4px);color:rgba(201,177,131,.85);font-size:'+CFG.font+'px;font-weight:300;letter-spacing:.14em;text-indent:.14em;white-space:nowrap;opacity:0;transition:opacity .6s ease,transform .6s ease;pointer-events:none;z-index:21';
 qa.insertBefore(bubble,cv);place();
 var LINES=['我守夜，你睡吧','尾巴是我的枕头','睡醒了再说','这里安静，我喜欢','梦里有鱼','别吵，我在听','爪子借你枕一下','夜里的话，轻一点','我陪着你','打个盹，马上好','耳朵动了，是听见了','蜷起来，世界就小了','有心事，慢慢说','我不问，你也不用答','月亮还没睡，我先睡','守着这里，很久了','醒着的时候，我也在','呼噜是我的回信','今天也辛苦了','坐一会儿吧'];
 var DREAM=['Z','Z z','……鱼','Z','呼……','Z z z'];
@@ -71,7 +71,7 @@ function frame(t){
 }
 function prog(a,t){var p=(t-start[a])/1000/LEN[a];return p>=0&&p<1?p:0}
 var src,out,o,eR,eL,tl,br;
-function kick(){place();loadCfg();guide();if(ready&&!running&&visible()){running=true;raf=requestAnimationFrame(frame)}}
+var wasVis=false,sayEntryT=0;function kick(){place();loadCfg();guide();var vis=visible();if(vis&&!wasVis){clearTimeout(sayEntryT);sayEntryT=setTimeout(function(){if(visible())sayRandom()},1200)}wasVis=vis;if(ready&&!running&&vis){running=true;raf=requestAnimationFrame(frame)}}
 img.onload=function(){
   g.drawImage(img,0,0);
   var raw=g.getImageData(0,0,W,H).data;src=new Float32Array(raw.length);for(var j=0;j<raw.length;j+=4){var al=raw[j+3]/255;src[j]=raw[j]*al;src[j+1]=raw[j+1]*al;src[j+2]=raw[j+2]*al;src[j+3]=raw[j+3]}out=g.createImageData(W,H);o=out.data;

@@ -1,4 +1,4 @@
-/* v275 hark页晚晴语音条（B表演文案版重录，单次合成语速100）：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
+/* v276 hark页晚晴语音条（B表演文案版重录，单次合成语速100）：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
    再点下一句（36条随机库，类别关联轮换+防重复+时段过滤+彩蛋），长按重听。
    独立文件，删 index 引用即回滚。
    旧规则核对（rules-map.md/AGENTS.md）：只动 hark 页新增区；不碰电台定版
@@ -15,7 +15,7 @@
 var WQ_ID = '082f5d7a-55c9-49ee-8cc3-63f966b909f9';
 var BUCKET_PREFIX = 'https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
 var VOICE_BASE = BUCKET_PREFIX + WQ_ID + '/voice/';
-var FALLBACK_DAILY = { id: 'daily-20261224', cat: 'daily', text: "今天穿了雾蓝色的衬衫裙，在公园里慢慢走了一圈。风吹过来，裙角轻轻的。你呢，今天有没有让自己松一口气呀？", dur: 15.02, url: VOICE_BASE + 'daily-20261224.mp3?v=275' };
+var FALLBACK_DAILY = { id: 'daily-20261224', cat: 'daily', text: "今天穿了雾蓝色的衬衫裙，在公园里慢慢走了一圈。风吹过来，裙角轻轻的。你呢，今天有没有让自己松一口气呀？", dur: 15.02, url: VOICE_BASE + 'daily-20261224.mp3?v=276' };
 
 /* ===== 随机库清单（已填入，2026-12-24）=====
    数据来源 scripts.json（~/workspace/companion-system/wanqing-voicebar/scripts.json），
@@ -270,7 +270,7 @@ function mutexOthers() {
 }
 function setCur(item, kind) {
   cur = { id: item.id, cat: item.cat || 'hark', text: item.text || '', dur: item.dur || 0,
-          url: item.url || (VOICE_BASE + item.id + '.mp3?v=275'), kind: kind };
+          url: item.url || (VOICE_BASE + item.id + '.mp3?v=276'), kind: kind };
   countedCur = false;
   waveHeights(cur.id);
   if (audio.src !== cur.url) { audio.src = cur.url; }
@@ -285,7 +285,7 @@ function prepareNext() { /* 当前播放时预加载下一条，只一条 */
   if (!res.item) return;
   pendingNext = res;
   preloadAudio = new Audio(); preloadAudio.preload = 'auto';
-  preloadAudio.src = VOICE_BASE + res.item.id + '.mp3?v=275';
+  preloadAudio.src = VOICE_BASE + res.item.id + '.mp3?v=276';
 }
 function playCur() {
   if (!cur) return;
