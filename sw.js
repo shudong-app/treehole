@@ -1,5 +1,5 @@
-const V='284',C='treehole-v'+V,M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v'+V,'./gate-title.webp','./bgm.js?v'+V,'./radio-sleep.js?v'+V,'./pet.js?v'+V,'./cat.png','./cat-head.webp?v'+V,'./qian.js?v'+V,'./box.js?v'+V,'./dream.js?v'+V,'./peek.js?v'+V,'./profile.js?v'+V,'./voicebar.js?v'+V,'./wanqing.webp?v'+V])).then(()=>self.skipWaiting()))});
+const V='285',C='treehole-v'+V,M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v'+V,'./gate-title.webp']) /* v285 预缓存只留进门必需;独立JS与cat/cat-head/wanqing改运行时缓存,换版首次不抢带宽 */).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v271 清v269被旧文件污染的*128缓存 */
 /* v271 助眠自主下载:下载请求?dl=1绕sw直连服务器由页面算进度入缓存;未下载播放请求只透传不后台填充(不替用户下载)。v271 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。
    未缓存:Range请求直接透传新加坡服务器流式先播(不等整段),同时后台整段下载存入持久media缓存M;
@@ -57,7 +57,7 @@ self.addEventListener('fetch',e=>{
   }
   if(e.request.url.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js')){e.respondWith(caches.open(C).then(async cache=>{const hit=await cache.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok)cache.put(e.request,r.clone());return r}));return}
   if(u.origin!==location.origin)return;
-  if(u.pathname.endsWith('gate-bg.webp')||u.pathname.endsWith('gate-title.webp')||u.pathname.endsWith('cat.png')||u.pathname.endsWith('cat-head.webp')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));return}
+  if(u.pathname.endsWith('gate-bg.webp')||u.pathname.endsWith('gate-title.webp')||u.pathname.endsWith('cat.png')||u.pathname.endsWith('cat-head.webp')||u.pathname.endsWith('wanqing.webp')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(fr=>{const cp=fr.clone();caches.open(C).then(c=>c.put(e.request,cp));return fr})));return} /* v285 非预缓存图首次用后运行时缓存 */
   // 网络优先，但最多等 3 秒：国内网络慢/卡住时先用缓存打开，不再卡在进入动画；
   // 网络回来后仍更新缓存，下次打开就是新版。无缓存时继续等网络。
   const net=fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r});
