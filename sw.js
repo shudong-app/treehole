@@ -1,37 +1,17 @@
-const C='treehole-v270',M='treehole-media-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v270','./gate-title.webp','./bgm.js?v270','./radio-sleep.js?v270','./pet.js?v270','./cat.png','./cat-head.webp?v270','./qian.js?v270','./box.js?v270','./dream.js?v270','./peek.js?v270','./profile.js?v270','./wanqing.webp?v270'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v270 清v269被旧文件污染的*128缓存 */
-/* v270 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。
+const C='treehole-v271',M='treehole-media-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./apple-touch-icon.png','./gate-bg.webp?v271','./gate-title.webp','./bgm.js?v271','./radio-sleep.js?v271','./pet.js?v271','./cat.png','./cat-head.webp?v271','./qian.js?v271','./box.js?v271','./dream.js?v271','./peek.js?v271','./profile.js?v271','./wanqing.webp?v271'])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==M).map(k=>caches.delete(k)))),caches.open(M).then(async c=>{const ks=await c.keys();await Promise.all(ks.filter(k=>/\/sleep\/[a-z]+128\.mp3$/.test(k.url)).map(k=>c.delete(k)))})]).then(()=>self.clients.claim()))}); /* v271 清v269被旧文件污染的*128缓存 */
+/* v271 助眠自主下载:下载请求?dl=1绕sw直连服务器由页面算进度入缓存;未下载播放请求只透传不后台填充(不替用户下载)。v271 自然声最优:128kbps/120秒/*128b.mp3新文件名(避开v269 *128文件未补传、回退旧文件污染缓存)。
    未缓存:Range请求直接透传新加坡服务器流式先播(不等整段),同时后台整段下载存入持久media缓存M;
    已缓存:本地整段切片回206,loop/断网可听。回退GitHub Pages旧80k只流式播、不入缓存,防再次污染新文件名。
    activate时清掉被污染的*128.mp3旧缓存条目。 */
-const sleepInflight={};
-function sleepCacheFill(key){
-  if(sleepInflight[key])return sleepInflight[key];
-  sleepInflight[key]=(async()=>{
-    const r=await fetch(key);
-    if(!r.ok)throw new Error('sleep fill '+r.status);
-    const cache=await caches.open(M);
-    await cache.put(key,r);
-    const sk=(await cache.keys()).filter(k=>k.url.includes('/sleep/'));
-    if(sk.length>18)await Promise.all(sk.slice(0,sk.length-18).map(k=>cache.delete(k)));
-  })().catch(()=>{}).finally(()=>{delete sleepInflight[key]});
-  return sleepInflight[key];
-}
 async function sleepFetch(req,ev){
   const cache=await caches.open(M);
   const key=req.url.split('?')[0];
   const hit=await cache.match(key,{ignoreVary:true});
   if(!hit){
-    const fill=sleepCacheFill(key);
-    if(ev&&ev.waitUntil)ev.waitUntil(fill);
-    let r=null;
-    try{r=await fetch(req)}catch(e){}
-    if(r&&(r.ok||r.status===206))return r;
-    const fn=key.split('/').pop().replace(/128b?\.mp3$/,'.mp3');
-    const fb=new URL('./sleep/'+fn,self.location.href).href;
-    const range=req.headers.get('range');
-    return fetch(fb,range?{headers:{Range:range}}:undefined);
+    /* v271 未下载不后台填充:页面已拦未下载播放,这里只透传兜底旧入口,不入缓存 */
+    return fetch(req);
   }
   const range=req.headers.get('range');
   if(!range)return hit;
@@ -53,6 +33,7 @@ async function sleepFetch(req,ev){
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;
+  if(u.searchParams.has('dl'))return; /* v271 自主下载直连服务器,页面算进度 */
   if(u.pathname.includes('/sleep/')&&u.pathname.endsWith('.mp3')&&(u.origin===location.origin||u.pathname.includes('/storage/v1/object/public/sleep/'))){
     e.respondWith(sleepFetch(e.request,e).catch(()=>fetch(e.request)));
     return;

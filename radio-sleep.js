@@ -1,4 +1,4 @@
-/* v270 自然声最优:128kbps/120秒循环/新文件名*128b.mp3(避开v269未补传被旧文件污染的*128缓存;key不变),sw流式先播后台缓存。v254 助眠分类只放服务器自然声18段,SomaFM助眠虚拟频道移走、服务器氛围/深空等改归音乐(不删频道)。v253 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中（独立文件，删 index 引用即回滚）
+/* v271 助眠自主下载:18段先下载后播(未下载点按只下载不播放,根除国内边播边卡),2px细金进度+百分比,全部下载逐个排队可暂停/续下,失败单条重试,长按删单个/顶部删全部;下载走?dl=1绕sw直连服务器算进度,整段入持久缓存核实后才标已下载,已下载本地播断网可听。v270 自然声最优:128kbps/120秒循环/新文件名*128b.mp3(避开v269未补传被旧文件污染的*128缓存;key不变),sw流式先播后台缓存。v254 助眠分类只放服务器自然声18段,SomaFM助眠虚拟频道移走、服务器氛围/深空等改归音乐(不删频道)。v253 自然声本地缓存循环(sw整段下载+Range切片,见文件尾)。v215 耳机页：左右滑切分类/正在播居中（独立文件，删 index 引用即回滚）
    只接管耳机页 radioSheet 内容渲染：正在播/分类/最近听过/类型标签/睡眠定时。
    不动电台定版：波形/频道名/三键/上下首循环顺序/76dvh/下拉关闭/遮罩均原样。
    管理员删频道已在「我的-电台健康监测」，耳机页不再放操作按钮，访客管理员一致。 */
@@ -73,7 +73,21 @@ st.textContent=
 '#radioSheet .rs-timer .rs-tlab{font-size:13px;color:#7d776d}'+
 '#radioSheet .rs-timer button{background:transparent;border:0;padding:2px 0;font-size:15px;color:#7d776d;cursor:pointer}'+
 '#radioSheet .rs-timer button.on{color:#e8c98a}'+
-'#radioSheet .rs-timer .rs-left{margin-left:auto;font-size:12px;color:#a99f8d}';
+'#radioSheet .rs-timer .rs-left{margin-left:auto;font-size:12px;color:#a99f8d}'+
+'#radioSheet .rs-dlbar{flex:none;display:none;flex-direction:column;gap:8px;padding:12px 2px 4px}'+
+'#radioSheet .rs-dlbar.on{display:flex}'+
+'#radioSheet .rs-dlrow{display:flex;align-items:center;gap:18px}'+
+'#radioSheet .rs-dlinfo{font-size:13px;color:#a99f8d;cursor:pointer}'+
+'#radioSheet .rs-dlall{margin-left:auto;background:transparent;border:0;padding:2px 0;font-size:14px;color:#e8c98a;cursor:pointer}'+
+'#radioSheet .rs-dltrack{height:2px;background:#262626;border-radius:1px;overflow:hidden}'+
+'#radioSheet .rs-dltrack i{display:block;height:100%;width:0;background:#c9b183;transition:width .25s ease}'+
+'#radioSheet #radioList>div.rs-sleep{flex-direction:column;align-items:stretch;gap:10px}'+
+'#radioSheet .rs-rowline{display:flex;justify-content:space-between;align-items:center;width:100%}'+
+'#radioSheet .rs-dlst{font-size:12px;color:#7d776d;flex:none;margin-left:14px;white-space:nowrap}'+
+'#radioSheet .rs-dlst.done{color:#a99f8d}#radioSheet .rs-dlst.ing{color:#e8c98a}#radioSheet .rs-dlst.err{color:#e08a82}'+
+'#radioSheet .rs-dlprog{height:2px;background:#1d1d1d;border-radius:1px;overflow:hidden;width:100%}'+
+'#radioSheet .rs-dlprog i{display:block;height:100%;width:0;background:#c9b183;transition:width .2s ease}'+
+'#radioSheet .rs-dlprog.done i{opacity:.45}';
 document.head.appendChild(st);
 
 /* ---------- 结构：复用 radioList 节点，外包滚动区；头/分类/最近/定时为新节点 ---------- */
@@ -84,13 +98,15 @@ head.innerHTML='<div class="rs-now idle">未播放</div><div class="rs-wave"><i>
 var cats=document.createElement('div');cats.className='rs-cats';
 cats.innerHTML=CATS.map(function(c){return '<button type="button" data-cat="'+c[0]+'">'+c[1]+'</button>'}).join('');
 var recent=document.createElement('div');recent.className='rs-recent';
+var dlbar=document.createElement('div');dlbar.className='rs-dlbar';
+dlbar.innerHTML='<div class="rs-dlrow"><span class="rs-dlinfo"></span><button type="button" class="rs-dlall"></button></div><div class="rs-dltrack"><i></i></div>';
 var scroll=document.createElement('div');scroll.className='rs-scroll';
 scroll.appendChild(list);
 var timer=document.createElement('div');timer.className='rs-timer';
 timer.innerHTML='<span class="rs-tlab">睡眠定时</span>'+[0,15,30,60].map(function(m){
  return '<button type="button" data-min="'+m+'">'+(m?m:'关')+'</button>'}).join('')+'<span class="rs-left"></span>';
 if(pages&&pages!==list)pages.remove();
-sheet.appendChild(head);sheet.appendChild(cats);sheet.appendChild(recent);
+sheet.appendChild(head);sheet.appendChild(cats);sheet.appendChild(dlbar);sheet.appendChild(recent);
 sheet.appendChild(scroll);sheet.appendChild(timer);
 
 var curCat='all',chans=[],timerMin=0,timerEnd=0,timerArmed=false,wasPlaying=false;
@@ -102,7 +118,150 @@ function pushRecent(name,url){
  r.unshift({name:name,url:url});r=r.slice(0,3);
  try{localStorage.setItem('th_radio_recent',JSON.stringify(r))}catch(e){}
 }
+
+/* ---------- v271 助眠自主下载 ---------- */
+var DL_SIZE=1920813; /* 每段约1.9MB,18段约34.6MB */
+var dl={},dlAll={on:false,paused:false};
+function isNat(c){return !!(c&&c.url&&/\/sleep\/[a-z]+128b\.mp3/.test(c.url))}
+function dlSt(url){return dl[url]||(dl[url]={st:'none',pct:0,loaded:0,ctrl:null,promise:null})}
+function fmtMB(b){return (b/1000000).toFixed(1)+'MB'}
+function dlDoneCount(){return SLEEP_EXTRA.filter(function(x){return dlSt(x.url).st==='done'}).length}
+function dlStatusText(c){
+ var d=dlSt(c.url);
+ if(d.st==='done')return '✓ 已下载';
+ if(d.st==='ing')return '下载中 '+d.pct+'%';
+ if(d.st==='err')return '失败·重试';
+ return '↓ '+fmtMB(DL_SIZE);
+}
+function drawDlBar(){
+ dlbar.classList.toggle('on',curCat==='sleep');
+ if(curCat!=='sleep')return;
+ var done=dlDoneCount(),loaded=0,ing=false;
+ SLEEP_EXTRA.forEach(function(x){var d=dlSt(x.url);
+  if(d.st==='done')loaded+=DL_SIZE;else if(d.st==='ing'){loaded+=d.loaded||0;ing=true}});
+ var info=dlbar.querySelector('.rs-dlinfo'),btn=dlbar.querySelector('.rs-dlall'),fill=dlbar.querySelector('.rs-dltrack i');
+ info.textContent='已下载 '+done+'/18 · '+fmtMB(done*DL_SIZE)+(done?' · 点此删全部':'');
+ btn.textContent=dlAll.on?(dlAll.paused?'继续下载':'暂停'):(done>=18?'全部已下载':'全部下载');
+ btn.style.color=done>=18&&!dlAll.on?'#7d776d':'#e8c98a';
+ fill.style.width=Math.min(100,loaded/(DL_SIZE*18)*100)+'%';
+}
+function updateDlUI(){
+ drawDlBar();
+ list.querySelectorAll('[data-dlurl]').forEach(function(row){
+  var url=row.getAttribute('data-dlurl'),d=dlSt(url);
+  var st=row.querySelector('.rs-dlst'),prog=row.querySelector('.rs-dlprog'),fill=row.querySelector('.rs-dlprog i');
+  if(st){st.textContent=dlStatusText({url:url});st.className='rs-dlst'+(d.st==='done'?' done':d.st==='ing'?' ing':d.st==='err'?' err':'')}
+  if(prog)prog.className='rs-dlprog'+(d.st==='done'?' done':'');
+  if(fill)fill.style.width=(d.st==='done'?100:d.st==='ing'?d.pct:0)+'%';
+ });
+}
+function refreshDlState(){
+ if(!window.caches){updateDlUI();return}
+ caches.open('treehole-media-v1').then(function(cache){
+  return Promise.all(SLEEP_EXTRA.map(function(x){
+   return cache.match(x.url,{ignoreVary:true}).then(function(hit){
+    var d=dlSt(x.url);
+    if(d.st!=='ing'){d.st=hit?'done':'none';d.pct=hit?100:0;d.loaded=hit?DL_SIZE:0}
+   }).catch(function(){});
+  }));
+ }).then(updateDlUI).catch(function(){});
+}
+function downloadOne(c){
+ var d=dlSt(c.url);
+ if(d.st==='done')return Promise.resolve(true);
+ if(d.st==='ing'&&d.promise)return d.promise;
+ d.st='ing';d.pct=0;d.loaded=0;updateDlUI();
+ var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ d.ctrl=ctrl;
+ d.promise=fetch(c.url+'?dl=1',{cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(res){
+  if(!res.ok)throw new Error('dl '+res.status);
+  var total=parseInt(res.headers.get('content-length')||'',10)||DL_SIZE;
+  if(res.body&&res.body.getReader){
+   var reader=res.body.getReader(),chunks=[];
+   function step(){return reader.read().then(function(r){
+    if(r.done)return new Blob(chunks,{type:'audio/mpeg'});
+    chunks.push(r.value);d.loaded+=r.value.byteLength;
+    var pct=Math.min(99,Math.floor(d.loaded/total*100));
+    if(pct!==d.pct){d.pct=pct;updateDlUI()}
+    return step();
+   })}
+   return step();
+  }
+  return res.arrayBuffer().then(function(buf){d.loaded=buf.byteLength;return new Blob([buf],{type:'audio/mpeg'})});
+ }).then(function(blob){
+  if(blob.size<100000)throw new Error('dl short');
+  return caches.open('treehole-media-v1').then(function(cache){
+   return cache.put(c.url,new Response(blob,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(blob.size),'Cache-Control':'public, max-age=31536000, immutable'}}))
+    .then(function(){return cache.match(c.url,{ignoreVary:true})});
+  }).then(function(hit){if(!hit)throw new Error('dl cache miss')});
+ }).then(function(){
+  d.st='done';d.pct=100;d.loaded=DL_SIZE;d.ctrl=null;d.promise=null;updateDlUI();return true;
+ }).catch(function(e){
+  var aborted=e&&e.name==='AbortError';
+  d.st=aborted?'none':'err';d.pct=0;d.loaded=0;d.ctrl=null;d.promise=null;updateDlUI();
+  if(!aborted&&window.toast)toast(c.name+'下载失败，点重试');
+  return false;
+ });
+ return d.promise;
+}
+function cancelDownload(c){
+ var d=dlSt(c.url);
+ if(d.st==='ing'&&d.ctrl)d.ctrl.abort();
+}
+function downloadAll(){
+ if(dlAll.on){ /* 暂停/继续:当前段下完后停在下一段前 */
+  dlAll.paused=!dlAll.paused;drawDlBar();
+  if(window.toast)toast(dlAll.paused?'已暂停，当前段下完停':'继续下载');
+  return;
+ }
+ if(dlDoneCount()>=18)return;
+ dlAll.on=true;dlAll.paused=false;drawDlBar();
+ if(window.toast)toast('开始下载，保持树洞在前台');
+ (function next(){
+  if(!dlAll.on)return;
+  if(dlAll.paused){setTimeout(next,600);return}
+  var c=SLEEP_EXTRA.filter(function(x){return dlSt(x.url).st!=='done'})[0];
+  if(!c){dlAll.on=false;drawDlBar();if(window.toast)toast('助眠全部下载好');return}
+  downloadOne(c).then(function(ok){
+   if(!ok&&dlSt(c.url).st==='err'){dlAll.on=false;drawDlBar();return} /* 失败停队列,单条重试后可再全部下载续 */
+   next();
+  });
+ })();
+}
+function stopIfPlaying(url){
+ if(window.__curRadioUrl===url){
+  if(window.__radioStop)window.__radioStop();
+  window.__curRadioUrl='';window.__curRadioName='';
+  try{localStorage.removeItem('th_radio_cur')}catch(e){}
+  var ne=document.getElementById('radioChanName');if(ne)ne.textContent='';
+ }
+}
+function deleteDownload(c){
+ stopIfPlaying(c.url);
+ var d=dlSt(c.url);d.st='none';d.pct=0;d.loaded=0;
+ if(window.caches)caches.open('treehole-media-v1').then(function(cache){return cache.delete(c.url)}).then(updateDlUI).catch(function(){});
+ updateDlUI();drawHead();
+ if(window.toast)toast('已删除'+c.name+'下载');
+}
+function deleteAllDownloads(){
+ var done=dlDoneCount();if(!done)return;
+ if(!window.confirm('删除全部助眠下载？释放约 '+fmtMB(done*DL_SIZE)))return;
+ SLEEP_EXTRA.forEach(function(x){stopIfPlaying(x.url);cancelDownload(x);var d=dlSt(x.url);d.st='none';d.pct=0;d.loaded=0});
+ dlAll.on=false;dlAll.paused=false;
+ if(window.caches)caches.open('treehole-media-v1').then(function(cache){
+  return Promise.all(SLEEP_EXTRA.map(function(x){return cache.delete(x.url)}));
+ }).then(updateDlUI).catch(function(){});
+ updateDlUI();drawHead();
+ if(window.toast)toast('助眠下载已删');
+}
+dlbar.querySelector('.rs-dlall').onclick=downloadAll;
+dlbar.querySelector('.rs-dlinfo').onclick=deleteAllDownloads;
+
 function playChan(c){
+ if(isNat(c)&&dlSt(c.url).st!=='done'){ /* v271 未下载只下载不播放 */
+  if(dlSt(c.url).st==='ing')cancelDownload(c);else{downloadOne(c);if(window.toast)toast('先下载 '+c.name+'，好了点播放')}
+  return;
+ }
  pushRecent(c.name,c.url);
  if(window.__radioPlayUrl)window.__radioPlayUrl(c.name,'',c.url);
  if(window.__radioSheetClose)window.__radioSheetClose();
@@ -136,15 +295,30 @@ function drawTimer(){
  else left.textContent=timerMin?'播放后计时':'';
 }
 function drawList(){
- drawHead();drawCats();drawRecent();drawTimer();
+ drawHead();drawCats();drawRecent();drawTimer();drawDlBar();
  list.innerHTML='';
  chans.filter(function(c){return curCat==='all'||catOf(c)===curCat}).forEach(function(c){
   var cur=!!window.__curRadioUrl&&window.__curRadioUrl===c.url;
   var row=document.createElement('div');
-  row.innerHTML='<span class="rs-nm'+(cur?' cur':'')+'">'+esc(c.name)+'</span>'
-   +(cur?'<span class="rs-wave on"><i></i><i></i><i></i><i></i></span>'
-        :'<span class="rs-tag">'+(c.nat?'自然':catName(catOf(c)))+'</span>');
-  row.onclick=function(){playChan(c)};
+  if(isNat(c)){
+   var d=dlSt(c.url);
+   row.className='rs-sleep';row.setAttribute('data-dlurl',c.url);
+   row.innerHTML='<span class="rs-rowline"><span class="rs-nm'+(cur?' cur':'')+'">'+esc(c.name)+'</span>'
+    +(cur?'<span class="rs-wave on"><i></i><i></i><i></i><i></i></span>':'')
+    +'<span class="rs-dlst'+(d.st==='done'?' done':d.st==='ing'?' ing':d.st==='err'?' err':'')+'">'+dlStatusText(c)+'</span></span>'
+    +'<span class="rs-dlprog'+(d.st==='done'?' done':'')+'"><i style="width:'+(d.st==='done'?100:d.st==='ing'?d.pct:0)+'%"></i></span>';
+   var lpTimer=null,lpFired=false;
+   row.addEventListener('touchstart',function(){lpFired=false;
+    if(dlSt(c.url).st==='done')lpTimer=setTimeout(function(){lpFired=true;deleteDownload(c)},650)},{passive:true});
+   row.addEventListener('touchend',function(){clearTimeout(lpTimer)},{passive:true});
+   row.addEventListener('touchmove',function(){clearTimeout(lpTimer)},{passive:true});
+   row.onclick=function(){if(lpFired){lpFired=false;return}playChan(c)};
+  }else{
+   row.innerHTML='<span class="rs-nm'+(cur?' cur':'')+'">'+esc(c.name)+'</span>'
+    +(cur?'<span class="rs-wave on"><i></i><i></i><i></i><i></i></span>'
+         :'<span class="rs-tag">'+catName(catOf(c))+'</span>');
+   row.onclick=function(){playChan(c)};
+  }
   list.appendChild(row);
  });
  if(!list.children.length)list.innerHTML='<div><span class="rs-nm" style="color:#7d776d">暂无频道</span></div>';
@@ -187,6 +361,7 @@ if(origOpen)window.__radioSheetOpen=function(){
  var night=new Date().getHours()>=22;
  curCat=night?'sleep':'all';
  if(night&&!timerEnd){timerMin=30;timerArmed=true}
+ refreshDlState();
  origOpen();
 };
 cats.querySelectorAll('[data-cat]').forEach(function(b){
@@ -246,10 +421,7 @@ if(origPlay2)window.__radioPlayUrl=function(name,sub,url){
  }
  /* v253 自然声本地缓存: sw.js 首次整段下载存持久缓存后本地 loop 循环, 不再每4分钟境外重连。
     这里只在未缓存时提示稍等(播放已同步启动, 不破坏 iOS 手势播放); 已缓存直接本地出声无提示。 */
- if(isNat&&window.caches&&window.toast){
-  caches.open('treehole-media-v1').then(function(c){return c.match(String(url).split('?')[0],{ignoreVary:true})})
-   .then(function(hit){if(!hit)toast('首次下载自然声，稍等一下，之后本地播放不断')}).catch(function(){});
- }
+ /* v271 已下载才进播放,本地出声无提示 */
 };
 
 /* 左右滑切分类：横向占优（dx>72 且 dx>|dy|*1.4，同 v208）才切；
@@ -292,5 +464,6 @@ sheet.addEventListener('touchend',function(){
  swX=null;swLock=false;
 },{passive:true});
 
+refreshDlState();
 render();
 })();

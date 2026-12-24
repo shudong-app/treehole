@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="image" href="./gate-bg.webp?v270"><link rel="preload" as="image" href="./gate-title.webp">
+<link rel="preload" as="image" href="./gate-bg.webp?v271"><link rel="preload" as="image" href="./gate-title.webp">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -355,7 +355,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v270) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v271) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -435,7 +435,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v270) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v271) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 #fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -804,7 +804,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v270</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v271</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -871,7 +871,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <button id="adminLogout" class="adm-btn" style="background:#f1f2ef;color:#c0564f">退出管理</button>
 </div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
-<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v270","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>(function(){var done=false;function go(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add("gate-ready")})})}var n=2;["./gate-bg.webp?v271","./gate-title.webp"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(go,600)})()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_publishable_7NH5m5XEgcsJ67KMvoqAIg_49hZypwT';
 const $=id=>document.getElementById(id);
@@ -3187,7 +3187,7 @@ var rSeq=0,rTimer=null,rConnecting=false,rUrl='',rWant=false,rHasPlayed=false,rR
 function rClearTimers(){clearTimeout(rTimer);clearTimeout(rStallTimer);clearTimeout(rStableTimer);rStallTimer=null}
 function rFail(seq){if(seq!==rSeq)return;rWant=false;rHasPlayed=false;rConnecting=false;rClearTimers();audio.pause();audio.removeAttribute('src');audio.load();state.textContent='这个频道连不上';playBtn.textContent='▶';wave.classList.remove('playing');if(window.toast)toast('这个频道连不上，点播放重试')}
 function rReconnect(){if(rRetried){rFail(rSeq);return}rRetried=true;state.textContent='连接中断，正在重连…';if(window.toast)toast('连接中断，正在重连');rStart(rUrl,true)}
-function rStart(url,force){var seq=++rSeq;rUrl=url;rWant=true;rHasPlayed=false;if(!force)rRetried=false;rConnecting=true;state.textContent='连接中…';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStallTimer);rStallTimer=null;clearTimeout(rStableTimer);if(force){audio.removeAttribute('src');audio.load();audio.src=url}else if(audio.src!==url)audio.src=url;clearTimeout(rTimer);rTimer=setTimeout(function(){rFail(seq)},/\/sleep\/[a-z]+(128b?)?\.mp3/.test(url)?60000:10000) /* v270 自然声流式先播,连接超时仍放宽60秒防国内慢网误判失败 */;var pr=audio.play();if(pr&&pr.catch)pr.catch(function(e){if(seq===rSeq&&(!e||e.name!=='AbortError'))rFail(seq)})}
+function rStart(url,force){var seq=++rSeq;rUrl=url;rWant=true;rHasPlayed=false;if(!force)rRetried=false;rConnecting=true;state.textContent='连接中…';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStallTimer);rStallTimer=null;clearTimeout(rStableTimer);if(force){audio.removeAttribute('src');audio.load();audio.src=url}else if(audio.src!==url)audio.src=url;clearTimeout(rTimer);rTimer=setTimeout(function(){rFail(seq)},/\/sleep\/[a-z]+(128b?)?\.mp3/.test(url)?60000:10000) /* v271 自然声流式先播,连接超时仍放宽60秒防国内慢网误判失败 */;var pr=audio.play();if(pr&&pr.catch)pr.catch(function(e){if(seq===rSeq&&(!e||e.name!=='AbortError'))rFail(seq)})}
 audio.addEventListener('playing',function(){if(rUrl&&audio.src&&audio.src!==rUrl)return;var seq=rSeq;rConnecting=false;rHasPlayed=true;clearTimeout(rTimer);clearTimeout(rStallTimer);rStallTimer=null;state.textContent='正在播放';playBtn.textContent='❚❚';wave.classList.add('playing');clearTimeout(rStableTimer);rStableTimer=setTimeout(function(){if(seq===rSeq&&rWant&&!audio.paused)rRetried=false},60000)});
 function rStall(){if(!rWant||!rHasPlayed||rConnecting||rStallTimer)return;var seq=rSeq;rStallTimer=setTimeout(function(){rStallTimer=null;if(seq===rSeq&&rWant&&audio.readyState<3)rReconnect()},8000)}
 audio.addEventListener('waiting',rStall);
@@ -4605,14 +4605,14 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 <style>
 /* v230 去波形 + v231 去 hark 名字与 AI 小字（哥哥决定）：波形/横线/名字整组只藏不删，节点与 JS 引用保留，删此块即恢复。猫/问候句/入口居中平衡，pet.js 按 qaStatus 位置自动贴猫。 */
 #qaView .qa-head>.qa-ava,#qaView .qa-head>.hark-thread,#qaView .qa-head>.hark-wrap{display:none!important}
-#qaView>.qa-status{margin-top:calc(13.7vh + 145px)} /* v270 猫/气泡/问候/四入口统一下移约40px,头像固定对齐波形不动 */
+#qaView>.qa-status{margin-top:calc(13.7vh + 145px)} /* v271 猫/气泡/问候/四入口统一下移约40px,头像固定对齐波形不动 */
 </style>
-<script src="./bgm.js?v270"></script>
-<script src="./radio-sleep.js?v270"></script>
-<script src="./pet.js?v270"></script>
-<script src="./qian.js?v270"></script>
-<script src="./box.js?v270"></script>
-<script src="./dream.js?v270"></script>
-<script src="./peek.js?v270"></script>
-<script src="./profile.js?v270"></script>
+<script src="./bgm.js?v271"></script>
+<script src="./radio-sleep.js?v271"></script>
+<script src="./pet.js?v271"></script>
+<script src="./qian.js?v271"></script>
+<script src="./box.js?v271"></script>
+<script src="./dream.js?v271"></script>
+<script src="./peek.js?v271"></script>
+<script src="./profile.js?v271"></script>
 </body></html>
