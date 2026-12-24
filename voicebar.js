@@ -194,6 +194,15 @@ var heard = [];
 try { heard = JSON.parse(storeGet('th_wq_voice_heard', '[]')) || []; } catch (e) { heard = []; }
 if (!Array.isArray(heard)) heard = [];
 var learned = storeGet('th_wq_voice_learned', '') === '1';
+/* v279 当天主语音听完不再播：本机记听完日期，同日再进页跳过 daily 直接随机库；
+   次日日期不符自动恢复先播新 daily；没听完切走不记。键与 heard/learned 不冲突。 */
+function dailyDoneToday() { return storeGet('th_wq_voice_daily_done', '') === ymd(new Date()); }
+function pickPoolIdle() { /* 跳过 daily 时选随机库一句待播（不自动播，点按才播） */
+  var res = pickNext(POOL, { prevCat: 'daily', heard: heard, excludeId: null,
+    nextOrdinal: 1, hour: new Date().getHours() });
+  if (res.reset) { heard = []; storeSet('th_wq_voice_heard', '[]'); }
+  return res.item;
+}
 
 function fmtDur(sec) {
   sec = Math.max(0, Math.ceil(sec || 0));
@@ -306,6 +315,10 @@ function resetToDaily() {
   audio.pause();
   state = 'idle'; sessionFinished = 0; pendingNext = null; preloadAudio = null; failStreak = 0;
   var ava = $('wqHarkAva'); if (ava) ava.classList.remove('wv-breathe');
+  if (daily && dailyDoneToday()) { /* v279 当天已听完：重置到随机库下一句，不回 daily */
+    var it = pickPoolIdle();
+    if (it) { setCur(it, 'pool'); try { audio.currentTime = 0; } catch (e) {} render(); return; }
+  }
   if (daily) { setCur(daily, 'daily'); try { audio.currentTime = 0; } catch (e) {} render(); }
 }
 function goNext() {
@@ -347,6 +360,7 @@ audio.addEventListener('ended', function () {
     if (cur && cur.kind === 'pool' && heard.indexOf(cur.id) < 0) {
       heard.push(cur.id); storeSet('th_wq_voice_heard', JSON.stringify(heard));
     }
+    if (cur && cur.kind === 'daily') storeSet('th_wq_voice_daily_done', ymd(new Date())); /* v279 听完才记 */
   }
   var ava = $('wqHarkAva');
   if (ava) { ava.classList.remove('wv-breathe'); void ava.offsetWidth; ava.classList.add('wv-breathe');
@@ -433,10 +447,19 @@ function loadMain() {
   if (loadingMain || ready || failed) return;
   loadingMain = true;
   function useDaily(item, fromSettings) {
-    daily = item; setCur(daily, 'daily');
+    daily = item;
+    var skipItem = dailyDoneToday() ? pickPoolIdle() : null; /* v279 当天已听完，首句直接随机库 */
+    if (skipItem) setCur(skipItem, 'pool'); else setCur(daily, 'daily');
     probeDaily(function (ok) {
       loadingMain = false;
       if (ok) { ready = true; sync(); return; }
+      if (skipItem) { /* 随机句探活失败：换一句随机，不回 daily */
+        var it2 = pickPoolIdle();
+        if (it2 && it2.id !== skipItem.id) { setCur(it2, 'pool');
+          probeDaily(function (ok2) { if (ok2) { ready = true; sync(); } else hideAll(); });
+        } else hideAll();
+        return;
+      }
       if (fromSettings && !triedFallback) {
         triedFallback = true; daily = FALLBACK_DAILY; setCur(daily, 'daily');
         probeDaily(function (ok2) {
