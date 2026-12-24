@@ -1,4 +1,4 @@
-/* v258 晚晴置顶+主页（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
+/* v259 晚晴置顶+主页（每日换装自动同步头图/头像/状态）（哥哥选定）：私信列表顶部固定 hark+林晚晴，左滑只清空不删；
    点晚晴昵称/置顶头像进主页（照片、hark主人、状态、她的帖子、私信按钮）。
    独立文件，删 index 引用即回滚。只拦截晚晴一人，普通访客昵称点击原样走 data-dm；
    不碰键盘定版、不碰电台定版、不改 dmPanel 结构（置顶行注入列表渲染结果）。
@@ -6,7 +6,9 @@
 (function(){
 if(document.getElementById('wanqingPanel'))return;
 var WQ_ID='082f5d7a-55c9-49ee-8cc3-63f966b909f9',WQ_NAME='林晚晴',WQ_COLOR='#9db98a';
-var WQ_IMG='./wanqing.webp?v258';
+var WQ_IMG='./wanqing.webp?v259';
+var WQ_PHOTO_PREFIX='https://neeshlngwllgbfpnshhq.supabase.co/storage/v1/object/public/wanqing/';
+try{var _cached=localStorage.getItem('th_wanqing_photo');if(_cached&&_cached.indexOf(WQ_PHOTO_PREFIX)===0)WQ_IMG=_cached}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function me(){try{return user}catch(e){return null}}
@@ -54,7 +56,7 @@ try{panelSwipe('wanqingPanel',closeProfile)}catch(e){}
 
 function openProfile(){
   var body=$('wanqingBody');
-  body.innerHTML='<div class="wq-hero"><img src="'+WQ_IMG+'" alt="林晚晴">'
+  body.innerHTML='<div class="wq-hero"><img id="wqHeroImg" src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v259\'">'
    +'<div class="wq-hero-txt"><div class="wq-name"><span class="wq-dot"></span>林晚晴</div>'
    +'<div class="wq-intro">慢慢逛树洞的人 · hark 的主人</div></div></div>'
    +'<div class="wq-status" id="wqStatus">换了雾蓝衬衫裙，在公园慢慢走。hark 在家守着树洞，我出来透透气。</div>'
@@ -65,12 +67,20 @@ function openProfile(){
   body.scrollTop=0;
   var dm=$('wqDmBtn');if(dm)dm.onclick=function(){closeProfile();openDmThread(WQ_ID,WQ_NAME)};
   $('wqCatBtn').onclick=function(){closeProfile();openEchoDm()};
-  loadStatus();loadPosts();
+  loadProfileSync();loadPosts();
 }
-function loadStatus(){
-  try{sb.from('settings').select('value').eq('key','wanqing_status').maybeSingle().then(function(r){
-    var v=r&&r.data&&r.data.value,el=$('wqStatus');
-    if(v&&el)el.textContent=v;
+function applyWqPhoto(url){
+  if(!url||url.indexOf(WQ_PHOTO_PREFIX)!==0)return;
+  WQ_IMG=url;try{localStorage.setItem('th_wanqing_photo',url)}catch(e){}
+  var hero=$('wqHeroImg');if(hero&&hero.src!==url)hero.src=url;
+  var ava=document.querySelector('#dmWqAva img');if(ava&&ava.src!==url)ava.src=url;
+}
+function loadProfileSync(){
+  try{sb.from('settings').select('key,value').in('key',['wanqing_status','wanqing_photo']).then(function(r){
+    ((r&&r.data)||[]).forEach(function(row){
+      if(row.key==='wanqing_status'&&row.value){var el=$('wqStatus');if(el)el.textContent=row.value}
+      if(row.key==='wanqing_photo')applyWqPhoto(row.value);
+    });
   }).catch(function(){})}catch(e){}
 }
 function loadPosts(){
@@ -130,7 +140,7 @@ function injectPin(){
   });
   var row=document.createElement('div');row.className='dm-row';
   row.innerHTML='<button class="dm-del" id="dmWqClear" style="background:#8a6d3b">清空</button>'
-   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴"></div>'
+   +'<div class="dm-item" id="dmWqRow"><div class="dm-ava" id="dmWqAva"><img src="'+WQ_IMG+'" alt="林晚晴" onerror="this.onerror=null;this.src=\'./wanqing.webp?v259\'"></div>'
    +'<div class="di-main"><div class="di-name" id="dmWqName">林晚晴 <span style="font-size:11px;color:var(--muted)">hark 的主人</span></div>'
    +'<div class="di-last">'+esc2(last||'慢慢逛树洞，点我聊聊')+'</div></div>'
    +(unread?'<span style="background:#e5484d;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;flex:none">'+(unread>99?'99+':unread)+'</span>':'')
@@ -148,6 +158,7 @@ function injectPin(){
     if(e.target.closest('#dmWqAva')||e.target.closest('#dmWqName')){openProfile();return}
     openDmThread(WQ_ID,WQ_NAME);
   };
+  loadProfileSync();
   $('dmWqClear').onclick=async function(){
     if(!confirm('清空和林晚晴的对话？'))return;
     try{
