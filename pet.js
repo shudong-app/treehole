@@ -1,4 +1,4 @@
-/* v278 气泡降低贴近猫头：place() 气泡顶由猫画布顶-24 改为 -(字号+2)，默认12px字时降低10px，气泡底约齐画布顶、距可见猫头约6px（猫图顶部透明边），不压猫头、不撞语音条/头像。v251 hark页猫返回原始版：尾巴权重与摇尾公式恢复 v247 前原版（blob权重），撤销 v248/v250 改动。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
+/* v282 说话统一闸门：进页句与定时句距上次说话不足 pet_interval 秒不说（首次进页保留1.2秒先说，离开够久回来才再说）；改间隔立即重排定时；设置每60秒节流重读，访客不刷新跟上。v278 气泡降低贴近猫头：place() 气泡顶由猫画布顶-24 改为 -(字号+2)，默认12px字时降低10px，气泡底约齐画布顶、距可见猫头约6px（猫图顶部透明边），不压猫头、不撞语音条/头像。v251 hark页猫返回原始版：尾巴权重与摇尾公式恢复 v247 前原版（blob权重），撤销 v248/v250 改动。v232 点猫只出入口不出话语，话语自己随机出、首次点我引导保留。v226 小猫即 hark 本人形象，台词第一人称。v224 管理员小猫设置（settings pet_* 键，访客读管理员写）。v223 猫守门：问候句只显示、hark 说话、点猫出起一卦。原 v222 小猫贴着问候句：哥哥原文件动画（呼吸/抖耳/摇尾/深呼吸），无按钮，自动+点按触发。删 index 引用即回滚。 */
 (function(){
 var qa=document.getElementById('qaView'),status=document.getElementById('qaStatus');if(!qa||!status||document.getElementById('petCat'))return;
 var CFG={lines:null,dream:null,speak:true,guide:true,interval:90,dur:4,font:12,size:122};
@@ -21,8 +21,12 @@ var DREAM=['Z','Z z','……鱼','Z','呼……','Z z z'];
 var sayT=0,lastLine=-1;
 function say(txt,force){if(!CFG.speak&&!force)return;bubble.textContent=txt;bubble.style.opacity='1';bubble.style.transform='translateX(-50%) translateY(0)';clearTimeout(sayT);sayT=setTimeout(function(){bubble.style.opacity='0';bubble.style.transform='translateX(-50%) translateY(4px)'},CFG.dur*1000)}
 function night(){var h=new Date().getHours();return h>=1&&h<7}
-function sayRandom(){if(!CFG.speak)return;var pool=night()?DREAM:LINES,i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i===lastLine);lastLine=i;say(pool[i])}
-(function autoSay(){setTimeout(function(){if(visible())sayRandom();autoSay()},CFG.interval*1000*(0.7+Math.random()*0.6))})();
+var lastSayAt=0;
+function sayWaitMs(){return lastSayAt?Math.max(0,lastSayAt+CFG.interval*1000-Date.now()):0}
+function sayRandom(){if(!CFG.speak||sayWaitMs()>0)return false;var pool=night()?DREAM:LINES,i;do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i===lastLine);lastLine=i;lastSayAt=Date.now();say(pool[i]);return true}
+var autoSayT=0;
+function scheduleAutoSay(delay){clearTimeout(autoSayT);autoSayT=setTimeout(function(){var vis=visible(),said=vis&&sayRandom();if(vis&&!said&&CFG.speak&&sayWaitMs()>0)scheduleAutoSay(sayWaitMs()+200);else scheduleAutoSay()},delay!=null?delay:CFG.interval*1000*(0.7+Math.random()*0.6))}
+scheduleAutoSay();
 /* 起一卦守门：默认隐藏，点猫切换；夜里永不出。syncEntry 每分钟改 display，用观察者压回。 */
 var gua=document.getElementById('guaEntry'),guaOpen=false;
 function applyGua(){if(!gua)return;var show=guaOpen&&!night();gua.style.transition='opacity .5s ease';if(show){if(gua.style.display!=='block'){gua.style.display='block';gua.style.opacity='0';requestAnimationFrame(function(){requestAnimationFrame(function(){if(guaOpen&&!night())gua.style.opacity='1'})})}else if(gua.style.opacity!=='1'&&!gua._fading){gua._fading=1;setTimeout(function(){gua._fading=0;if(guaOpen&&!night())gua.style.opacity='1'},60)}}else{if(gua.style.display!=='none')gua.style.display='none';if(gua.style.opacity!=='0')gua.style.opacity='0'}}
@@ -97,18 +101,21 @@ function parseCfg(m){
  if(m.pet_dream)CFG.dream=m.pet_dream.split('\n').map(function(x){return x.trim()}).filter(Boolean);
  if(m.pet_speak!=null)CFG.speak=m.pet_speak!=='0';
  if(m.pet_guide!=null)CFG.guide=m.pet_guide!=='0';
+ var oldInterval=CFG.interval;
  CFG.interval=clamp(m.pet_interval,30,600,90);CFG.dur=clamp(m.pet_dur,2,10,4);
  CFG.font=clamp(m.pet_font,10,16,12);CFG.size=clamp(m.pet_size,90,160,122);
  applyCfg();
+ if(CFG.interval!==oldInterval)scheduleAutoSay();
 }
-function loadCfg(){if(cfgLoaded||Date.now()-cfgTry<5000)return;cfgTry=Date.now();
+function loadCfg(force){if(document.hidden)return;var now=Date.now();if(now-cfgTry<(force?5000:(cfgLoaded?60000:5000)))return;cfgTry=now;
  try{sb.from('settings').select('key,value').like('key','pet_%').then(function(r){
   if(r.error||!r.data)return;var m={};r.data.forEach(function(x){m[x.key]=x.value});
   parseCfg(m);cfgLoaded=true;fillAdmin();
  })}catch(e){}}
 /* 管理员「小猫」页：仿电台健康监测注入方式，openAdmPage 全屏子页（层级/键盘随 admPage 定版） */
-var admFields=null;
-function fillAdmin(){if(!admFields)return;
+var admFields=null,admSec=null;
+function fillAdmin(force){if(!admFields)return;
+ if(!force&&admSec&&admSec.parentNode&&admSec.parentNode.id==='admPageBody')return;/* 管理员正在小猫页编辑，节流重读不覆盖未保存内容 */
  admFields.lines.value=(CFG.lines||LINES).join('\n');
  admFields.dream.value=(CFG.dream||DREAM).join('\n');
  admFields.speak.textContent=CFG.speak?'开':'关';
@@ -120,7 +127,7 @@ function fillAdmin(){if(!admFields)return;
  var anchor=document.getElementById('meSelftest');if(!anchor||document.getElementById('admPetSec'))return;
  var row=document.createElement('div');row.className='me-row';row.innerHTML='<b>小猫</b><span>›</span>';
  anchor.parentNode.insertBefore(row,anchor);
- var sec=document.createElement('div');sec.id='admPetSec';sec.style.display='none';
+ var sec=document.createElement('div');sec.id='admPetSec';sec.style.display='none';admSec=sec;
  var ta='width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#f3ead9;padding:10px;font-size:16px;line-height:1.7;outline:none;resize:vertical';
  var inp='width:90px;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #333;color:#f3ead9;padding:8px 2px;font-size:16px;outline:none;text-align:right';
  var lab='color:#a99f8d;font-size:13px;margin:18px 0 8px';
@@ -145,7 +152,7 @@ function fillAdmin(){if(!admFields)return;
  var msg=sec.querySelector('#petMsg'),saveBtn=sec.querySelector('#petSave');
  admFields.speak.onclick=function(){CFG.speak=!CFG.speak;admFields.speak.textContent=CFG.speak?'开':'关'};
  admFields.guide.onclick=function(){CFG.guide=!CFG.guide;admFields.guide.textContent=CFG.guide?'开':'关'};
- row.onclick=function(){cfgLoaded=false;loadCfg();fillAdmin();if(window.openAdmPage)openAdmPage('小猫',sec)};
+ row.onclick=function(){loadCfg(true);fillAdmin();if(window.openAdmPage)openAdmPage('小猫',sec)};
  saveBtn.onclick=async function(){
   if(typeof isAdmin==='undefined'||!isAdmin){msg.textContent='只有管理员能保存';return}
   var rows=[
@@ -160,7 +167,7 @@ function fillAdmin(){if(!admFields)return;
   saveBtn.disabled=true;msg.textContent='保存中…';
   try{var r=await sb.from('settings').upsert(rows);
    if(r.error)throw r.error;
-   var m={};rows.forEach(function(x){m[x.key]=x.value});parseCfg(m);fillAdmin();
+   var m={};rows.forEach(function(x){m[x.key]=x.value});parseCfg(m);fillAdmin(true);
    msg.textContent='已保存，全站生效';if(window.toast)toast('已保存');
   }catch(e){msg.textContent='保存失败，稍后再试'}
   saveBtn.disabled=false;
