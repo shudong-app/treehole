@@ -1,4 +1,5 @@
-/* v276 hark页晚晴语音条（B表演文案版重录，单次合成语速100）：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
+/* v296 主语音刷新:进hark页/5分钟/回前台重读settings,新主语音(早中晚)自动换;已听标记按主语音id记,新句不被旧标记跳过。电台隔离不变,只用__radioStop钩子。
+   v276 hark页晚晴语音条（B表演文案版重录，单次合成语速100）：头像正下方居中胶囊，点播每日主语音，播完收成三颗呼吸金点，
    再点下一句（36条随机库，类别关联轮换+防重复+时段过滤+彩蛋），长按重听。
    独立文件，删 index 引用即回滚。
    旧规则核对（rules-map.md/AGENTS.md）：只动 hark 页新增区；不碰电台定版
@@ -196,7 +197,7 @@ if (!Array.isArray(heard)) heard = [];
 var learned = storeGet('th_wq_voice_learned', '') === '1';
 /* v279 当天主语音听完不再播：本机记听完日期，同日再进页跳过 daily 直接随机库；
    次日日期不符自动恢复先播新 daily；没听完切走不记。键与 heard/learned 不冲突。 */
-function dailyDoneToday() { return storeGet('th_wq_voice_daily_done', '') === ymd(new Date()); }
+function dailyDoneToday() { return !!(daily && storeGet('th_wq_voice_daily_done', '') === daily.id + '|' + daily.url); } /* v296 按句记:早中晚新主语音id/url变即未听;旧版只记日期的值不匹配,升级后当天重听一次 */
 function pickPoolIdle() { /* 跳过 daily 时选随机库一句待播（不自动播，点按才播） */
   var res = pickNext(POOL, { prevCat: 'daily', heard: heard, excludeId: null,
     nextOrdinal: 1, hour: new Date().getHours() });
@@ -260,7 +261,7 @@ function sync() {
   var show = ready && !failed && pageVisible() && !isNight(new Date().getHours());
   bar.style.display = show ? 'flex' : 'none';
   if (!show) sub.style.display = 'none';
-  if (show && !wasShown) { place(); requestAnimationFrame(place); }
+  if (show && !wasShown) { place(); requestAnimationFrame(place); refreshDaily(); } /* v296 进页重读主语音 */
   if (!show && wasShown) resetToDaily(); /* 离开 hark 页/进夜里：暂停并重置回当天主语音 */
   wasShown = show;
   if (show) place();
@@ -360,7 +361,7 @@ audio.addEventListener('ended', function () {
     if (cur && cur.kind === 'pool' && heard.indexOf(cur.id) < 0) {
       heard.push(cur.id); storeSet('th_wq_voice_heard', JSON.stringify(heard));
     }
-    if (cur && cur.kind === 'daily') storeSet('th_wq_voice_daily_done', ymd(new Date())); /* v279 听完才记 */
+    if (cur && cur.kind === 'daily') storeSet('th_wq_voice_daily_done', cur.id + '|' + cur.url); /* v279听完才记 v296按句记 */
   }
   var ava = $('wqHarkAva');
   if (ava) { ava.classList.remove('wv-breathe'); void ava.offsetWidth; ava.classList.add('wv-breathe');
@@ -488,6 +489,38 @@ function loadMain() {
       .catch(function () { useDaily(FALLBACK_DAILY, false); });
   } catch (e) { useDaily(FALLBACK_DAILY, false); }
 }
+/* v296 主语音刷新:loadMain只跑一次,页面开着跨过07:01/12:38/18:38同步点会一直播旧句(2026-12-25访客仍听昨天根源)。
+   进hark页、每5分钟、回前台重读settings;播放中不打断,句变了且未听过该句才换。 */
+var refreshing=false;
+function refreshDaily(){
+  if(refreshing||loadingMain||state==='playing')return;
+  if(typeof sb==='undefined'||!sb)return;
+  refreshing=true;
+  sb.from('settings').select('key,value').eq('key','wanqing_voice_today').maybeSingle()
+    .then(function(r){
+      refreshing=false;
+      var item=null;
+      try{
+        var v=r&&r.data&&r.data.value, j=typeof v==='string'?JSON.parse(v):v;
+        var now=new Date(), yest=new Date(now.getTime()-86400000);
+        if(j&&typeof j.url==='string'&&j.url.indexOf(BUCKET_PREFIX)===0&&dateOk(j.date,ymd(now),ymd(yest))){
+          item={id:'daily-'+String(j.date).replace(/-/g,'')+(j.slot?'-'+j.slot:''),cat:'daily',text:String(j.text||''),dur:Number(j.dur)||0,url:j.url};
+        }
+      }catch(e){}
+      if(!item)return;
+      if(daily&&daily.id===item.id&&daily.url===item.url&&daily.text===item.text){ if(failed){failed=false;ready=true;sync();} return; }
+      daily=item; failed=false; ready=true;
+      if(state!=='playing'){ state='idle'; sessionFinished=0;
+        var skip=dailyDoneToday()?pickPoolIdle():null;
+        if(skip)setCur(skip,'pool'); else setCur(daily,'daily');
+        try{audio.currentTime=0;}catch(e){}
+      }
+      sync();
+    }).catch(function(){refreshing=false;});
+}
+setInterval(refreshDaily,300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshDaily();});
+
 loadMain();
 sync();
 })();
