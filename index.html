@@ -5,7 +5,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}
 #splash{position:fixed;inset:0;height:100lvh;background:#070605;z-index:120;display:flex;transition:opacity .35s ease}
 #splash.hide{opacity:0;pointer-events:none}
-#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v313) center bottom/auto 110% no-repeat;z-index:59;display:none}
+#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v314) center bottom/auto 110% no-repeat;z-index:59;display:none}
 body:has(.gate.open) #gateBg{display:block}
 .gate{position:fixed;inset:0;height:100lvh;z-index:60;display:none;flex-direction:column;align-items:center;overflow:hidden;touch-action:none;padding-top:calc(100lvh*.20);background:transparent}
 .gate.open{display:flex}
@@ -30,8 +30,8 @@ body:has(.gate.open) #gateBg{display:block}
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
-<link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preload" as="script" fetchpriority="low" href="./supabase.js?v313">
-<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v313"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v313">
+<link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preload" as="script" fetchpriority="low" href="./supabase.js?v314">
+<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v314"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v314">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -39,8 +39,8 @@ body:has(.gate.open) #gateBg{display:block}
 </head><body>
 <div id="splash" style="display:flex"></div>
 <script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!window.__forcePending)sp.remove()},3000);setTimeout(function(){var sp=document.getElementById('splash');if(sp)sp.remove()},6000)/* v307 黑遮罩6秒无条件兜底:主脚本/CDN卡死也不许新访客全黑 */</script>
-<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v313" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button></form></div>
-<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){var done=false;function go2(){if(done)return;done=true;document.body.classList.add(c)}requestAnimationFrame(function(){requestAnimationFrame(go2)});setTimeout(go2,150)}/* v307 rAF被节流/不触发时150ms兜底显形,防标题背景箭头全隐全黑 */function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v313","./gate-title.webp?v313"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
+<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v314" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button></form></div>
+<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){var done=false;function go2(){if(done)return;done=true;document.body.classList.add(c)}requestAnimationFrame(function(){requestAnimationFrame(go2)});setTimeout(go2,150)}/* v307 rAF被节流/不触发时150ms兜底显形,防标题背景箭头全隐全黑 */function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v314","./gate-title.webp?v314"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
 (function(){var c='';try{c=sessionStorage.getItem('treehole_code')||''}catch(e){}
 if(!c&&!window.__forcePending){var sp=document.getElementById('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},380)}}})();
 /* v307 主脚本未就绪(CDN卡/挂)时箭头兜底:不许表单默认提交刷新成空白,先露口令输入;主脚本就绪后由主handler接管 */
@@ -388,7 +388,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v313) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v314) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -468,7 +468,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v313) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v314) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 /* v309 三钮图标SVG绝对居中:不靠字体排版,防不同iOS字体回退偏移 */#fab{display:flex;align-items:center;justify-content:center;padding:0;line-height:0;right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}#fab svg,#qaAskBtn svg{display:block;flex:none}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -873,7 +873,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v313</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v314</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言"><svg class="fab-ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -939,7 +939,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <button id="adminLogout" class="adm-btn" style="background:#f1f2ef;color:#c0564f">退出管理</button>
 </div>
 </div></div><div class="viewer" id="viewer"><img id="viewerImg" alt=""><video id="viewerVideo" controls playsinline style="display:none;max-width:100%;max-height:82dvh;border-radius:14px"></video><div id="viewerMeta"></div></div>
-<script src="./supabase.js?v313" onerror="document.write('<script src=\"https://unpkg.com/@supabase/supabase-js@2.121.0/dist/umd/supabase.js\"><\/script>')"></script><!-- v312 supabase-js同源自托管(jsDelivr 403挑战致createClient undefined全站进不了门);本地失败才回退unpkg -->
+<script src="./supabase.js?v314" onerror="document.write('<script src=\"https://unpkg.com/@supabase/supabase-js@2.121.0/dist/umd/supabase.js\"><\/script>')"></script><!-- v312 supabase-js同源自托管(jsDelivr 403挑战致createClient undefined全站进不了门);本地失败才回退unpkg -->
 <script>
 const SUPABASE_URL='https://neeshlngwllgbfpnshhq.supabase.co',SUPABASE_KEY='sb_publishable_7NH5m5XEgcsJ67KMvoqAIg_49hZypwT';
 const $=id=>document.getElementById(id);
@@ -4777,11 +4777,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 <script>
 /* v287 修晚晴和猫四五秒才出现:口令页期间只预下载脚本(不执行不查settings不破口令边界),进门后优先组pet/profile并行+voicebar随profile,其余idle串行;v285九脚本idle串行下载执行在国内叠加太慢 */
 (function(){
-  var pri=['./pet.js?v313','./profile.js?v313','./voicebar.js?v313'];
-  var rest=['./bgm.js?v313','./radio-sleep.js?v313','./qian.js?v313','./box.js?v313','./dream.js?v313','./peek.js?v313'];
+  var pri=['./pet.js?v314','./profile.js?v314','./voicebar.js?v314'];
+  var rest=['./bgm.js?v314','./radio-sleep.js?v314','./qian.js?v314','./box.js?v314','./dream.js?v314','./peek.js?v314'];
   function prefetch(src,as){var l=document.createElement('link');l.rel='prefetch';l.as=as||'script';l.href=src;document.head.appendChild(l)}
   /* 口令页预下载:优先组先行(350ms避开gate图首帧),其余idle;只下载进SW/HTTP缓存,不执行 */
-  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v313','image');
+  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v314','image');
     var go=function(){rest.forEach(function(src){prefetch(src)})};
     if('requestIdleCallback'in window)requestIdleCallback(go,{timeout:2000});else setTimeout(go,900)},350);
   function load(src,done){var sc=document.createElement('script');sc.src=src;sc.onload=sc.onerror=function(){if(done)done()};document.body.appendChild(sc)}
@@ -4793,7 +4793,8 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 })();
 </script>
 <script>
-/* v313 媒体池最优上传:批量选先暂存不自动传,统一标签改好点统一上传;标签一次批量写tags.json读回验证,标签失败只重试标签不重传文件;标签预设存tags.json vocab.presets。只动管理员媒体池。
+/* v314 媒体池待传列表:选照片视频后逐张列表(缩略图+文件名+标签),每张可改标签/套统一标签/删除,改好统一上传队列,标签整批写tags.json读回;统一标签只同步未单独改过的待传。只动管理员媒体池。
+   v313 媒体池最优上传:批量选先暂存不自动传,统一标签改好点统一上传;标签一次批量写tags.json读回验证,标签失败只重试标签不重传文件;标签预设存tags.json vocab.presets。只动管理员媒体池。
    v312 标签保存硬化:同源根源为jsDelivr403致sb未定义(v312自托管已修);标签写不再吞下载错误后空表覆盖,词库上限12解除,保存读回验证,失败保留输入并报原因。只动管理员区。
    v305 视频媒体池:同池photopool/{daily,sexy,explicit}照片视频共标签分类,批量上传(视频≤50MB原文件+canvas抽封面.cover.jpg,照片1600压缩不变),类型筛选全部/照片/视频,双列封面+▶,点开播放,删视频连封面;只动管理员区,不碰帖子/电台/键盘/私信结构,私密隔离不变。
    v304 标签修改优化:改标签不用手打空格分隔,点选已有(衣服/场景/姿势/我的标签)+面板内新建持久化+批量改(覆盖/追加/移除),保存串行写tags.json云端现拉即时生效;面板z87>大图86<口令90挂body,只动管理员区,私密隔离不变。
@@ -4818,7 +4819,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   +'<div id="ppTypes" style="display:flex;gap:8px;margin-bottom:10px"></div>'
   +'<input id="ppSearch" placeholder="搜索标签，如：红裙 卧室" style="width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.18);color:#f3ead9;font-size:14px;padding:7px 2px;outline:none;margin-bottom:8px">'
   +'<div id="ppFilter" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>'
-  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="color:#a99f8d;font-size:13px">统一标签（先选文件暂存，改好标签再统一上传；私信说标签词她按标签发）</span><button id="ppTagManage" type="button" style="background:none;border:0;color:#7d776d;font-size:13px;padding:2px 0">管理标签</button></div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="color:#a99f8d;font-size:13px">待传列表标签（先批量选文件进待传列表，每张可单独改标签/删除，改好再统一上传；下面是统一标签，套到未单独改的）</span><button id="ppTagManage" type="button" style="background:none;border:0;color:#7d776d;font-size:13px;padding:2px 0">管理标签</button></div>'
   +'<div id="ppPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>'
   +'<div id="ppTags" style="margin-bottom:8px"></div>'
   +'<div style="display:flex;gap:8px;margin-bottom:14px"><input id="ppTagCustom" placeholder="新建我的标签，如：海边" style="flex:1;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.18);color:#f3ead9;font-size:14px;padding:6px 2px;outline:none"><button id="ppTagAdd" type="button" style="background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:6px 16px;font-size:13px">新建并保存</button></div>'
@@ -4890,12 +4891,12 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   var mg=sec.querySelector('#ppTagManage');
   if(mg){mg.textContent=tagManage?'完成管理':'管理标签';mg.style.color=tagManage?'#d4b475':'#7d776d'}
  }
- function syncStagedTags(){ /* v313 暂存期改统一标签,同步到全部待传 */
+ function syncStagedTags(){ /* v314 统一标签只同步未单独改过的待传,单独改过的不被覆盖 */
   var tags=Object.keys(selTags),changed=false;
-  queue.forEach(function(it){if(it.st==='stage'){it.tags=tags.slice();changed=true}});
+  queue.forEach(function(it){if(it.st==='stage'&&!it.customTags){it.tags=tags.slice();changed=true}});
   if(changed)renderQueue();
  }
- function renderPresets(){ /* v313 标签预设:点选套用统一标签,存tags.json持久化 */
+ function renderPresets(){ /* v314 标签预设:点选套用统一标签,存tags.json持久化 */
   var el=sec.querySelector('#ppPresets');if(!el)return;el.innerHTML='';
   var presets=(tagData&&tagData.vocab&&tagData.vocab.presets)||[];
   var lab=document.createElement('span');lab.textContent='预设';lab.style.cssText='color:#7d776d;font-size:12px;padding-top:6px';el.appendChild(lab);
@@ -5012,39 +5013,57 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
  function statusText(it){
   return it.st==='stage'?'待统一上传':it.st==='tagwait'?'保存标签':it.st==='wait'?'等待':it.st==='zip'?(it.kind==='video'?'提取封面':'压缩中'):it.st==='up'?('上传 '+it.pct+'%'+(it.sizeText?' · '+it.sizeText:'')):it.st==='ok'?('已入库'+(it.sizeText?' · '+it.sizeText:'')):('失败 · '+it.err);
  }
- function renderQueue(){
+ function renderQueue(){ /* v314 待传列表:逐张缩略图+标签,每张改标签/套统一/删除 */
   queueEl.innerHTML='';
+  if(queue.some(function(x){return x.st==='stage'})){
+   var hd=document.createElement('div');hd.textContent='待传列表 · 改好每张标签再统一上传';
+   hd.style.cssText='color:#a99f8d;font-size:13px;margin:4px 0 2px';queueEl.appendChild(hd);
+  }
   queue.forEach(function(it){
    var d=document.createElement('div');
-   d.style.cssText='padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#f3ead9';
+   d.style.cssText='display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:#f3ead9;align-items:flex-start';
+   var th;
+   if(it.kind==='video'){th=document.createElement('video');th.muted=true;th.playsInline=true;th.preload='metadata';th.src=it.thumb||''}
+   else{th=document.createElement('img');th.src=it.thumb||'';th.alt=''}
+   th.style.cssText='width:56px;height:56px;flex:none;object-fit:cover;background:#101010;border-radius:10px';
+   d.appendChild(th);
+   var main=document.createElement('div');main.style.cssText='flex:1;min-width:0';
    var top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:center';
-   var nm=document.createElement('span');nm.textContent=it.name;nm.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   var nm=document.createElement('span');nm.textContent=it.name+(it.kind==='video'?' · 视频':'');nm.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
    var st=document.createElement('span');st.textContent=statusText(it);
    st.style.color=it.st==='ok'?'#9db98a':it.st==='fail'?'#c96a5a':'#a99f8d';st.style.whiteSpace='nowrap';
-   top.appendChild(nm);top.appendChild(st);
+   top.appendChild(nm);top.appendChild(st);main.appendChild(top);
+   var tg=document.createElement('div');
+   tg.textContent=(it.tags&&it.tags.length)?('标签：'+it.tags.join(' · ')+(it.customTags?'（单独改）':'')):'标签：无';
+   tg.style.cssText='color:#a99f8d;font-size:12px;line-height:1.5;margin-top:3px;word-break:break-all';
+   main.appendChild(tg);
+   var acts=document.createElement('div');acts.style.cssText='display:flex;gap:14px;margin-top:2px';
+   function actBtn(label,color,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:transparent;border:0;color:'+color+';font-size:13px;padding:4px 0';b.onclick=fn;acts.appendChild(b);return b}
+   if(it.st==='stage'){
+    actBtn('改标签','#d4b475',function(){
+     openTagSheet({title:'改标签 · '+it.name,initial:(it.tags||[]).slice(),onSave:function(tags){it.tags=tags;it.customTags=true;renderQueue();msgEl.textContent='「'+it.name+'」标签已改：'+(tags.length?tags.join(' · '):'无')+'，统一上传时一起保存'}});
+    });
+    actBtn('套统一标签','#a99f8d',function(){it.tags=Object.keys(selTags);it.customTags=false;renderQueue()});
+    actBtn('删除','#c96a5a',function(){if(it.thumb)try{URL.revokeObjectURL(it.thumb)}catch(e){}queue=queue.filter(function(x){return x!==it});renderQueue()});
+   }
    if(it.st==='fail'){
-    var rb=document.createElement('button');rb.type='button';rb.textContent='重试';
-    rb.style.cssText='background:transparent;border:0;color:#d4b475;font-size:13px;padding:2px 0 2px 8px';
-    rb.onclick=function(){it.err='';it.pct=0;if(it.uploaded){it.st='tagwait';renderQueue();flushTags()}else{it.st='wait';renderQueue();pump()}}; /* v313 标签失败只重试标签 */
-    top.appendChild(rb);
+    actBtn('重试','#d4b475',function(){/* 标签失败只重试标签 */it.err='';it.pct=0;if(it.uploaded){it.st='tagwait';renderQueue();flushTags()}else{it.st='wait';renderQueue();pump()}});
    }
-   if(it.st==='wait'||it.st==='fail'||it.st==='stage'){
-    var xb=document.createElement('button');xb.type='button';xb.textContent='移除';
-    xb.style.cssText='background:transparent;border:0;color:#7d776d;font-size:13px;padding:2px 0 2px 8px';
-    xb.onclick=function(){queue=queue.filter(function(x){return x!==it});renderQueue()};
-    top.appendChild(xb);
+   if(it.st==='wait'||it.st==='fail'){
+    actBtn('移除','#7d776d',function(){if(it.thumb)try{URL.revokeObjectURL(it.thumb)}catch(e){}queue=queue.filter(function(x){return x!==it});renderQueue()});
    }
-   d.appendChild(top);
+   if(acts.children.length)main.appendChild(acts);
    var bw=document.createElement('div');bw.style.cssText='height:2px;background:rgba(255,255,255,.1);margin-top:7px';
    var b=document.createElement('div');b.style.cssText='height:2px;background:'+(it.st==='fail'?'#c96a5a':'#d4b475')+';width:'+(it.st==='ok'?100:it.st==='up'?it.pct:it.st==='zip'?8:0)+'%';
-   bw.appendChild(b);d.appendChild(bw);queueEl.appendChild(d);
+   bw.appendChild(b);main.appendChild(bw);
+   d.appendChild(main);queueEl.appendChild(d);
   });
   var total=queue.length,done=queue.filter(function(x){return x.st==='ok'}).length,
       failed=queue.filter(function(x){return x.st==='fail'}).length,
       staged=queue.filter(function(x){return x.st==='stage'}).length,
       active=queue.some(function(x){return x.st==='wait'||x.st==='zip'||x.st==='up'||x.st==='tagwait'});
   var startBtn=sec.querySelector('#ppStartUpload');
-  if(startBtn){startBtn.style.display=staged?'inline-block':'none';var tg=Object.keys(selTags);startBtn.textContent='统一上传 '+staged+' 个'+(tg.length?' · 标签：'+tg.join(' '):' · 无标签')}
+  if(startBtn){startBtn.style.display=staged?'inline-block':'none';var tg=Object.keys(selTags);startBtn.textContent='统一上传 '+staged+' 个（按每张标签）'}
   barWrap.style.display=total?'block':'none';
   barEl.style.width=total?Math.round(done/total*100)+'%':'0';
   retryAll.style.display=failed?'inline-block':'none';
@@ -5125,7 +5144,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
     if(!it.path)it.path='photopool/'+it.cat+'/'+Date.now()+'-'+(++seq)+'-'+Math.random().toString(36).slice(2,9)+'.jpg';
     await uploadXHR(it.path,blob,it);
    }
-   it.uploaded=true;it.st='tagwait';it.pct=100;it.file=null; /* v313 标签等整批一次写,失败不吞 */
+   it.uploaded=true;it.st='tagwait';it.pct=100;it.file=null; /* v314 标签等整批一次写,失败不吞 */
   }catch(e){
    it.st='fail';it.err=((e&&e.message)||'失败')+'';
    if(it.kind!=='video'&&/badformat|decode|image/i.test(it.err))it.err='格式不支持，换 JPG/PNG';
@@ -5133,7 +5152,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   running--;renderQueue();pump();flushTags();
  }
  var flushingTags=false;
- async function flushTags(){ /* v313 整批标签一次写+读回验证(saveTagData内),失败标fail可只重试标签 */
+ async function flushTags(){ /* v314 整批标签一次写+读回验证(saveTagData内),失败标fail可只重试标签 */
   if(flushingTags)return;
   if(queue.some(function(x){return x.st==='wait'||x.st==='zip'||x.st==='up'}))return;
   var pend=queue.filter(function(x){return x.st==='tagwait'});
@@ -5169,23 +5188,23 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
    var lim=isV?50:30;
    var ext=isV?(f.type==='video/webm'||/\.webm$/i.test(f.name)?'webm':f.type==='video/quicktime'||/\.mov$/i.test(f.name)?'mov':'mp4'):'jpg';
    var ctype=isV?(ext==='webm'?'video/webm':ext==='mov'?'video/quicktime':'video/mp4'):'image/jpeg';
-   if(f.size>lim*1024*1024){queue.push({name:f.name,cat:cat,file:f,kind:isV?'video':'image',ext:ext,ctype:ctype,st:'fail',pct:0,err:'超过'+lim+'MB',path:null,tags:Object.keys(selTags)});added++;return}
-   queue.push({name:f.name,cat:cat,file:f,kind:isV?'video':'image',ext:ext,ctype:ctype,st:'stage',pct:0,err:'',path:null,tags:Object.keys(selTags)});added++; /* v313 先暂存 */
+   if(f.size>lim*1024*1024){queue.push({name:f.name,cat:cat,file:f,kind:isV?'video':'image',ext:ext,ctype:ctype,st:'fail',pct:0,err:'超过'+lim+'MB',path:null,tags:Object.keys(selTags),customTags:false,thumb:URL.createObjectURL(f)});added++;return}
+   queue.push({name:f.name,cat:cat,file:f,kind:isV?'video':'image',ext:ext,ctype:ctype,st:'stage',pct:0,err:'',path:null,tags:Object.keys(selTags),customTags:false,thumb:URL.createObjectURL(f)});added++; /* v314 进待传列表逐张改标签 */
   });
   if(queue.length>200)queue=queue.slice(-200);
-  msgEl.textContent=added?'已暂存 '+added+' 个，改好统一标签再点统一上传':'没有可上传的照片/视频';
+  msgEl.textContent=added?'已进待传列表 '+added+' 个，每张改好标签/删掉不要的，再点统一上传':'没有可上传的照片/视频';
   renderQueue();
  };
  retryAll.onclick=function(){
   queue.forEach(function(it){if(it.st==='fail'){it.err='';it.pct=0;it.st=it.uploaded?'tagwait':(it.file?'wait':'fail')}});
   renderQueue();pump();flushTags();
  };
- sec.querySelector('#ppStartUpload').onclick=function(){ /* v313 统一上传 */
+ sec.querySelector('#ppStartUpload').onclick=function(){ /* v314 统一上传 */
   if(!admin()){msgEl.textContent='只有管理员能上传';return}
-  var tags=Object.keys(selTags),n=0;
-  queue.forEach(function(it){if(it.st==='stage'){it.tags=tags.slice();it.st='wait';n++}});
+  var n=0;
+  queue.forEach(function(it){if(it.st==='stage'){if(!it.customTags)it.tags=Object.keys(selTags);it.st='wait';n++}}); /* v314 按每张标签上传,不覆盖单独改的 */
   if(!n)return;
-  msgEl.textContent='统一上传 '+n+' 个'+(tags.length?'，标签：'+tags.join(' '):'，无标签');
+  msgEl.textContent='统一上传 '+n+' 个，按每张标签保存';
   renderQueue();pump();
  };
  function tagsOf(path){return (tagData&&tagData.items&&tagData.items[path])||[]}
@@ -5244,7 +5263,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   xb.style.cssText='background:none;border:0;color:#f3ead9;font-size:28px;line-height:1;padding:0 4px';
   xb.onclick=close;head.appendChild(ttl);head.appendChild(xb);panel.appendChild(head);
   var hint=document.createElement('div');
-  hint.textContent=isBatch?'点选标签，选覆盖/追加/移除后保存，私信立即按新标签调用':'点选标签即可，不用手打；保存后私信立即按新标签调用';
+  hint.textContent=opts.onSave?'这是待传列表里这一张的标签，改好保存，统一上传时一起入库':isBatch?'点选标签，选覆盖/追加/移除后保存，私信立即按新标签调用':'点选标签即可，不用手打；保存后私信立即按新标签调用';
   hint.style.cssText='color:#7d776d;font-size:12px;line-height:1.6;margin-bottom:12px';panel.appendChild(hint);
   var modeRow=null;
   if(isBatch){
@@ -5313,6 +5332,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
    var tags=normTags(Object.keys(pick));
    save.disabled=true;save.textContent='保存中…';
    try{
+    if(opts.onSave){opts.onSave(tags);close();return} /* v314 待传单张标签只记本地,统一上传整批写 */
     if(isBatch){
      await mutateTags(function(d){
       registerCustom(tags);
