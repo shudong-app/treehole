@@ -5,7 +5,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}
 #splash{position:fixed;inset:0;height:100lvh;background:#070605;z-index:120;display:flex;transition:opacity .35s ease}
 #splash.hide{opacity:0;pointer-events:none}
-#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v302) center bottom/auto 110% no-repeat;z-index:59;display:none}
+#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v303) center bottom/auto 110% no-repeat;z-index:59;display:none}
 body:has(.gate.open) #gateBg{display:block}
 .gate{position:fixed;inset:0;height:100lvh;z-index:60;display:none;flex-direction:column;align-items:center;overflow:hidden;touch-action:none;padding-top:calc(100lvh*.20);background:transparent}
 .gate.open{display:flex}
@@ -31,7 +31,7 @@ body:has(.gate.open) #gateBg{display:block}
 <meta name="apple-mobile-web-app-title" content="树洞">
 <meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://neeshlngwllgbfpnshhq.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preload" as="script" fetchpriority="low" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v302"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v302">
+<link rel="preload" as="image" fetchpriority="low" href="./gate-bg.webp?v303"><link rel="preload" as="image" fetchpriority="low" href="./gate-title.webp?v303">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon.png">
@@ -39,8 +39,8 @@ body:has(.gate.open) #gateBg{display:block}
 </head><body>
 <div id="splash" style="display:flex"></div>
 <script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!window.__forcePending)sp.remove()},3000)</script>
-<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v302" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button></form></div>
-<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add(c)})})}function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v302","./gate-title.webp?v302"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
+<div id="gateBg"></div><div id="gateDust"></div><div class="gate open" id="gate"><h2><img src="gate-title.webp?v303" alt="树洞"><svg class="title-silk" viewBox="0 0 100 170" preserveAspectRatio="none" aria-hidden="true"><circle cx="21" cy="117" r="0.62" style="--dx:-1px;--dy:-14px;--dur:12.8s;animation-delay:-9.7s"/><circle cx="51" cy="86" r="0.48" style="--dx:-20px;--dy:-9px;--dur:11.5s;animation-delay:-0.8s"/><circle cx="76" cy="41" r="0.48" style="--dx:-18px;--dy:14px;--dur:12.4s;animation-delay:-10.5s"/><circle cx="60" cy="8" r="0.52" style="--dx:-0px;--dy:-18px;--dur:13.7s;animation-delay:-4.4s"/><circle cx="20" cy="138" r="0.44" style="--dx:17px;--dy:-6px;--dur:11.3s;animation-delay:-4.1s"/><circle cx="49" cy="33" r="0.41" style="--dx:15px;--dy:-14px;--dur:12.7s;animation-delay:-2.5s"/><circle cx="91" cy="150" r="0.66" style="--dx:11px;--dy:-1px;--dur:12.4s;animation-delay:-1.5s"/><circle cx="48" cy="139" r="0.47" style="--dx:17px;--dy:10px;--dur:10.5s;animation-delay:-4.4s"/><circle cx="46" cy="66" r="0.75" style="--dx:-5px;--dy:-21px;--dur:8.6s;animation-delay:-8.6s"/><circle cx="93" cy="84" r="0.57" style="--dx:2px;--dy:5px;--dur:9.3s;animation-delay:-7.3s"/><circle cx="55" cy="105" r="0.46" style="--dx:-13px;--dy:-9px;--dur:13.6s;animation-delay:-4.2s"/><circle cx="59" cy="53" r="0.44" style="--dx:-17px;--dy:7px;--dur:12.7s;animation-delay:-4.5s"/><circle cx="66" cy="114" r="0.71" style="--dx:18px;--dy:-7px;--dur:13.9s;animation-delay:-11.5s"/><circle cx="58" cy="149" r="0.57" style="--dx:-5px;--dy:-13px;--dur:13.3s;animation-delay:-1.9s"/><circle cx="12" cy="136" r="0.67" style="--dx:-1px;--dy:8px;--dur:8.3s;animation-delay:-3.1s"/><circle cx="32" cy="72" r="0.46" style="--dx:-17px;--dy:-10px;--dur:13.4s;animation-delay:-11.8s"/><circle cx="72" cy="82" r="0.49" style="--dx:18px;--dy:-3px;--dur:12.4s;animation-delay:-0.3s"/><circle cx="25" cy="141" r="0.68" style="--dx:15px;--dy:-0px;--dur:10.6s;animation-delay:-7.0s"/><circle cx="81" cy="53" r="0.59" style="--dx:-9px;--dy:6px;--dur:8.1s;animation-delay:-8.2s"/><circle cx="90" cy="6" r="0.61" style="--dx:6px;--dy:9px;--dur:11.5s;animation-delay:-3.1s"/><circle cx="42" cy="161" r="0.72" style="--dx:-15px;--dy:-19px;--dur:8.6s;animation-delay:-0.3s"/><circle cx="45" cy="25" r="0.70" style="--dx:6px;--dy:-17px;--dur:11.2s;animation-delay:-3.9s"/><circle cx="49" cy="38" r="0.46" style="--dx:-13px;--dy:-8px;--dur:12.3s;animation-delay:-6.6s"/><circle cx="10" cy="120" r="0.71" style="--dx:11px;--dy:6px;--dur:8.0s;animation-delay:-5.6s"/><circle cx="12" cy="129" r="0.46" style="--dx:8px;--dy:-13px;--dur:12.2s;animation-delay:-3.8s"/><circle cx="10" cy="67" r="0.51" style="--dx:16px;--dy:-11px;--dur:11.0s;animation-delay:-6.6s"/><circle cx="89" cy="18" r="0.61" style="--dx:0px;--dy:4px;--dur:13.8s;animation-delay:-3.7s"/><circle cx="68" cy="89" r="0.60" style="--dx:-17px;--dy:7px;--dur:13.9s;animation-delay:-4.3s"/><circle cx="34" cy="167" r="0.44" style="--dx:-17px;--dy:-19px;--dur:12.9s;animation-delay:-9.1s"/><circle cx="45" cy="105" r="0.41" style="--dx:6px;--dy:-6px;--dur:11.1s;animation-delay:-4.7s"/></svg></h2><form id="gateForm"><input id="gateCode" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder=""><button aria-label="进入">→</button></form></div>
+<script>/* v288 时序:光柱标题先(gate-ready,两图到或1.2s封顶),箭头颗粒后(gate-arrow,图到后600ms或1.2s封顶先出可输,不无限等) */(function(){var t0=Date.now(),ready=false,arrow=false;function add(c){requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.add(c)})})}function showArrow(){if(arrow)return;arrow=true;add("gate-arrow")}function go(){if(ready)return;ready=true;add("gate-ready");setTimeout(showArrow,Math.min(600,Math.max(0,1200-(Date.now()-t0))))}var n=2;["./gate-bg.webp?v303","./gate-title.webp?v303"].forEach(function(src){var i=new Image(),f=false;function d(){if(f)return;f=true;if(--n<=0)go()}i.onload=i.onerror=d;i.src=src;if(i.decode)i.decode().then(d).catch(function(){})});setTimeout(function(){go();showArrow()},1200)})()</script><script>/* v287 无savedCode立即露口令页(auth后台预热,不等supabase下载/身份确认);有savedCode才留黑遮罩等复验;forcePending例外保留 */
 (function(){var c='';try{c=sessionStorage.getItem('treehole_code')||''}catch(e){}
 if(!c&&!window.__forcePending){var sp=document.getElementById('splash');if(sp){sp.classList.add('hide');setTimeout(function(){sp.remove()},380)}}})()</script>
 <style>
@@ -386,7 +386,7 @@ html[data-theme=light] .post,html[data-theme=light] .cell,html[data-theme=light]
 .gate h2,#splash .st{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:48px;font-weight:500;letter-spacing:.28em;text-indent:.28em;color:#2f3a30;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 /* v152 清理: 口令旧背景已覆盖 */.gate h2,#splash .st{font-family:"Songti SC","STSong",serif;font-size:30px;font-weight:500;letter-spacing:.5em;text-indent:.5em;color:#f0e8d8;text-shadow:0 0 24px rgba(240,220,180,.35)}.gate input{background:rgba(255,255,255,.06);border:1px solid rgba(240,232,216,.25)}.gate button{background:#f0e8d8}</style><!-- v144 清理: 口令页旧渐变背景已被背景图覆盖 --><style>.gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd}
 .gate,#splash{z-index:90}.gate h2,#splash .st{color:#f5eedd;font-size:34px}
-.gate,#splash{background:#070605 url(./gate-bg.webp?v302) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
+.gate,#splash{background:#070605 url(./gate-bg.webp?v303) center bottom/auto 110% no-repeat!important;z-index:90}.gate button{background:rgba(255,255,255,.08);border:1px solid rgba(240,220,180,.35)}
 .gate h2{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}.gate input{background:transparent;border:0;border-bottom:1px solid rgba(245,245,247,.4);border-radius:0;text-align:center;color:#f5f5f7}.gate button{border-radius:50%;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.35);color:#f5f5f7;margin:18px auto 0;display:block}
 .gate{justify-content:flex-start}.gate button{font-weight:300}#splash .st{font-family:-apple-system,"PingFang SC",sans-serif;font-size:28px;font-weight:300;letter-spacing:.6em;text-indent:.6em;color:#f5f5f7}#splash{transition:opacity 1.2s ease}
 .gate{padding-top:22vh}.gate form{margin-top:14vh}#splash{justify-content:flex-start;padding-top:22vh}
@@ -466,7 +466,7 @@ html,body{height:100%;overflow:hidden}.pf-head{position:relative;z-index:3;backg
 @keyframes titleDust{0%,100%{opacity:.06;transform:translate(0,0)}50%{opacity:.5;transform:translate(var(--dx,6px),var(--dy,-8px))}}
 @keyframes dustIn{from{opacity:0}to{opacity:1}}
 
-body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v302) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
+body:has(.gate.open){position:fixed;inset:0;width:100%;overflow:hidden}.gate input{opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;-webkit-text-security:disc}.gate.asking input{opacity:1;pointer-events:auto;transform:none}.gate{background:transparent!important}#gateBg{position:fixed;top:0;left:0;right:0;height:100lvh;background:#070605 url(./gate-bg.webp?v303) center bottom/auto 110% no-repeat;z-index:59;display:none}body:has(.gate.open) #gateBg{display:block}
 #fab{right:calc(10% - 16px);bottom:calc(76px + env(safe-area-inset-bottom));width:52px;height:52px;border:1px solid rgba(201,177,131,.55);background:rgba(23,21,18,.92)!important;color:#c9b183!important;font-size:24px;box-shadow:none!important;animation:qaAskPulse 2.2s ease-in-out infinite}
 .sheet{visibility:hidden;transition:transform .28s cubic-bezier(.32,.72,.24,1),visibility 0s .3s}.sheet.open{visibility:visible;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
 .qa-list{padding:18px 4px 88px;gap:14px}.qa-msg{max-width:76%;padding:11px 15px 8px;border-radius:20px;font-size:15px;line-height:1.65;box-shadow:0 4px 18px rgba(0,0,0,.18)}.qa-msg.me{background:rgba(201,177,131,.16);border:1px solid rgba(201,177,131,.35);border-bottom-right-radius:6px}.qa-msg.echo{background:var(--card);border:1px solid var(--line);border-left:2px solid rgba(201,177,131,.6);border-bottom-left-radius:6px}.qa-time{text-align:right;font-size:10px;opacity:.65;margin-top:5px}.qa-msg.echo .qa-time{text-align:left}
@@ -871,7 +871,7 @@ main{padding-bottom:calc(57px + env(safe-area-inset-bottom))}#postsView,#photosV
 <div class="me-card" id="meClearCard" style="margin-top:18px">
 <div class="me-row me-danger" id="meClear"><b>离开</b><span>›</span></div>
 </div>
-<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v302</span></b><span>检查更新 ›</span></div></div>
+<div class="me-card" style="margin-top:18px"><div class="me-row" id="meUpdate"><b>版本 <span id="appVer" style="color:var(--muted);font-weight:400">v303</span></b><span>检查更新 ›</span></div></div>
 </div>
 </section>
 <button class="fab" id="fab" aria-label="写留言">+</button>
@@ -4761,11 +4761,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 <script>
 /* v287 修晚晴和猫四五秒才出现:口令页期间只预下载脚本(不执行不查settings不破口令边界),进门后优先组pet/profile并行+voicebar随profile,其余idle串行;v285九脚本idle串行下载执行在国内叠加太慢 */
 (function(){
-  var pri=['./pet.js?v302','./profile.js?v302','./voicebar.js?v302'];
-  var rest=['./bgm.js?v302','./radio-sleep.js?v302','./qian.js?v302','./box.js?v302','./dream.js?v302','./peek.js?v302'];
+  var pri=['./pet.js?v303','./profile.js?v303','./voicebar.js?v303'];
+  var rest=['./bgm.js?v303','./radio-sleep.js?v303','./qian.js?v303','./box.js?v303','./dream.js?v303','./peek.js?v303'];
   function prefetch(src,as){var l=document.createElement('link');l.rel='prefetch';l.as=as||'script';l.href=src;document.head.appendChild(l)}
   /* 口令页预下载:优先组先行(350ms避开gate图首帧),其余idle;只下载进SW/HTTP缓存,不执行 */
-  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v302','image');
+  setTimeout(function(){pri.forEach(function(src){prefetch(src)});prefetch('./cat.png','image');prefetch('./wanqing.webp?v303','image');
     var go=function(){rest.forEach(function(src){prefetch(src)})};
     if('requestIdleCallback'in window)requestIdleCallback(go,{timeout:2000});else setTimeout(go,900)},350);
   function load(src,done){var sc=document.createElement('script');sc.src=src;sc.onload=sc.onerror=function(){if(done)done()};document.body.appendChild(sc)}
@@ -4777,7 +4777,8 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
 })();
 </script>
 <script>
-/* v302 照片池列表与帖子列表照片同宽:旧规则.stream-fig{width:68%}为帖子内容列68%(main左右16+post左沟54右6);管理员页body左右20,故cell宽calc(68% - 35px)像素对齐帖子图,单列自然比例max-height:68dvh contain完整显示不裁,圆角14同.stream-fig。只动管理员照片池,不碰帖子/电台/键盘。
+/* v303 照片池布局优化:分类+搜索+标签筛选,双列3:4框contain完整显示不裁,点开大图(z86>admPage80,挂body)改标签/删除,批量条sticky吸底浮动;只动管理员区,不碰帖子/电台/键盘/私信,私密隔离不变。
+   v302 照片池列表与帖子列表照片同宽:旧规则.stream-fig{width:68%}为帖子内容列68%(main左右16+post左沟54右6);管理员页body左右20,故cell宽calc(68% - 35px)像素对齐帖子图,单列自然比例max-height:68dvh contain完整显示不裁,圆角14同.stream-fig。只动管理员照片池,不碰帖子/电台/键盘。
    v301 照片池统一尺寸:最长边1600比例不变不裁剪小图不放大,列表3:4统一框contain完整显示(旧cover会裁缩略图);只动管理员区。
    v298 管理员晚晴照片池：只动管理员区，私有桶 wanqing-private/photopool/{daily,sexy,explicit}；
    批量多选队列(并发2)+单张/总进度+失败重试；canvas重编码压缩去EXIF定位；列表签名图+删除。
@@ -4792,13 +4793,15 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
  (radioRow||anchor).after(row);
  var sec=document.createElement('div');sec.id='admPhotoPoolSec';sec.style.display='none';
  sec.innerHTML='<div class="adm-sub" style="margin-top:0">晚晴照片池</div>'
-  +'<div style="color:#a99f8d;font-size:13px;line-height:1.7;margin-bottom:12px">只哥哥私信调用，访客看不到。普通照片走日常，性感照片走性感，大尺度照片走大尺度；池空自动回退原相册。上传统一最长边 1600px，比例不变不裁剪，小图不放大；列表与帖子列表照片同宽，完整显示。</div>'
-  +'<div id="ppCats" style="display:flex;gap:8px;margin-bottom:14px"></div>'
+  +'<div style="color:#a99f8d;font-size:13px;line-height:1.7;margin-bottom:12px">只哥哥私信调用，访客看不到。普通照片走日常，性感照片走性感，大尺度照片走大尺度；池空自动回退原相册。上传统一最长边 1600px，比例不变不裁剪，小图不放大；双列完整显示，点照片看大图改标签。</div>'
+  +'<div id="ppCats" style="display:flex;gap:8px;margin-bottom:10px"></div>'
+  +'<input id="ppSearch" placeholder="搜索标签，如：红裙 卧室" style="width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.18);color:#f3ead9;font-size:14px;padding:7px 2px;outline:none;margin-bottom:8px">'
+  +'<div id="ppFilter" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>'
   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="color:#a99f8d;font-size:13px">标签（选好后上传带上；私信说标签词她按标签发）</span><button id="ppTagManage" type="button" style="background:none;border:0;color:#7d776d;font-size:13px;padding:2px 0">管理标签</button></div>'
   +'<div id="ppTags" style="margin-bottom:8px"></div>'
   +'<div style="display:flex;gap:8px;margin-bottom:14px"><input id="ppTagCustom" placeholder="新建我的标签，如：海边" style="flex:1;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.18);color:#f3ead9;font-size:14px;padding:6px 2px;outline:none"><button id="ppTagAdd" type="button" style="background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:6px 16px;font-size:13px">新建并保存</button></div>'
   +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button id="ppBatchToggle" type="button" style="background:none;border:1px solid rgba(255,255,255,.2);color:#a99f8d;border-radius:999px;padding:6px 16px;font-size:13px">批量选择</button><span id="ppBatchInfo" style="color:#7d776d;font-size:13px"></span></div>'
-  +'<div id="ppBatchBar" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button id="ppBatchApply" type="button" style="background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:7px 14px;font-size:13px">用当前标签覆盖已选</button><button id="ppBatchClearTags" type="button" style="background:none;border:1px solid rgba(255,255,255,.2);color:#a99f8d;border-radius:999px;padding:7px 14px;font-size:13px">清除已选标签</button><button id="ppBatchDelete" type="button" style="background:none;border:1px solid rgba(201,106,90,.6);color:#c96a5a;border-radius:999px;padding:7px 14px;font-size:13px">删除已选照片</button></div>'
+  +'<div id="ppBatchBar" style="display:none;gap:8px;flex-wrap:wrap;position:sticky;bottom:12px;z-index:5;background:rgba(16,15,13,.92);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px;margin:0 0 14px;backdrop-filter:blur(8px)"><button id="ppBatchApply" type="button" style="background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:7px 14px;font-size:13px">用当前标签覆盖已选</button><button id="ppBatchClearTags" type="button" style="background:none;border:1px solid rgba(255,255,255,.2);color:#a99f8d;border-radius:999px;padding:7px 14px;font-size:13px">清除已选标签</button><button id="ppBatchDelete" type="button" style="background:none;border:1px solid rgba(201,106,90,.6);color:#c96a5a;border-radius:999px;padding:7px 14px;font-size:13px">删除已选照片</button></div>'
   +'<input id="ppFile" type="file" accept="image/*" multiple style="display:none">'
   +'<button id="ppPick" type="button" style="background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:9px 24px;font-size:15px">批量选照片</button>'
   +'<button id="ppRetryAll" type="button" style="display:none;margin-left:8px;background:none;border:1px solid rgba(201,106,90,.6);color:#c96a5a;border-radius:999px;padding:9px 18px;font-size:14px">重试失败</button>'
@@ -4806,7 +4809,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   +'<div id="ppBarWrap" style="display:none;height:2px;background:rgba(255,255,255,.12);margin-bottom:12px"><div id="ppBar" style="height:2px;width:0;background:#d4b475;transition:width .25s"></div></div>'
   +'<div id="ppQueue"></div>'
   +'<div id="ppCount" style="font-size:13px;color:#a99f8d;margin:18px 0 10px"></div>'
-  +'<div id="ppGrid"></div>';
+  +'<div id="ppGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;padding-bottom:76px"></div>';
  var park=document.getElementById('admPark');if(park)park.appendChild(sec);else document.body.appendChild(sec);
  var CATS=[['daily','日常'],['sexy','性感'],['explicit','大尺度']],cat='daily',queue=[],running=0,seq=0;
  var catsEl=sec.querySelector('#ppCats'),fileEl=sec.querySelector('#ppFile'),msgEl=sec.querySelector('#ppMsg'),
@@ -4820,6 +4823,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
  var PRESET_TAGS={};TAG_GROUPS.forEach(function(g){g[1].forEach(function(t){PRESET_TAGS[t]=1})});
  var SCALE_WORDS={'日常':1,'性感':1,'大尺度':1};
  var selTags={},tagData=null,tagManage=false,batchMode=false,selectedPaths={},tagWriteChain=Promise.resolve();
+ var curFiles=[],filterTags={},searchQ='';
  function admin(){return typeof isAdmin!=='undefined'&&isAdmin}
  function normTags(arr){
   var seen={},out=[];
@@ -4927,7 +4931,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   CATS.forEach(function(c){
    var b=document.createElement('button');b.type='button';b.textContent=c[1];
    b.style.cssText='flex:1;background:none;border-radius:999px;padding:8px 0;font-size:14px;border:1px solid '+(cat===c[0]?'rgba(212,180,117,.9)':'rgba(255,255,255,.18)')+';color:'+(cat===c[0]?'#d4b475':'#a99f8d');
-   b.onclick=function(){cat=c[0];renderCats();loadList()};
+   b.onclick=function(){cat=c[0];filterTags={};searchQ='';var si=sec.querySelector('#ppSearch');if(si){si.value='';si.blur()}renderCats();loadList()};
    catsEl.appendChild(b);
   });
  }
@@ -5054,61 +5058,128 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   queue.forEach(function(it){if(it.st==='fail'&&it.file){it.st='wait';it.err='';it.pct=0}});
   renderQueue();pump();
  };
+ function tagsOf(path){return (tagData&&tagData.items&&tagData.items[path])||[]}
+ function renderFilter(){
+  var el=sec.querySelector('#ppFilter');if(!el)return;el.innerHTML='';
+  var seen={},all=[];
+  curFiles.forEach(function(f){tagsOf(f.path).forEach(function(t){if(!seen[t]){seen[t]=1;all.push(t)}})});
+  if(!all.length)return;
+  var lab=document.createElement('span');lab.textContent='筛选';lab.style.cssText='color:#7d776d;font-size:12px;padding-top:6px';
+  el.appendChild(lab);
+  all.forEach(function(t){
+   var on=!!filterTags[t],b=document.createElement('button');b.type='button';b.textContent=t;
+   b.style.cssText='background:none;border-radius:999px;padding:5px 12px;font-size:13px;border:1px solid '+(on?'rgba(212,180,117,.95)':'rgba(255,255,255,.18)')+';color:'+(on?'#d4b475':'#a99f8d');
+   b.onclick=function(){if(filterTags[t])delete filterTags[t];else filterTags[t]=1;renderFilter();renderGrid()};
+   el.appendChild(b);
+  });
+  if(Object.keys(filterTags).length||searchQ){
+   var c=document.createElement('button');c.type='button';c.textContent='清除';
+   c.style.cssText='background:none;border:0;color:#7d776d;font-size:13px;padding:5px 4px';
+   c.onclick=function(){filterTags={};searchQ='';var si=sec.querySelector('#ppSearch');if(si)si.value='';renderFilter();renderGrid()};
+   el.appendChild(c);
+  }
+ }
+ function visibleFiles(){
+  var ft=Object.keys(filterTags),qs=searchQ.split(/[\s,，、]+/).filter(Boolean);
+  return curFiles.filter(function(f){
+   var tg=tagsOf(f.path);
+   if(ft.length&&!ft.every(function(t){return tg.indexOf(t)>-1}))return false;
+   if(qs.length&&!qs.every(function(q){return tg.some(function(t){return t.indexOf(q)>-1})||f.name.indexOf(q)>-1}))return false;
+   return true;
+  });
+ }
+ async function editTags(path,btn,done){
+  if(!admin())return;
+  var cur=tagsOf(path);
+  var v=prompt('标签，空格或逗号分隔，如：红裙 卧室 坐床边',cur.join(' '));
+  if(v===null)return;
+  var tags=v.split(/[\s,，、]+/).map(function(x){return x.trim().slice(0,12)}).filter(Boolean).slice(0,12);
+  if(btn){btn.disabled=true;btn.textContent='保存中…'}
+  try{await setTagsFor(path,tags);if(done)done();loadList()}
+  catch(e){if(btn){btn.disabled=false;btn.textContent='保存失败重试'}}
+ }
+ async function deletePhoto(path,btn,done){
+  if(!admin())return;
+  if(!confirm('删除这张照片？晚晴将不能再调用'))return;
+  if(btn){btn.disabled=true;btn.textContent='删除中…'}
+  var rr=await sb.storage.from('wanqing-private').remove([path]);
+  if(rr.error){if(btn){btn.disabled=false;btn.textContent='删除失败重试'}return}
+  try{await setTagsFor(path,[])}catch(e){}
+  delete selectedPaths[path];if(done)done();loadList();
+ }
+ function openViewer(f){
+  if(!admin())return;
+  var si=sec.querySelector('#ppSearch');if(si)si.blur();
+  var old=document.getElementById('ppViewer');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='ppViewer';
+  ov.style.cssText='position:fixed;inset:0;z-index:86;background:rgba(0,0,0,.96);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box';
+  function close(){ov.remove()}
+  ov.addEventListener('touchstart',function(e){e.stopPropagation()},{passive:true});
+  ov.addEventListener('touchmove',function(e){e.stopPropagation()},{passive:true});
+  var top=document.createElement('div');top.style.cssText='display:flex;justify-content:flex-end';
+  var xb=document.createElement('button');xb.type='button';xb.textContent='×';xb.setAttribute('aria-label','关闭');
+  xb.style.cssText='background:none;border:0;color:#f3ead9;font-size:30px;line-height:1;padding:2px 6px';
+  xb.onclick=close;top.appendChild(xb);ov.appendChild(top);
+  var img=document.createElement('img');img.src=f.url||'';img.alt='';
+  img.style.cssText='flex:1;min-height:0;width:100%;object-fit:contain;background:#101010;border-radius:14px';
+  img.onclick=close;ov.appendChild(img);
+  var tg=document.createElement('div');var cur=tagsOf(f.path);
+  tg.textContent=cur.length?cur.join(' · '):'无标签';
+  tg.style.cssText='color:#a99f8d;font-size:13px;padding:12px 2px 4px;line-height:1.6;word-break:break-all';
+  ov.appendChild(tg);
+  var rowB=document.createElement('div');rowB.style.cssText='display:flex;gap:10px;padding-top:6px';
+  var ed=document.createElement('button');ed.type='button';ed.textContent='改标签';
+  ed.style.cssText='flex:1;background:none;border:1px solid rgba(201,177,131,.5);color:#d4b475;border-radius:999px;padding:10px 0;font-size:14px';
+  ed.onclick=function(){editTags(f.path,ed,close)};
+  var del=document.createElement('button');del.type='button';del.textContent='删除';
+  del.style.cssText='flex:1;background:none;border:1px solid rgba(201,106,90,.6);color:#c96a5a;border-radius:999px;padding:10px 0;font-size:14px';
+  del.onclick=function(){deletePhoto(f.path,del,close)};
+  rowB.appendChild(ed);rowB.appendChild(del);ov.appendChild(rowB);
+  document.body.appendChild(ov);
+ }
+ function renderGrid(){
+  var label=CATS.find(function(c){return c[0]===cat})[1];
+  var vis=visibleFiles();
+  countEl.textContent=label+'池 · '+curFiles.length+' 张'+(vis.length!==curFiles.length?(' · 筛选出 '+vis.length+' 张'):'');
+  gridEl.innerHTML='';
+  if(!curFiles.length){gridEl.innerHTML='<div style="color:#7d776d;font-size:13px;grid-column:1/-1">还没有照片，批量选照片上传</div>';return}
+  if(!vis.length){gridEl.innerHTML='<div style="color:#7d776d;font-size:13px;grid-column:1/-1">没有符合筛选的照片，清除筛选再看</div>';return}
+  vis.forEach(function(f){
+   var path=f.path;
+   var cell=document.createElement('div');cell.style.cssText='position:relative;min-width:0';
+   var img=document.createElement('img');img.src=f.url||'';img.alt='';img.loading='lazy';
+   img.style.cssText='width:100%;aspect-ratio:3/4;object-fit:contain;display:block;background:#101010;border-radius:14px';
+   var tg=document.createElement('div');var cur=tagsOf(path);
+   tg.textContent=cur.length?cur.join(' · '):'无标签';
+   tg.style.cssText='color:#a99f8d;font-size:12px;padding:6px 0 0;line-height:1.5;word-break:break-all';
+   if(batchMode){
+    cell.style.outline='2px solid '+(selectedPaths[path]?'#d4b475':'rgba(255,255,255,.15)');cell.style.outlineOffset='-2px';cell.style.borderRadius='14px';
+    var mark=document.createElement('div');mark.textContent=selectedPaths[path]?'✓':'';
+    mark.style.cssText='position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:'+(selectedPaths[path]?'#d4b475':'rgba(0,0,0,.45)')+';color:#111;text-align:center;line-height:22px;font-size:14px;pointer-events:none';
+    cell.appendChild(mark);
+    img.onclick=function(){if(selectedPaths[path])delete selectedPaths[path];else selectedPaths[path]=1;renderBatch();renderGrid()};
+   }else{
+    img.onclick=function(){openViewer(f)};
+   }
+   cell.appendChild(img);cell.appendChild(tg);gridEl.appendChild(cell);
+  });
+ }
  async function loadList(){
-  if(!admin()){countEl.textContent='只有管理员能查看';gridEl.innerHTML='';return}
+  if(!admin()){countEl.textContent='只有管理员能查看';gridEl.innerHTML='';curFiles=[];renderFilter();return}
   countEl.textContent='读取中…';
   try{
    var r=await sb.storage.from('wanqing-private').list('photopool/'+cat,{limit:1000,offset:0,sortBy:{column:'created_at',order:'desc'}});
    if(r.error)throw r.error;
    var files=(r.data||[]).filter(function(x){return x&&x.name&&/\.(jpe?g|png|webp)$/i.test(x.name)});
-   var label=CATS.find(function(c){return c[0]===cat})[1];
-   countEl.textContent=label+'池 · '+files.length+' 张';
-   gridEl.innerHTML='';
-   if(!files.length){gridEl.innerHTML='<div style="color:#7d776d;font-size:13px">还没有照片，批量选照片上传</div>';return}
    await loadTagData(true);renderTags();
    var paths=files.map(function(x){return 'photopool/'+cat+'/'+x.name});
-   var sr=await sb.storage.from('wanqing-private').createSignedUrls(paths,3600);
-   var urls={};(sr.data||[]).forEach(function(d,i){if(d&&d.signedUrl)urls[paths[i]]=d.signedUrl});
-   files.forEach(function(x){
-    var path='photopool/'+cat+'/'+x.name;
-    var cell=document.createElement('div');cell.style.cssText='width:calc(68% - 35px);margin:0 0 22px;position:relative';
-    var img=document.createElement('img');img.src=urls[path]||'';img.alt='';
-    img.style.cssText='width:100%;height:auto;max-height:68dvh;object-fit:contain;display:block;background:#101010;border-radius:14px';
-    var del=document.createElement('button');del.type='button';del.textContent='删除';
-    del.style.cssText='width:100%;background:transparent;border:0;color:#c96a5a;font-size:13px;padding:7px 0';
-    del.onclick=async function(){
-     if(!admin())return;
-     if(!confirm('删除这张照片？晚晴将不能再调用'))return;
-     del.disabled=true;del.textContent='删除中…';
-     var rr=await sb.storage.from('wanqing-private').remove([path]);
-     if(rr.error){del.disabled=false;del.textContent='删除失败重试';return}
-     try{await setTagsFor(path,[])}catch(e){}
-     loadList();
-    };
-    var tg=document.createElement('div');
-    var cur=(tagData&&tagData.items&&tagData.items[path])||[];
-    tg.textContent=cur.length?cur.join(' · '):'无标签';
-    tg.style.cssText='color:#a99f8d;font-size:12px;padding:6px 0 0;line-height:1.5;word-break:break-all';
-    var ed=document.createElement('button');ed.type='button';ed.textContent='改标签';
-    ed.style.cssText='width:100%;background:transparent;border:0;color:#d4b475;font-size:13px;padding:5px 0 0';
-    ed.onclick=async function(){
-     if(!admin())return;
-     var v=prompt('标签，空格或逗号分隔，如：红裙 卧室 坐床边',cur.join(' '));
-     if(v===null)return;
-     var tags=v.split(/[\s,，、]+/).map(function(x){return x.trim().slice(0,12)}).filter(Boolean).slice(0,12);
-     ed.disabled=true;ed.textContent='保存中…';
-     try{await setTagsFor(path,tags);loadList()}
-     catch(e){ed.disabled=false;ed.textContent='保存失败重试'}
-    };
-    if(batchMode){
-     cell.style.outline='2px solid '+(selectedPaths[path]?'#d4b475':'rgba(255,255,255,.15)');cell.style.outlineOffset='-2px';
-     var mark=document.createElement('div');mark.textContent=selectedPaths[path]?'✓':'';
-     mark.style.cssText='position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:'+(selectedPaths[path]?'#d4b475':'rgba(0,0,0,.45)')+';color:#111;text-align:center;line-height:22px;font-size:14px';
-     cell.appendChild(mark);
-     img.onclick=function(){if(selectedPaths[path])delete selectedPaths[path];else selectedPaths[path]=1;renderBatch();loadList()};
-    }
-    cell.appendChild(img);cell.appendChild(tg);cell.appendChild(ed);cell.appendChild(del);gridEl.appendChild(cell);
-   });
+   var urls={};
+   if(paths.length){
+    var sr=await sb.storage.from('wanqing-private').createSignedUrls(paths,3600);
+    (sr.data||[]).forEach(function(d,i){if(d&&d.signedUrl)urls[paths[i]]=d.signedUrl});
+   }
+   curFiles=files.map(function(x){var path='photopool/'+cat+'/'+x.name;return {name:x.name,path:path,url:urls[path]||''}});
+   renderFilter();renderGrid();
   }catch(e){countEl.textContent='读取失败：'+(((e&&e.message)||'网络问题')+'').slice(0,60)}
  }
  sec.querySelector('#ppTagAdd').onclick=async function(){
@@ -5124,7 +5195,7 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   }catch(e){msgEl.textContent='标签保存失败，网络恢复后再点新建'}
  };
  sec.querySelector('#ppTagManage').onclick=function(){tagManage=!tagManage;renderTags();if(tagManage)msgEl.textContent='点「我的标签」里的标签即可删除（连同照片上的）'};
- sec.querySelector('#ppBatchToggle').onclick=function(){batchMode=!batchMode;if(!batchMode)selectedPaths={};renderBatch();loadList()};
+ sec.querySelector('#ppBatchToggle').onclick=function(){batchMode=!batchMode;if(!batchMode)selectedPaths={};renderBatch();renderGrid()};
  sec.querySelector('#ppBatchApply').onclick=async function(){
   var paths=batchPaths();if(!paths.length){msgEl.textContent='先点照片勾选';return}
   var tags=normTags(Object.keys(selTags));
@@ -5151,6 +5222,11 @@ window.__gua={build:build,castLine:castLine,ganzhi:ganzhi,HEX:HEX,byKey:byKey,pa
   try{await mutateTags(function(d){paths.forEach(function(pth){delete d.items[pth]})})}catch(e){}
   selectedPaths={};msgEl.textContent='已删除 '+paths.length+' 张';renderBatch();loadList();
  };
+ var ppSearchEl=sec.querySelector('#ppSearch');
+ if(ppSearchEl){
+  ppSearchEl.addEventListener('input',function(){searchQ=(ppSearchEl.value||'').trim();renderFilter();renderGrid()});
+  ppSearchEl.addEventListener('keydown',function(e){if(e.key==='Enter')ppSearchEl.blur()});
+ }
  row.onclick=async function(){
   if(window.openAdmPage)openAdmPage('晚晴照片池',sec);
   renderCats();renderQueue();
